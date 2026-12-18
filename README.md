@@ -14,7 +14,7 @@ This repository is an npm workspaces monorepo. The production field app lives in
 - Node.js 22 LTS (or 23+)
 - npm
 - Docker Desktop (or another Docker-compatible local container runtime) for
-  the default Field development workflow
+  the default Field development workflow. Needs to be running before below...
 
 ### Local development
 
