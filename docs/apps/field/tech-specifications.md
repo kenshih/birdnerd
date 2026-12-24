@@ -155,8 +155,8 @@ reconsider it before any shared contract is frozen.
 - [**species_code**](../../../packages/shared/fields.md#field-species) (optional string, four-letter alpha code)
 - [**capture_code**](../../../packages/shared/fields.md#field-capture-code) (optional string, encounter type or band fate)
 - [**age**](../../../packages/shared/fields.md#field-age) (optional string code, e.g. `6` for ASY)
-- **how_aged** (string, 25-code set)
-- **how_aged2** (string, nullable)
+- [**how_aged**](../../../packages/shared/fields.md#field-how-aged) (optional string, primary aging criterion)
+- [**how_aged_2**](../../../packages/shared/fields.md#field-how-aged) (optional string, secondary aging criterion)
 - **wrp** (string, ~120-code molt cycle)
 - **sex** (enum: M, F, U)
 - **how_sexed** (string, 18-code set)
@@ -235,12 +235,21 @@ These support:
 
 The master spreadsheet reveals that many fields have **IBP** and **BBL** code variants:
 
-- How Aged: IBP single-letter (C, S, P, etc.) ↔ BBL 2-letter (CL, SK, PL)
+- [How Aged](../../../packages/shared/fields.md#field-how-aged) uses single-letter IBP and two-letter BBL codes. Both `J` and `P` IBP codes translate to `PL` BBL code.
 - Body Molt: IBP numeric (0-4) ↔ BBL Y/N
 - FF Molt: IBP letter (N, A, S, J) ↔ BBL Y/N
 - Code: IBP alpha (N, D, R, F) ↔ BBL numeric (1, 4, etc.)
 
 **Decision:** Store data in richer IBP format internally. Derive BBL format at export via mapping tables. Mappings documented in LOOKUPS sheet and spreadsheet formulas.
+
+For [How Aged](master-sheet-import.md#how-aged-field-how-aged), store each
+criterion in `how_aged` or `how_aged_2` using the IBP code when it preserves
+the recorded meaning. Continue to read existing BBL-coded records. An
+existing `PL` means plumage without a known subtype. Never infer `J` or
+`P` from `PL` alone.
+
+Current Field choices and exports still use BBL codes internally for
+both aging criteria. The export table below describes that implementation.
 
 ### Agency Export Formats
 
@@ -321,7 +330,7 @@ All imported from MASTER BANDING DATA.xlsx → LOOKUPS sheet:
 - [**Age codes**](../../../packages/shared/fields.md#field-age) (`AGE_CODES`)
 - **Sex codes** (3 codes)
 - [**Capture Code**](../../../packages/shared/fields.md#field-capture-code) (`CAPTURE_STATUS_CODES`)
-- **How Aged** (19 codes from Hallie's curated set: BP, CC, CL, EG, EY, FB, FF, IC, LP, MB, MR, NA, NF, NL, NN, PL, RC, SK, OT)
+- [**How Aged**](../../../packages/shared/fields.md#field-how-aged) (`HOW_AGED_CODES`)
 - **How Sexed** (11 codes: BP, CC, CL, EG, EY, MB, NA, PL, TL, WL, OT)
 - **Bird Status** (300, 301, 318, 319, 333, 334, 380, 500, 700, "---", Other)
 - **How Captured** (25 methods)

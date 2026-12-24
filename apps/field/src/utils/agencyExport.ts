@@ -8,7 +8,8 @@ import { SPECIES_LIST } from '../data/species'
 // Resolve a record's ALPHA species code → common name for the master export.
 const COMMON_NAME_BY_CODE = new Map(SPECIES_LIST.map(s => [s.code, s.commonName]))
 
-// How Aged: app stores BBL 2-letter → IBP single-letter for MASTER export
+// IBP export writes PL as P. PL alone cannot recover an original J.
+// @see packages/shared/fields.md#field-how-aged
 const HOW_AGED_BBL_TO_IBP: Record<string, string> = {
   'CL': 'C', 'SK': 'S', 'PL': 'P', 'FF': 'F', 'LP': 'L',
   'MB': 'I', 'MR': 'M', 'OT': 'O', 'BP': 'BP', 'CC': 'CC',

@@ -31,8 +31,11 @@ The workbook gives no format version for this sheet.
 - **H, Age NUMBER** and **I, Age** — The note on I1 pairs numeric age codes
   with abbreviations. The pairs are `0/U`, `1/AHY`, `2/HY`, `4/L`, `5/SY`,
   `6/ASY`, `7/TY` and `8/ATY`. The note gives no mapping for `9`.
-  The CSVs also contain blank numbers paired with `U` and rows with both
-  cells blank. The note does not specify which blanks are permitted.
+  The note does not specify which blanks are permitted. See
+  [Age and How Aged](#age-and-how-aged) for the effect of blank inputs.
+- **J–L, How Aged IBP, How Aged BBL, How Aged IBP 2** — The note on
+  `K1` and the formula in `K2` translate the first criterion from J to K.
+  Column L holds a second IBP criterion. There is no second BBL column.
 - **AE, SS** — Column 31 records molt limits for secondaries. The sheet
   provides no validation list for this column. The [MAPS protocol](MAPSManual25.pdf#page=66)
   describes the observation under `SECONDS` on printed pages 60–63.
@@ -46,6 +49,46 @@ The workbook gives no format version for this sheet.
   include the final zero that the [MAPS paper form](MAPSManual25.pdf#page=70)
   preprints. [MAPS instructions for lost and destroyed bands](MAPSManual25.pdf#page=44)
   omit capture time. Each snapshot includes one lost band with a time.
+
+### Age and How Aged
+
+`LOOKUPS!B34:B59` lists 26 distinct BBL How Aged codes. Columns C–E
+give descriptions, comments and applicable age classes. This list is
+broader than the set of codes the `MASTER!K2` formula can produce.
+
+On `MASTER`, the Age formula in `I2` tests the number in H for zero
+before testing for a blank. A blank can therefore produce `U`. The
+How Aged formula in `K2` converts a blank J to `NA` (Not attempted).
+Both formulas return blanks for destroyed bands (`Code BBL` = `4`).
+Neither makes that exception for lost bands (`8`).
+
+Each CSV snapshot contains the following combinations. The snapshots
+overlap, so the counts are per snapshot.
+
+| Row type | Age NUMBER | Age | How Aged IBP | How Aged BBL | Rows |
+| --- | --- | --- | --- | --- | --- |
+| Capture | blank | `U` | blank | `NA` | 15 |
+| Lost band | blank | `U` | blank | `NA` | 2 |
+| Capture | `0` | `U` | `O` | `OT` | 1 |
+| Capture | `2` | `HY` | blank | `NA` | 1 |
+
+In the workbook, 15 captures and two lost bands have blank H and J
+and formula results `U` and `NA`. For those captures, the CSV values
+alone cannot establish whether anyone attempted to age the bird.
+[MAPS, printed p. 42](MAPSManual25.pdf#page=48) distinguishes an
+inconclusive attempt (`0`) from no attempt (`9`). Neither CSV contains `9`.
+The `HY` / `NA` pairing also conflicts with `LOOKUPS!D48` (“Age U only”).
+
+The conversion to BBL can lose detail. Both juvenile plumage (`J`) and
+other plumage (`P`) produce `PL`. Each snapshot contains five captures
+with `J` and `PL`. [MAPS, printed pp. 49–50](MAPSManual25.pdf#page=55)
+distinguishes the two criteria and orders criteria by importance.
+
+The formula in `K2` maps only `S` (skull) to `SK`. It maps both `O`
+(other) and `W` (wing length) to `OT`, and `T` (tail length) to `TL`.
+[MAPS, printed p. 50](MAPSManual25.pdf#page=56) explicitly excludes
+`W` and `T` as How Aged codes. The same page defines `V` for an age
+updated after photographic review. The formula has no conversion for `V`.
 
 ### Blank capture times
 

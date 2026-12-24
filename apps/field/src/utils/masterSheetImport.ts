@@ -17,10 +17,9 @@ import { parseCSVLine } from './importCsv'
 
 // ── Code mappings ──────────────────────────────────────────────────
 
-// Primary aging/sexing come straight from the BBL columns (already our codes).
-// The *second* criterion only exists in the sheet as IBP single-letters, so we
-// map it back to BBL here — the inverse of agencyExport's BBL→IBP tables, plus
-// `J→PL` (juvenal→plumage) which appears in the data but not the export table.
+// The legacy importer reads primary criteria from BBL and converts secondary
+// criteria from IBP. Both paths lose the distinction between J and P at PL.
+// @see packages/shared/fields.md#field-how-aged
 const HOW_AGED_IBP_TO_BBL: Record<string, string> = {
   C: 'CL', S: 'SK', P: 'PL', F: 'FF', L: 'LP', I: 'MB', M: 'MR', O: 'OT', J: 'PL',
   BP: 'BP', CC: 'CC', EG: 'EG', EY: 'EY', FB: 'FB', IC: 'IC', NA: 'NA', NF: 'NF', NL: 'NL', NN: 'NN', RC: 'RC',

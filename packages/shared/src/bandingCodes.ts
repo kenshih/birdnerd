@@ -28,6 +28,10 @@ export const SEX_CODES: CodeOption[] = [
   { code: 'U', label: 'Unknown' },
 ]
 
+/**
+ * codes-how-aged — Current Field choices for both aging criteria.
+ * @see packages/shared/fields.md#field-how-aged
+ */
 export const HOW_AGED_CODES: CodeOption[] = [
   { code: 'BP', label: 'Brood Patch' },
   { code: 'CC', label: 'Cloacal Characters' },

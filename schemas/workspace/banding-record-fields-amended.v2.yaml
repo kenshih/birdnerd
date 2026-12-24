@@ -15,8 +15,8 @@ properties:
       capture_code: *nullable_string # @see packages/shared/fields.md#field-capture-code
       wrp: *nullable_string
       age: *nullable_string # @see packages/shared/fields.md#field-age
-      how_aged: *nullable_string
-      how_aged_2: *nullable_string
+      how_aged: *nullable_string # @see packages/shared/fields.md#field-how-aged
+      how_aged_2: *nullable_string # @see packages/shared/fields.md#field-how-aged
       sex: *nullable_string
       how_sexed: *nullable_string
       how_sexed_2: *nullable_string

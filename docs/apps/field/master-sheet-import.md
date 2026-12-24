@@ -260,6 +260,177 @@ code. Report a **Row error** on each affected row. Do not substitute `WEWV` or
 `WAVI` automatically. [Issue #39](https://github.com/kenshih/birdnerd/issues/39)
 tracks the species-list decision.
 
+## Age ([field-age](../../../packages/shared/fields.md#field-age))
+
+For bird captures, use `Age NUMBER` as the authoritative age code and
+`Age` as a cross-check. When `Age` is blank, accept a recognized
+`Age NUMBER` without an age warning.
+
+**Row error** — A nonblank code in either column is unrecognized for
+that column, even if the other code is valid. Require correction or
+exclude the row. Never use the other cell to bypass the error.
+
+For example, `9` paired with `U` is a row error. MAPS defines `9` as
+“not attempted,” but v1 cannot preserve that distinction. Until the
+[open question about `9`](../../../packages/shared/fields.md#field-age)
+is resolved, do not convert it to `0`, `U` or blank.
+
+**Review required** — Both codes are recognized but indicate different
+ages. Show both interpretations and propose the age from `Age NUMBER`.
+The operator must explicitly confirm the number, correct it or exclude
+the row.
+
+For example, if `Age NUMBER` is `6` (ASY) and `Age` is `SY` (5), propose
+`6`. If the operator verifies that the bird was SY, correct the number
+to `5` and revalidate the row.
+
+When `Age NUMBER` is blank and `Age` contains a recognized abbreviation,
+use the [age key](../../resources/master-banding-data-workbook.md#master)
+to derive the age without a warning. Keep an unknown age distinct from
+an unrecorded age.
+
+| Age NUMBER | Age | Preview result |
+| --- | --- | --- |
+| `6` | blank | Use `6` (ASY) without an age warning. |
+| blank | `ASY` | Use `6` without an age warning. |
+| `0` | blank | Keep `U` (unknown) without an age warning. |
+| `0` | `U` | Keep `U` (unknown) without an age warning. |
+| blank | `U` | Keep `U` (unknown) without an age warning. |
+| blank | blank | Leave age unset. **Warning** — A bird capture is missing age. |
+
+The [workbook formula](../../resources/master-banding-data-workbook.md#age-and-how-aged)
+can produce `U` from a blank number. Do not infer from `U` alone whether
+the bander attempted to age the bird.
+
+### Age and aging criteria on lost or destroyed bands
+
+Once the [band's fate](#capture-code-and-band-fate-field-capture-code)
+is established, leave age and both aging criteria unset without warning
+when all five cells are blank or when they match this workbook pattern.
+
+| Age NUMBER | Age | How Aged IBP | How Aged BBL | How Aged IBP 2 |
+| --- | --- | --- | --- | --- |
+| blank | `U` | blank | `NA` | blank |
+
+The [workbook formulas](../../resources/master-banding-data-workbook.md#age-and-how-aged)
+can supply `U` (unknown) and `NA` (not attempted) even when no bird was captured.
+
+**Review required** — Any other combination of the five cells on a lost
+or destroyed band conflicts with the reported fate. For example, a lost
+band with age `6` / `ASY` and primary criterion `P` / `PL` may be a
+misclassified capture. Show the fate and all five cells together. The
+operator must resolve the discrepancy or exclude the row. Never discard
+the aging data or reclassify the row automatically.
+
+## How Aged ([field-how-aged](../../../packages/shared/fields.md#field-how-aged))
+
+For bird captures, use `How Aged IBP` as the authoritative primary
+criterion when supplied. `How Aged BBL` is a cross-check on that same
+criterion. If `How Aged BBL` is blank, accept a recognized `How Aged IBP`
+code without warning. Keep `How Aged IBP 2` as the second criterion.
+
+Accept the full [MAPS How Aged code set](../../resources/MAPSManual25.pdf#page=55)
+in either IBP column. This includes `V` (age updated after photographic
+review), even though the [workbook](../../resources/master-banding-data-workbook.md#age-and-how-aged)
+has no BBL conversion for it.
+
+For `How Aged BBL`, recognize all 26 codes in the
+[workbook lookup table](../../resources/master-banding-data-workbook.md#age-and-how-aged),
+including codes unavailable in Field's entry form. Recognition alone
+does not establish an equivalent IBP criterion.
+
+**Row error** — A nonblank code in `How Aged IBP`, `How Aged BBL` or
+`How Aged IBP 2` is unrecognized for that column. Require correction
+or exclude the row, even if the other codes are valid. For example,
+if the primary pair is `S` / `SK` and the second criterion is `Z`,
+report the error on `How Aged IBP 2`. Never drop the second criterion
+to import the row.
+
+**Row error** — [MAPS](../../resources/MAPSManual25.pdf#page=56) prohibits
+`W` (wing length) and `T` (tail length) in both `How Aged IBP` and
+`How Aged IBP 2`. Require correction or exclude the row, even when the
+[workbook conversion](../../resources/master-banding-data-workbook.md#age-and-how-aged)
+matches the supplied BBL code (`W` / `OT` or `T` / `TL`).
+
+Preserve the distinction between juvenile body plumage (`J`) and other
+plumage (`P`) in either position. The [workbook](../../resources/master-banding-data-workbook.md#age-and-how-aged)
+translates both to `PL`. A primary pair of `J` / `PL` or `P` / `PL`
+therefore agrees. The BBL code alone cannot distinguish them.
+
+**Review required** — Both primary codes are recognized but indicate
+different criteria. Show both interpretations and propose the IBP
+criterion. The operator must explicitly confirm the IBP code, correct
+the conflict or exclude the row.
+
+For example, `S` (skull) corresponds to `SK` in BBL. If the row pairs
+`S` with `PL` (plumage), propose `S` and require review.
+
+### Missing primary IBP code
+
+When `How Aged IBP` is blank and a recognized `How Aged BBL` code
+identifies exactly one IBP criterion with the same meaning, use that
+criterion without warning. For example, `SK` gives `S` (skull).
+Never guess between [multiple possible source codes](../../resources/master-banding-data-workbook.md#age-and-how-aged).
+
+**Review required** — `How Aged IBP` is blank and the recognized BBL
+criterion has multiple possible IBP sources or no IBP equivalent.
+The operator must choose one of the actions below or exclude the row.
+For `NA`, apply the [missing criterion rules](#missing-aging-criteria)
+instead.
+
+| How Aged BBL | Operator choices |
+| --- | --- |
+| `PL` | Supply `J` or `P` if the source supports it, or explicitly retain `PL` as plumage of unspecified type. |
+| `OT` | Confirm `O` (Other) or explicitly retain `OT`. Never infer `W`. |
+| No IBP equivalent, e.g. `AM` (auxiliary marker) | Explicitly retain the BBL code or supply an IBP criterion supported by the source. Never discard the BBL observation or invent an equivalent. |
+
+### Secondary criterion without a primary
+
+**Review required** — `How Aged IBP 2` contains a recognized criterion
+but neither primary column supplies one. This includes a blank
+`How Aged IBP` paired with a blank or `NA` in `How Aged BBL`.
+[MAPS](../../resources/MAPSManual25.pdf#page=55) places a single criterion
+in the first position.
+
+The operator must move the secondary criterion to the first position,
+supply the missing primary criterion or exclude the row. Never reorder
+criteria automatically.
+
+### Duplicate aging criteria
+
+**Review required** — The resolved primary criterion and `How Aged IBP 2`
+identify the same criterion. The operator may correct or remove the
+duplicate, explicitly retain both entries or exclude the row.
+
+For example, `S` and `SK` in the two primary columns describe one skull
+assessment. A second `S` in `How Aged IBP 2` triggers review. The same
+rule applies when the primary `S` comes from `SK` alone.
+
+### Unknown age with recorded criteria
+
+When age is `U` (unknown), keep any valid aging criteria in their
+recorded order. An [inconclusive aging attempt](../../resources/MAPSManual25.pdf#page=48)
+can still have a recorded criterion. For example, keep age `U` and
+primary criterion `O` (Other) for `0` / `U` with `O` / `OT`. The
+combination alone requires no warning.
+
+### Missing aging criteria
+
+**Warning** — A bird capture has a known age but no recorded aging
+criterion. [MAPS](../../resources/MAPSManual25.pdf#page=55) requires at
+least one criterion for a known age. Keep the age, leave both criteria
+unset and report the missing criterion.
+
+When both IBP criteria are blank, treat `NA` in `How Aged BBL` as a
+missing criterion. The [workbook formula](../../resources/master-banding-data-workbook.md#age-and-how-aged)
+can generate `NA` from a blank primary criterion, so it does not establish
+whether the bander attempted to age the bird.
+
+| Age NUMBER | Age | Preview result |
+| --- | --- | --- |
+| blank | `U` | Keep age `U` and leave both aging criteria unset without warning. |
+| `2` | `HY` | **Warning** — Keep age `2` and leave both aging criteria unset. |
+
 ## Session date ([field-session-date](../../../packages/shared/fields.md#field-session-date))
 
 Read `Month`, `Day` and `Year` together on every row, including lost and

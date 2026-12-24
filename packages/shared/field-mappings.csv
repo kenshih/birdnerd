@@ -11,6 +11,9 @@ field-capture-code,master-import,TBD,Code IBP,rule,"N for new bandings, D for de
 field-capture-code,master-import,TBD,Code BBL,rule,"1 for new bandings, 4 for destroyed bands, 8 for lost bands",TBD,docs/resources/master-banding-data-workbook.md#master,apps/field/src/utils/masterSheetImport.ts#buildImportPlan
 field-capture-code,master-import,TBD,Species Name,enum,"BAND DESTROYED,BAND LOST",TBD,docs/resources/master-banding-data-workbook.md#species,apps/field/src/utils/masterSheetImport.ts#BAND_EVENT_STATUS
 field-capture-time,master-import,TBD,Capture Time,rule,24-hour HMM or HHMM to the nearest ten minutes under MAPS. Blank allowed for lost or destroyed bands.,true,docs/resources/master-banding-data-workbook.md#master,apps/field/src/utils/masterSheetImport.ts#parseCaptureTime
+field-how-aged,master-import,TBD,How Aged IBP,enum,"S,C,B,J,L,P,M,F,I,E,V,O",TBD,docs/resources/MAPSManual25.pdf#page=55,apps/field/src/utils/masterSheetImport.ts#buildImportPlan
+field-how-aged,master-import,TBD,How Aged BBL,enum,"AM,BP,BU,CA,CC,CL,EG,EY,FB,FF,IC,LP,MB,MR,NA,NF,NL,NN,OT,PC,PL,RC,SK,TL,TS,BO",TBD,docs/resources/master-banding-data-workbook.md#age-and-how-aged,apps/field/src/utils/masterSheetImport.ts#buildImportPlan
+field-how-aged,master-import,TBD,How Aged IBP 2,enum,"S,C,B,J,L,P,M,F,I,E,V,O",true,docs/resources/MAPSManual25.pdf#page=55,apps/field/src/utils/masterSheetImport.ts#HOW_AGED_IBP_TO_BBL
 field-molt-limits-secondaries,master-import,TBD,SS,enum,TBD,TBD,docs/resources/master-banding-data-workbook.md#master,apps/field/src/utils/masterSheetImport.ts#buildImportPlan
 field-molt-limits-secondaries,ibp-export,TBD,SS,enum,"J,L,F,B,R,M,A,N,X,U",true,docs/resources/MAPSManual25.pdf#page=66,apps/field/src/utils/agencyExport.ts#recordToIBPRow
 field-molt-limits-secondaries,bbl-new-export,2023-07-20,N/A,N/A,N/A,N/A,docs/resources/master-banding-data-workbook.md#new-bandings,N/A

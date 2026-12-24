@@ -150,9 +150,9 @@ question is still open, say so.
 - **Entity Field** — [`banding-record.*.fields.age`](../../schemas/workspace/banding-record-created.v2.yaml)
 - **Value Domain** — MAPS age classes use the hatch year relative to the capture year, with a separate Local class for young birds incapable of sustained flight. A blank means no age was recorded. See [`codes-age`](src/bandingCodes.ts) (`AGE_CODES`).
 - **Decisions**
-  - `master-import` — To [preserve explicit unknowns](https://github.com/kenshih/birdnerd/commit/029f2a5b8262e72b56f384689f3a32f42f2ad29c), the legacy importer stored `U` for a numeric `0` or a blank number paired with `U`.
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#age-field-age) retains the [legacy distinction](https://github.com/kenshih/birdnerd/commit/029f2a5b8262e72b56f384689f3a32f42f2ad29c) between unknown age (`U`) and unrecorded age (blank).
 - **Open Issues**
-  - `master-import` — MAPS distinguishes an inconclusive attempt (`0`) from no attempt (`9`). The [workbook age key](../../docs/resources/master-banding-data-workbook.md#master) and BirdNerd's age choices omit `9`. Confirm whether the sheet permits `9` and how to preserve that distinction.
+  - `master-import` — MAPS distinguishes an inconclusive attempt (`0`) from no attempt (`9`). The workbook age key and BirdNerd's age choices omit `9`, and [neither CSV snapshot](../../docs/resources/master-banding-data-workbook.md#age-and-how-aged) contains it. Confirm whether the sheet permits `9` and how to preserve that distinction.
   - `ibp-export` — Confirm the required age columns and whether [unknown age](../../docs/resources/round-trip-findings.md#by-design-app-stores-a-normalized-subset) should be blank, `0`, or `U` in `Age NUMBER`.
   - `bbl-new-export` and `bbl-recapture-export` — Both [upload templates](../../docs/resources/master-banding-data-workbook.md#bbl-upload-templates) request an alphabetic age code. [BirdNerd](../../apps/field/src/utils/agencyExport.ts) writes the stored code directly, so `6` stays `6` instead of `ASY`. Confirm the recapture code list and whether either upload permits blank age.
 
@@ -186,6 +186,21 @@ question is still open, say so.
   - `master-import` — An invalid time requires an explicit operator choice to correct it, clear it or exclude the row. Clearing it follows the blank-time rule.
 - **Open Issues**
   - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) gives no warning when a bird capture has a blank time or a time between ten-minute marks. It also accepts impossible times such as `2580` (`25:80`).
+
+### field-how-aged
+
+**How Aged** records the criteria the bander used to determine the bird's age at capture.
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 49–50](../../docs/resources/MAPSManual25.pdf#page=55), HOW AGED.
+- **Entity Field** — [`banding-record.*.fields.how_aged` and `how_aged_2`](../../schemas/workspace/banding-record-created.v2.yaml), primary and secondary criteria.
+- **Value Domain** — Up to two criteria in order of importance. MAPS requires at least one for a known age. Juvenile body plumage and other plumage are distinct criteria. See [`codes-how-aged`](src/bandingCodes.ts) (`HOW_AGED_CODES`) for the current Field choices.
+- **Decisions**
+  - [Storage strategy](../../docs/apps/field/tech-specifications.md#ibp-vs-bbl-storage-strategy) — Prefer IBP codes for both criteria where they preserve the observation. Keep existing BBL-coded records readable.
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#how-aged-field-how-aged) preserves the IBP distinction between juvenile and other plumage in either position.
+- **Open Issues**
+  - [Issue #40](https://github.com/kenshih/birdnerd/issues/40) tracks reconciliation of [workbook codes](../../docs/resources/master-banding-data-workbook.md#age-and-how-aged) and [Field's labels](src/bandingCodes.ts) before moving to IBP storage. For example, `RC` means “Re-captured bird with USGS band” in the workbook and “Rectrix Color” in Field.
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) ignores the primary IBP code and copies the BBL code without validating it. The [legacy tests](../../apps/field/src/utils/masterSheetImport.test.ts) show that an unrecognized second criterion such as `Z` triggers a warning and is discarded.
+  - `ibp-export` — Field currently offers only `PL` for plumage. The [legacy round trip](../../docs/resources/round-trip-findings.md#minor-differences-from-translating-between-the-ibp-and-bbl-code-systems) changed five `J` values to `P`. How should IBP export handle existing `PL` records when the original criterion is unknown?
 
 ### field-molt-limits-secondaries
 
