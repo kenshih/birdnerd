@@ -7,14 +7,18 @@ export interface CodeOption {
   label: string
 }
 
+/**
+ * codes-age — Field choices for the age class at capture.
+ * @see packages/shared/fields.md#field-age
+ */
 export const AGE_CODES: CodeOption[] = [
-  { code: '1', label: 'After Hatch Year (AHY)' },
-  { code: '2', label: 'Hatch Year (HY)' },
-  { code: '4', label: 'Local (L)' },
-  { code: '5', label: 'Second Year (SY)' },
-  { code: '6', label: 'After Second Year (ASY)' },
-  { code: '7', label: 'Third Year (TY)' },
-  { code: '8', label: 'After Third Year (ATY)' },
+  { code: '1', label: 'After Hatch Year (AHY)' }, // term-after-hatch-year
+  { code: '2', label: 'Hatch Year (HY)' }, // term-hatch-year
+  { code: '4', label: 'Local (L)' }, // term-local
+  { code: '5', label: 'Second Year (SY)' }, // term-second-year
+  { code: '6', label: 'After Second Year (ASY)' }, // term-after-second-year
+  { code: '7', label: 'Third Year (TY)' }, // term-third-year
+  { code: '8', label: 'After Third Year (ATY)' }, // term-after-third-year
   { code: 'U', label: 'Unknown' },
 ]
 
@@ -241,7 +245,11 @@ export const DISPOSITION_CODES: CodeOption[] = [
   { code: 'X', label: 'Ectoparasite' },
 ]
 
-// Molt Limits & Plumage codes
+/**
+ * codes-molt-limits — Molt Limits & Plumage choices shared across tracts.
+ * See the secondaries example for the known M and X label discrepancies.
+ * @see packages/shared/fields.md#field-molt-limits-secondaries
+ */
 export const MOLT_LIMITS_CODES: CodeOption[] = [
   { code: 'J', label: 'Juvenal' },
   { code: 'L', label: 'Limit' },

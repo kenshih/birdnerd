@@ -155,10 +155,9 @@ function blankIfEmpty(v: string): string | undefined {
 }
 
 /**
- * Age NUMBER → our age code. BBL `0` means Unknown, which the app codes as `U`;
- * a blank number with an explicit `U` in the alpha column is also Unknown.
- * Other numeric codes pass through (BBL standard: 1 AHY, 2 HY, 4 L, 5 SY, 6 ASY,
- * 7 TY, 8 ATY — matching `AGE_CODES`).
+ * The legacy importer trusts Age NUMBER. Only an explicit unknown in Age
+ * can supply a missing number. Other abbreviations alone leave age unset.
+ * @see packages/shared/fields.md#field-age
  */
 function mapAge(numberRaw: string, alphaRaw: string): string | undefined {
   const n = numberRaw.trim()
@@ -274,6 +273,8 @@ export function buildImportPlan(parsed: ParsedSheet): ImportPlan {
       moltLimitsPCovs: blankIfEmpty(get('P covs')),
       moltLimitsSCovs: blankIfEmpty(get('S covs')),
       moltLimitsPP: blankIfEmpty(get('PP')),
+      // SS names the tract. Preserve the cell's code, including an explicit U.
+      // @see packages/shared/fields.md#field-molt-limits-secondaries
       moltLimitsSS: blankIfEmpty(get('SS')),
       moltLimitsTert: blankIfEmpty(get('Tert')),
       moltLimitsRec: blankIfEmpty(get('Rec')),

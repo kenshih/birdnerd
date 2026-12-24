@@ -1,0 +1,11 @@
+field_id,target,target_version,target_field,constraint_kind,constraint,nullable,authority_ref,implementation_ref
+field-age,master-import,TBD,Age NUMBER,enum,"0,1,2,4,5,6,7,8",TBD,docs/resources/master-banding-data-workbook.md#master,apps/field/src/utils/masterSheetImport.ts#mapAge
+field-age,master-import,TBD,Age,enum,"U,AHY,HY,L,SY,ASY,TY,ATY",TBD,docs/resources/master-banding-data-workbook.md#master,apps/field/src/utils/masterSheetImport.ts#mapAge
+field-age,ibp-export,TBD,Age NUMBER,enum,TBD,TBD,TBD,apps/field/src/utils/agencyExport.ts#recordToIBPRow
+field-age,ibp-export,TBD,Age,enum,TBD,TBD,TBD,apps/field/src/utils/agencyExport.ts#AGE_NUM_TO_ALPHA
+field-age,bbl-new-export,2023-07-20,Age,enum,"U,AHY,HY,L,SY,ASY,TY,ATY",TBD,docs/resources/master-banding-data-workbook.md#new-bandings,apps/field/src/utils/agencyExport.ts#recordToBBLRow
+field-age,bbl-recapture-export,2023-07-20,Age,type,alphabetic code,TBD,docs/resources/master-banding-data-workbook.md#recaptures,apps/field/src/utils/agencyExport.ts#recordToBBLRecapRow
+field-molt-limits-secondaries,master-import,TBD,SS,enum,TBD,TBD,docs/resources/master-banding-data-workbook.md#master,apps/field/src/utils/masterSheetImport.ts#buildImportPlan
+field-molt-limits-secondaries,ibp-export,TBD,SS,enum,"J,L,F,B,R,M,A,N,X,U",true,docs/resources/MAPSManual25.pdf#page=66,apps/field/src/utils/agencyExport.ts#recordToIBPRow
+field-molt-limits-secondaries,bbl-new-export,2023-07-20,N/A,N/A,N/A,N/A,docs/resources/master-banding-data-workbook.md#new-bandings,N/A
+field-molt-limits-secondaries,bbl-recapture-export,2023-07-20,N/A,N/A,N/A,N/A,docs/resources/master-banding-data-workbook.md#recaptures,N/A

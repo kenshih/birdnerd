@@ -41,7 +41,10 @@ const BAND_FATE_SPECIES_NAME: Record<string, string> = {
   L: 'BAND LOST',
 }
 
-// Age: our app stores numeric BBL codes → alpha for display
+/**
+ * BirdNerd uses this map to write alphabetic age codes in the IBP Master List's Age column.
+ * @see packages/shared/fields.md#field-age
+ */
 const AGE_NUM_TO_ALPHA: Record<string, string> = {
   '1': 'AHY', '2': 'HY', '4': 'L', '5': 'SY',
   '6': 'ASY', '7': 'TY', '8': 'ATY', 'U': 'U',
@@ -211,6 +214,7 @@ function recordToIBPRow(rec: AgencyRecord, idx: IndexedContext): string[] {
     rec.moltLimitsPCovs ?? '',                                       // P covs
     rec.moltLimitsSCovs ?? '',                                       // S covs
     rec.moltLimitsPP ?? '',                                          // PP
+    // @see packages/shared/fields.md#field-molt-limits-secondaries
     rec.moltLimitsSS ?? '',                                          // SS
     rec.moltLimitsTert ?? '',                                        // Tert
     rec.moltLimitsRec ?? '',                                         // Rec

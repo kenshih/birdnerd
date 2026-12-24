@@ -10,7 +10,7 @@
 
 **Question:** Does the 2026 cheat sheet align with the 2025 manual, and are there remaining gaps?
 
-**Answer:** Yes — the 2026 cheat sheet is a substantial improvement over the 2023 edition and aligns with the 2025 manual on almost everything. Two small gaps remain: Disposition codes F/R (in the manual but not the cheat sheet), and Feather Pull codes X/C (same). See detail below.
+**Answer:** The 2026 cheat sheet largely agrees with the 2025 manual now. Its omissions include Disposition F/R, Feather Pull X/C and Molt Limits X.
 
 ---
 
@@ -24,7 +24,7 @@
 - **Flight-feather Molt** — N / A / S / J
 - **Flight-feather Wear** — 0–5
 - **Juvenile Body Plumage** — 3 / 2 / 1 / 0
-- **Molt Limits & Plumage** — all 10 letters J / L / F / B / R / M / A / N / X / U; **M = Mixed** ✅ *(2023 had M mislabeled; 2026 fixed)*
+- **Molt Limits & Plumage** — the nine listed codes agree, including **M = Mixed**. See the gap for `X` below.
 - **Status** — 2026 lists 300 / 301 / 318 / 325 / 500 / 700 / 000, matching the manual's named codes ✅
 - **Disposition M** — 2026 correctly has **M = Malformed** ✅ *(2023 had M as "Mortality"; 2026 fixed)*
 - **WRP** — three-character system and common code list match; 2026 includes **X = auxiliary formative** as a third-character option ✅
@@ -51,6 +51,12 @@
 - 2026 does **not** list **4PB** (fourth prebasic, AGE 8/ATY) that the manual includes in its less-common code list.
 - 2026 third-character list omits **S = supplemental** — consistent with the 2025 manual dropping S from its core set.
 
+### 4. Molt Limits & Plumage
+
+The [2025 manual, printed p. 62](MAPSManual25.pdf#page=68) defines `X` as
+**Auxiliary preformative**. The [2026 summary](MAPS-Materials-MAPS-Banding-Codes-Summary-2026.pdf)
+omits `X` from Molt Limits & Plumage on p. 1. The `X` on p. 2 belongs to WRP.
+
 ---
 
 ## What changed 2023 → 2026 (resolved discrepancies)
@@ -75,9 +81,9 @@
 
 ## App code tables (`codes.ts` / `@birdnerd/shared`) vs 2026 cheat sheet + 2025 manual
 
-Checked the app's code tables against both sources. Numeric scales + WRP come from
-[bandingCodes.ts](../../packages/shared/src/bandingCodes.ts) (`@birdnerd/shared`); disposition, status,
-and molt-limits are defined locally in [codes.ts](../../apps/field/src/data/codes.ts). Date checked: 2026-06-12.
+The comparison dates from 2026-06-12. The shared [bandingCodes.ts](../../packages/shared/src/bandingCodes.ts)
+now defines the scales, WRP, disposition, status and molt limits that Field
+re-exports from [codes.ts](../../apps/field/src/data/codes.ts).
 
 ### Consistent (match the manual)
 
@@ -96,9 +102,9 @@ and molt-limits are defined locally in [codes.ts](../../apps/field/src/data/code
    App: 0 No molt / 1 **Light** / 2 Medium / 3 Heavy / 4 Very heavy.
    The app has no "trace" and every label from 1 up is off by one tier.
 
-2. **Molt Limits & Plumage** (`MOLT_LIMITS_CODES`) — **two letters mislabeled.** Wrong vs both sources.
+2. **Molt Limits & Plumage** (`MOLT_LIMITS_CODES`) — **two labels differ from the manual.**
    - `M` is labeled "Molt" → should be **Mixed** (multiple generations of basic feathers; woodpeckers).
-   - `X` is labeled "Mixed Formative & Alternate" → should be **Auxiliary (pre)formative** (Cardinalidae/Passerellidae).
+   - `X` is labeled "Mixed Formative & Alternate" → should be **Auxiliary preformative** (see [the source comparison](#4-molt-limits--plumage)).
 
 3. **Disposition** (`DISPOSITION_CODES`) — **multiple problems.**
    - `M` is labeled "Mortality" → both 2026 cheat sheet and manual say `M` = **Malformed** (e.g. crossed mandibles). The app conflates M with death.
@@ -185,7 +191,7 @@ Key observations:
 ### Suggested fixes (highest value first)
 
 1. Disposition: relabel `M` → Malformed, add `D`=death/`P` already present; **add `F` and `R`**; reconsider `X`=Ectoparasite.
-2. Molt Limits: relabel `M` → Mixed and `X` → Auxiliary formative.
+2. Molt Limits: relabel `M` → Mixed and `X` → Auxiliary preformative.
 3. Body Molt: insert "Trace" at `1` and shift labels to match the manual.
 4. Decide whether Feather Pull should become a coded field (O/X/I/C) or stay boolean by design.
 
@@ -196,6 +202,7 @@ The summary is a faithful condensation of an earlier (2023) MAPS code set. The o
 1. **Disposition** — new **F** and **R**; **D** narrowed to non-predation death
 2. **Feather Pull** — new **X** and **C**
 3. **WRP** — the **4PB** / fourth-cycle edge case (and the dropped **S** = supplemental plumage character)
+4. **Molt Limits & Plumage** — missing **X** (Auxiliary preformative)
 
 **Follow-up for the app:** verify whether `apps/field/src/data/codes.ts` reflects the 2025 set — specifically the F/R disposition additions and the X/C feather-pull additions.
 

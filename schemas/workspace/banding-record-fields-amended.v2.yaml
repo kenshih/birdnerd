@@ -14,7 +14,7 @@ properties:
       band_number: *nullable_string
       capture_code: *nullable_string
       wrp: *nullable_string
-      age: *nullable_string
+      age: *nullable_string # @see packages/shared/fields.md#field-age
       how_aged: *nullable_string
       how_aged_2: *nullable_string
       sex: *nullable_string
@@ -32,7 +32,7 @@ properties:
       molt_limits_s_covs: *nullable_string
       molt_limits_alula: *nullable_string
       molt_limits_pp: *nullable_string
-      molt_limits_ss: *nullable_string
+      molt_limits_ss: *nullable_string # @see packages/shared/fields.md#field-molt-limits-secondaries
       molt_limits_tert: *nullable_string
       molt_limits_rec: *nullable_string
       molt_limits_body_plum: *nullable_string
