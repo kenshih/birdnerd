@@ -31,8 +31,9 @@ flowchart TD
     Table --> Source
 ```
 
-Keep rules that span columns or rows, such as reconciliation, in the relevant
-[workflow or format specification](../../docs/apps/field/).
+Keep rules that span columns or rows in the relevant workflow or format
+specification. For the master CSV header and its validation rules, see
+[Master-sheet CSV import v1](../../docs/apps/field/master-sheet-import.md).
 [Event Contracts](../../schemas/) define persisted representations.
 The [domain glossary](../../CONTEXT.md) explains concepts such as Workspace
 and Session.
