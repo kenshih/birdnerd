@@ -58,7 +58,7 @@ properties:
       notes: *nullable_string
       feather_pull: &nullable_boolean { oneOf: [{ type: boolean }, { const: null }] }
       blood_sample: *nullable_boolean
-      band_selection:
+      band_selection: # @see packages/shared/fields.md#field-band-number
         oneOf:
           - type: object
             required: [kind, band_id, band_number]

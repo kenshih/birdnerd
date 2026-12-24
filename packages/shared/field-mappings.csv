@@ -5,6 +5,8 @@ field-age,ibp-export,TBD,Age NUMBER,enum,TBD,TBD,TBD,apps/field/src/utils/agency
 field-age,ibp-export,TBD,Age,enum,TBD,TBD,TBD,apps/field/src/utils/agencyExport.ts#AGE_NUM_TO_ALPHA
 field-age,bbl-new-export,2023-07-20,Age,enum,"U,AHY,HY,L,SY,ASY,TY,ATY",TBD,docs/resources/master-banding-data-workbook.md#new-bandings,apps/field/src/utils/agencyExport.ts#recordToBBLRow
 field-age,bbl-recapture-export,2023-07-20,Age,type,alphabetic code,TBD,docs/resources/master-banding-data-workbook.md#recaptures,apps/field/src/utils/agencyExport.ts#recordToBBLRecapRow
+field-band-size,master-import,TBD,Band Size,type,band size code,TBD,docs/resources/master-banding-data-workbook.md#master,apps/field/src/utils/masterSheetImport.ts#buildImportPlan
+field-band-number,master-import,TBD,Band Number,rule,Nine digits for a band. Blank for an explicitly unbanded bird.,true,docs/resources/master-banding-data-workbook.md#master,apps/field/src/utils/masterSheetImport.ts#formatBandNumber
 field-capture-code,master-import,TBD,Code IBP,rule,"N for new bandings, D for destroyed bands, L for lost bands",TBD,docs/resources/master-banding-data-workbook.md#master,apps/field/src/utils/masterSheetImport.ts#buildImportPlan
 field-capture-code,master-import,TBD,Code BBL,rule,"1 for new bandings, 4 for destroyed bands, 8 for lost bands",TBD,docs/resources/master-banding-data-workbook.md#master,apps/field/src/utils/masterSheetImport.ts#buildImportPlan
 field-capture-code,master-import,TBD,Species Name,enum,"BAND DESTROYED,BAND LOST",TBD,docs/resources/master-banding-data-workbook.md#species,apps/field/src/utils/masterSheetImport.ts#BAND_EVENT_STATUS

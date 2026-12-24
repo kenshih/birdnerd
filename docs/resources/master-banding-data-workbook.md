@@ -17,6 +17,17 @@ The workbook gives no format version for this sheet.
   and `L` with `8` (lost). See [MAPS Manual 2025, printed p. 40](MAPSManual25.pdf#page=46)
   for the letters. These are the only pairs in either CSV snapshot.
   The formula has no mapping for `R` or `U`.
+- **D, Band Size** — Every row in both snapshots has a size. Together
+  they contain `0`, `0A`, `1`, `1A`, `1B`, `1D`, `2`, `3`, `3B`, `4`
+  and `4A`. The [MAPS paper form](MAPSManual25.pdf#page=44) records the
+  size once per page for new bands.
+- **E, Band Number** — Each row in both snapshots has nine digits without
+  a hyphen. Neither snapshot contains a leading zero or a repeated number
+  within that snapshot. [MAPS](MAPSManual25.pdf#page=46) allows the last
+  three digits on subsequent lines of a new-band sheet. Both CSVs give
+  the full number on every line. [MAPS, printed p. 41](MAPSManual25.pdf#page=47)
+  calls for a blank number for unbanded birds. Neither snapshot contains
+  an unbanded row.
 - **H, Age NUMBER** and **I, Age** — The note on I1 pairs numeric age codes
   with abbreviations. The pairs are `0/U`, `1/AHY`, `2/HY`, `4/L`, `5/SY`,
   `6/ASY`, `7/TY` and `8/ATY`. The note gives no mapping for `9`.

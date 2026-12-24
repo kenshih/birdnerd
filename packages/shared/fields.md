@@ -29,6 +29,8 @@ in [ADR 0018](../../docs/adr/0018-operational-event-catalog.md).
 - [Banding Record amendment](../../schemas/workspace/banding-record-fields-amended.v2.yaml)
 - [Session creation](../../schemas/workspace/session-created.v2.yaml)
 - [Session amendment](../../schemas/workspace/session-fields-amended.v1.yaml)
+- [Band receipt](../../schemas/workspace/band-received.v1.yaml)
+- [Band amendment](../../schemas/workspace/band-fields-amended.v1.yaml)
 
 **External representations**
 
@@ -99,6 +101,44 @@ and distinguish the published rule from BirdNerd's choice. Cite the specific
 [ADR](../../docs/adr/) or issue comment that records the choice. If the
 question is still open, say so.
 
+## Band Fields
+
+### field-band-number
+
+**Band Number** identifies the physical band across encounters.
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 40–41](../../docs/resources/MAPSManual25.pdf#page=46), BAND NUMBER.
+- **Entity Field** — [`band.received.band_number`](../../schemas/workspace/band-received.v1.yaml), [`band.fields-amended.fields.band_number`](../../schemas/workspace/band-fields-amended.v1.yaml) and [`banding-record.*.fields.band_selection.band_number`](../../schemas/workspace/banding-record-created.v2.yaml).
+- **Value Domain** — The identifier issued for a band, including any leading zeros. MAPS specifies nine characters and leaves the number blank for an unbanded bird.
+- **Decisions**
+  - [ADR 0018](../../docs/adr/0018-operational-event-catalog.md#inventory-and-band-selection) pairs a managed Band ID with a snapshot of the number. A foreign selection carries the number alone. An unbanded selection carries no number.
+  - `master-import` — The [v1 number rule](../../docs/apps/field/master-sheet-import.md#band-size-and-number-field-band-size-field-band-number) accepts nine digits with an optional hyphen after the fourth digit. Other nonblank formats require review before matching to avoid conflating distinct Bands.
+  - `master-import` — A [blank number](../../docs/apps/field/master-sheet-import.md#missing-band-number) alone cannot establish that a bird was unbanded. A [number on an explicitly unbanded bird](../../docs/apps/field/master-sheet-import.md#band-number-on-an-unbanded-bird) requires operator resolution or row exclusion.
+- **Open Issues**
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) (`formatBandNumber`) strips all nondigits, so `A097212345` and `097212345` identify the same Band. [Inventory matching](../banding/src/bandInventory.ts) (`normalizeBandNumber`) retains letters but strips misplaced hyphens.
+  - `master-import` — The legacy importer (`buildImportPlan`) accepts blank numbers without review even for new bandings, recaptures and lost or destroyed bands.
+  - `master-import` — With `Code IBP` = `U`, `Code BBL` blank and a valid band number, the legacy importer leaves the capture code blank and proposes a deployed Band without warning.
+  - `master-import` — [Legacy duplicate detection](../../apps/field/src/utils/applyMasterImport.ts) uses band number and date. Two different unbanded birds on the same date share that key, so the importer skips the second. Account for this case when defining repeat-import rules.
+
+### field-band-size
+
+**Band Size** records the size of the physical band.
+
+- **Citation Source** — [MAPS Manual 2025, printed p. 38](../../docs/resources/MAPSManual25.pdf#page=44), Page headings and other notations.
+- **Entity Field** — [`band.received.fields.band_size`](../../schemas/workspace/band-received.v1.yaml) and [`band.fields-amended.fields.band_size`](../../schemas/workspace/band-fields-amended.v1.yaml).
+- **Value Domain** — A [band diameter code](src/lexicon.ts) (`term-band-size`). Blank means no size was recorded. `0` is a size. See [`BAND_SIZE_CODES`](../../apps/field/src/data/codes.ts) for Field's choices.
+- **Decisions**
+  - `master-import` — A [blank size](../../docs/apps/field/master-sheet-import.md#missing-band-size) preserves any known inventory size. Never infer the size of a physical band from the bird's species.
+  - `master-import` — [Unrecognized sizes](../../docs/apps/field/master-sheet-import.md#unrecognized-band-size) block the row. Preview identifies the supplied code so the operator can correct it or exclude the row.
+  - `master-import` — A physical band has one size. The operator must resolve [conflicting sizes](../../docs/apps/field/master-sheet-import.md#conflicting-band-sizes) across CSV rows or between the CSV and inventory.
+  - `master-import` — [Filling a missing inventory size](../../docs/apps/field/master-sheet-import.md#filling-a-missing-inventory-size) requires explicit approval of the Band amendment.
+- **Open Issues**
+  - `master-import` — The [source snapshots](../../docs/resources/master-banding-data-workbook.md#master) show only the sizes used. The full set of permitted codes remains unverified.
+  - `master-import` — For a new Band, the [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) (`buildImportPlan`) silently accepts an unrecognized size such as `0Z`. V1 requires a blocking error.
+  - `master-import` — The legacy importer warns about a blank size before checking inventory. The [preview](../../apps/field/src/utils/applyMasterImport.ts) retains that warning even when the matched Band has a known size.
+  - `master-import` — If two rows give different sizes for the same number, the legacy importer silently keeps the first size. If the CSV size differs from an existing Band's size, it silently keeps the inventory size.
+  - `master-import` — [`applyImportPlan`](../../apps/field/src/utils/applyMasterImport.ts) skips existing Bands even when the CSV supplies a missing size. It proposes no amendment.
+
 ## Banding Record Fields
 
 ### field-age
@@ -168,8 +208,9 @@ question is still open, say so.
 - **Value Domain** — A species, hybrid or broader identification such as “Unidentified Chickadee” (`UNCH`). A blank means no identification was recorded. See [`SPECIES_LIST`](../../apps/field/src/data/species.ts).
 - **Decisions**
   - `master-import` — The [v1 species rule](../../docs/apps/field/master-sheet-import.md#species-identification-field-species) uses `ALPHA Code` for identification and `Species Name` as a cross-check.
+  - `master-import` — An unrecognized nonblank code is a [row error](../../docs/apps/field/master-sheet-import.md#preview-outcomes). A name mismatch with a recognized code or a missing code on a bird capture remains a warning.
 - **Open Issues**
-  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) accepts mismatched names, unrecognized codes and missing codes on bird captures without the v1 warnings.
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) silently accepts unrecognized codes. It also omits the warnings for mismatched names and missing codes on bird captures.
   - `master-import` — [Issue #39](https://github.com/kenshih/birdnerd/issues/39) tracks the discrepancy between `WWVI` in the June 2026 CSV and IBP's `WEWV` for Western Warbling Vireo.
 
 ## Session Fields

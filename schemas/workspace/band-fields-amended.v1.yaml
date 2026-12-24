@@ -7,8 +7,8 @@ properties:
   fields:
     type: object
     properties:
-      band_number: { oneOf: [{ type: string }, { const: null }] }
-      band_size: { oneOf: [{ type: string }, { const: null }] }
+      band_number: { oneOf: [{ type: string }, { const: null }] } # @see packages/shared/fields.md#field-band-number
+      band_size: { oneOf: [{ type: string }, { const: null }] } # @see packages/shared/fields.md#field-band-size
       band_type: { oneOf: [{ type: string }, { const: null }] }
     additionalProperties: false
 additionalProperties: false

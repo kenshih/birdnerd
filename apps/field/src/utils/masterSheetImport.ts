@@ -127,7 +127,11 @@ function toISODate(month: string, day: string, year: string): string | null {
   return `${year}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
 }
 
-/** Raw band digits → { formatted XXXX-XXXXX, digits }. null when no digits. */
+/**
+ * The legacy importer drops all nondigits and groups the last five digits
+ * as the suffix. A value with no digits yields null.
+ * @see packages/shared/fields.md#field-band-number
+ */
 function formatBandNumber(raw: string): { formatted: string; digits: string } | null {
   const digits = raw.replace(/\D/g, '')
   if (!digits) return null
@@ -226,6 +230,7 @@ export function buildImportPlan(parsed: ParsedSheet): ImportPlan {
         bandNumber: bn.formatted,
         digits: bn.digits,
         status,
+        // @see packages/shared/fields.md#field-band-size
         bandSize: get('Band Size'),
         currentSpecies: status === 'deployed' ? speciesCode : undefined,
         deploymentDate: status === 'deployed' ? date : undefined,

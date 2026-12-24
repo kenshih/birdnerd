@@ -283,6 +283,7 @@ export const LEXICON: LexiconEntry[] = [
   },
 
   // ── Band ─────────────────────────────────────────────────────────────────────
+  // term-band-size
   {
     term: 'Band size',
     definition: 'BBL standardized size code (e.g., 0, 0A, 1, 1B, 3, 7A) indicating band diameter. Must match the leg circumference of the species being banded. Sizes are assigned species-by-species in BBL publications.',

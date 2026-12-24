@@ -139,9 +139,9 @@ reconsider it before any shared contract is frozen.
 
 #### Band
 - **id** (string, PK)
-- **band_number** (string, unique, format: XXXX-XXXXX or XXXX-XXXXXX — 4-digit prefix + hyphen + 5-6 digit suffix)
+- [**band_number**](../../../packages/shared/fields.md#field-band-number) (string, `XXXX-XXXXX` or `XXXX-XXXXXX`). Duplicate normalized numbers on active Bands raise a [Band-Number Conflict](../../adr/0018-operational-event-catalog.md#inventory-and-band-selection).
 - **status** (enum: available, deployed, destroyed, lost, replaced)
-- **band_size** (string, BBL size code: 0, 0A, 0B, 1, 1A, 1B, 1C, 1D, 2, 3, 3A, 3B, 4, 7, 7A, 7B, 8, 9)
+- [**band_size**](../../../packages/shared/fields.md#field-band-size) (optional string, BBL size code)
 - **band_type** (string: "Standard", "Buffy", "Giant", "Lockout") — TODO: confirm full list with Hallie
 - **current_species** (string, ALPHA code, nullable)
 - **deployment_date** (date, ISO, nullable)
