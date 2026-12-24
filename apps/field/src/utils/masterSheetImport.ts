@@ -114,6 +114,11 @@ export function parseMasterSheet(text: string): ParsedSheet {
 
 // ── Field helpers ──────────────────────────────────────────────────
 
+/**
+ * The legacy importer checks month and day ranges independently, so it
+ * can assign a Session an impossible date such as February 31.
+ * @see packages/shared/fields.md#field-session-date
+ */
 function toISODate(month: string, day: string, year: string): string | null {
   if (!month || !day || !year || !/^\d{4}$/.test(year)) return null
   const m = parseInt(month, 10)
@@ -130,7 +135,11 @@ function formatBandNumber(raw: string): { formatted: string; digits: string } | 
   return { formatted, digits }
 }
 
-/** "710" → "07:10", "1140" → "11:40". undefined when blank. */
+/**
+ * The legacy importer formats digits ("710" → "07:10") without checking
+ * clock ranges or the MAPS ten-minute interval. Blank becomes undefined.
+ * @see packages/shared/fields.md#field-capture-time
+ */
 function parseCaptureTime(raw: string): string | undefined {
   const d = raw.replace(/\D/g, '')
   if (!d) return undefined

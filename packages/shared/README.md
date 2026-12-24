@@ -70,7 +70,7 @@ is a reference. Declare a new identifier before referencing it elsewhere.
 ## External field mappings
 
 [field-mappings.csv](field-mappings.csv) is the canonical mapping table.
-Each row connects a [`field_id`](fields.md#banding-record-fields) to one
+Each row connects a [`field_id`](fields.md) to one
 external column (`target_field`) in a [target format and direction](fields.md#sources-and-representations).
 Use the exact header. For example, `master-import` has two rows for
 `field-age`, one for `Age NUMBER` and one for `Age`. A column can also

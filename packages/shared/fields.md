@@ -27,6 +27,8 @@ in [ADR 0018](../../docs/adr/0018-operational-event-catalog.md).
 
 - [Banding Record creation](../../schemas/workspace/banding-record-created.v2.yaml)
 - [Banding Record amendment](../../schemas/workspace/banding-record-fields-amended.v2.yaml)
+- [Session creation](../../schemas/workspace/session-created.v2.yaml)
+- [Session amendment](../../schemas/workspace/session-fields-amended.v1.yaml)
 
 **External representations**
 
@@ -131,6 +133,20 @@ question is still open, say so.
   - `master-import` — Do the station's [recapture and unbanded records](../../docs/resources/master-banding-data-workbook.md#recaptures-and-unbanded-birds) use the [v1 CSV layout](../../docs/apps/field/master-sheet-import.md#required-header)? Check the headers and the meanings of both code columns against a sample of each.
   - `master-import` — With both code columns blank on a bird capture, the legacy importer leaves the code blank but silently marks a newly imported band as deployed. The [v1 rule](../../docs/apps/field/master-sheet-import.md#missing-capture-code) requires a warning and leaves deployment status to other evidence.
 
+### field-capture-time
+
+**Capture Time** records when the net run began. All birds extracted or escaping on that run share the same time.
+
+- **Citation Source** — [MAPS Manual 2025, printed p. 64](../../docs/resources/MAPSManual25.pdf#page=70), CAPTURE TIME.
+- **Entity Field** — [`banding-record.*.fields.capture_time`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — Time of day on a 24-hour clock, recorded to the nearest ten minutes under MAPS. Blank means no time was recorded.
+- **Decisions**
+  - `master-import` — To preserve historical observations, the [v1 time rule](../../docs/apps/field/master-sheet-import.md#capture-time-field-capture-time) keeps valid times between ten-minute marks and warns without rounding.
+  - `master-import` — Warn about a blank time only on bird captures. [Blank times](../../docs/resources/master-banding-data-workbook.md#blank-capture-times) are rare on captures and expected for lost or destroyed bands.
+  - `master-import` — An invalid time requires an explicit operator choice to correct it, clear it or exclude the row. Clearing it follows the blank-time rule.
+- **Open Issues**
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) gives no warning when a bird capture has a blank time or a time between ten-minute marks. It also accepts impossible times such as `2580` (`25:80`).
+
 ### field-molt-limits-secondaries
 
 **Molt Limits – Secondaries** records plumage in the secondary flight feathers, excluding tertials and secondary coverts.
@@ -155,3 +171,17 @@ question is still open, say so.
 - **Open Issues**
   - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) accepts mismatched names, unrecognized codes and missing codes on bird captures without the v1 warnings.
   - `master-import` — [Issue #39](https://github.com/kenshih/birdnerd/issues/39) tracks the discrepancy between `WWVI` in the June 2026 CSV and IBP's `WEWV` for Western Warbling Vireo.
+
+## Session Fields
+
+### field-session-date
+
+**Session Date** records the calendar day of banding activity at the Station.
+
+- **Citation Source** — [MAPS Manual 2025, printed p. 64](../../docs/resources/MAPSManual25.pdf#page=70), DATE (MO/DAY), and [p. 38](../../docs/resources/MAPSManual25.pdf#page=44), Lost and destroyed bands.
+- **Entity Field** — [`session.*.fields.session_date`](../../schemas/workspace/session-created.v2.yaml)
+- **Value Domain** — A calendar date at the Station. Blank means no date was recorded.
+- **Decisions**
+  - `master-import` — The [v1 date rule](../../docs/apps/field/master-sheet-import.md#session-date-field-session-date) requires a valid date to assign a row to a Session. The operator must correct an incomplete or invalid date or exclude the row.
+- **Open Issues**
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) (`toISODate`) checks month and day separately. It accepts impossible dates such as February 31 and numeric prefixes such as `6x`. It [rejects missing dates](../../apps/field/src/utils/masterSheetImport.test.ts) without offering correction in preview.

@@ -45,7 +45,7 @@ properties:
       body_mass: *nullable_number
       status: *nullable_string
       disposition: *nullable_string
-      capture_time: *nullable_string
+      capture_time: *nullable_string # @see packages/shared/fields.md#field-capture-time
       release_time: *nullable_string
       net_id: &nullable_uuid { oneOf: [{ type: string, format: uuid, pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' }, { const: null }] }
       bander_id: *nullable_uuid

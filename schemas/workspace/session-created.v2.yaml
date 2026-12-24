@@ -10,7 +10,7 @@ properties:
   fields:
     type: object
     properties:
-      session_date: &nullable_string { oneOf: [{ type: string }, { const: null }] }
+      session_date: &nullable_string { oneOf: [{ type: string }, { const: null }] } # @see packages/shared/fields.md#field-session-date
       location_name: *nullable_string
       station_id: &nullable_uuid { oneOf: [{ type: string, format: uuid, pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' }, { const: null }] }
       protocol: *nullable_string

@@ -152,6 +152,55 @@ skip warnings for missing `Species Name` or `ALPHA Code`. The markers
 Warbling Vireo. IBP lists `WEWV`. Until [the code discrepancy](https://github.com/kenshih/birdnerd/issues/39)
 is resolved, keep `WWVI` and show the unrecognized-code warning.
 
+## Session date ([field-session-date](../../../packages/shared/fields.md#field-session-date))
+
+Read `Month`, `Day` and `Year` together on every row, including lost and
+destroyed bands. Accept one or two digits for the month and day and four
+digits for the year. The three values must form a real calendar date.
+Use that date in `YYYY-MM-DD` form when assigning the row to a Session.
+
+If any part is missing or invalid, show the three source cells in preview.
+The operator must correct the date before assigning the row to a Session
+or exclude the row. Never infer a missing value from another row or roll
+an impossible date into the next month.
+
+| Month | Day | Year | Preview result |
+| --- | --- | --- | --- |
+| `2` | `6` | `2022` | Use `2022-02-06`. |
+| `02` | `29` | `2024` | Use `2024-02-29`. |
+| `2` | `29` | `2025` | Correct or exclude. 2025 is not a leap year. |
+| `4` | blank | `2025` | Correct or exclude. The day is missing. |
+
+## Capture time ([field-capture-time](../../../packages/shared/fields.md#field-capture-time))
+
+If `Capture Time` is blank, leave the time unset. Show a nonblocking
+missing-time warning in preview for bird captures only. Lost and
+destroyed bands need no capture time.
+
+Read a supplied time as a 24-hour time in `HMM` or `HHMM` form. The last
+two digits are minutes. For a valid clock time (hours 0–23 and minutes
+0–59), preserve the supplied hour and minute as `HH:MM`.
+
+[MAPS](../../resources/MAPSManual25.pdf#page=70) asks banders to record
+the start of the net run to the nearest ten minutes. If the supplied
+minutes are not a multiple of ten, show a nonblocking warning in preview.
+The operator can approve the original time. Never round it on import.
+
+| Capture Time | BirdNerd time | Preview |
+| --- | --- | --- |
+| `810` | `08:10` | No interval warning. |
+| `835` | `08:35` | Warn about the ten-minute interval. |
+| `1340` | `13:40` | No interval warning. |
+
+If a nonblank value has the wrong format or falls outside the clock
+range, show the original value in preview. For example, `2580` is invalid.
+Before approving the row, the operator must correct the time or explicitly
+clear it. The operator may also exclude the row.
+
+Check a correction against the same time and interval rules. Clearing
+the value leaves the time unset and triggers the missing-time warning
+only for a bird capture.
+
 ## Example file
 
 The [example master CSV](../../../apps/field/src/utils/fixtures/master-sheet-import-v1.csv)
@@ -161,6 +210,9 @@ Together they populate all 50 columns. They preserve the original code
 combinations and blanks, with synthetic identifiers, dates, times,
 measurements and notes. The last three rows are synthetic examples of a
 sparse capture, a destroyed band and a lost band.
+
+The synthetic times `835`, `725`, `755` and `715` exercise the ten-minute
+warning. All four retain their original minutes.
 
 Use these rows to check column coverage. The [field mappings](../../../packages/shared/field-mappings.csv)
 record which values the format permits and which constraints remain open.

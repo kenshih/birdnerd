@@ -98,7 +98,7 @@ This means components rendering or validating a BandingRecord can load session-l
 #### Session
 - **id** (string, PK)
 - **location_id** (FK to Location)
-- **session_date** (date, ISO format)
+- [**session_date**](../../../packages/shared/fields.md#field-session-date) (date, `YYYY-MM-DD`)
 - **protocol** (enum: MAPS, Non-MAPS, Burrowing Owl, Rehabbed-Bird, Saw-whet Owl, etc.)
 - **maps_period** (number, 1-10, nullable)
 - **master_bander_id** (FK to Bander)
@@ -167,7 +167,7 @@ reconsider it before any shared contract is frozen.
 - **status** (string, composite code: 300, 318, 500, 700, etc.)
 - **disposition** (enum: M, O, I, S, E, T, W, B, L, P, D)
 - **bander_id** (FK to Bander)
-- **capture_time, release_time** (string, HH:mm)
+- [**capture_time**](../../../packages/shared/fields.md#field-capture-time), **release_time** (string, HH:mm)
 - **net_id** (FK to Net)
 - **notes** (string)
 - **feather_pull, blood_sample** (boolean, defaults: false)

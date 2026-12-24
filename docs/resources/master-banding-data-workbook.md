@@ -25,6 +25,23 @@ The workbook gives no format version for this sheet.
 - **AE, SS** — Column 31 records molt limits for secondaries. The sheet
   provides no validation list for this column. The [MAPS protocol](MAPSManual25.pdf#page=66)
   describes the observation under `SECONDS` on printed pages 60–63.
+- **AM–AO, Month, Day, Year** — Both CSV snapshots give a complete calendar
+  date on every row. Months and days have one or two digits without leading
+  zeros. Years have four digits. The [MAPS paper form](MAPSManual25.pdf#page=70)
+  (printed p. 64) uses two digits each for month and day, puts the year
+  at the top of the page and permits `>` for a repeated date.
+- **AP, Capture Time** — Both CSV snapshots use three or four digits
+  (`HMM` or `HHMM`). All 796 populated cells across the two snapshots
+  include the final zero that the [MAPS paper form](MAPSManual25.pdf#page=70)
+  preprints. [MAPS instructions for lost and destroyed bands](MAPSManual25.pdf#page=44)
+  omit capture time. Each snapshot includes one lost band with a time.
+
+### Blank capture times
+
+| CSV snapshot | Bird captures with blank time | Lost or destroyed bands with blank time |
+| --- | --- | --- |
+| `MASTER-BANDING-DATA.csv` | 0 of 330 | 11 of 12 |
+| June 11, 2026 | 1 of 465 | 14 of 15 |
 
 ### Recaptures and unbanded birds
 
