@@ -123,6 +123,10 @@ export const WRP_CODES: CodeOption[] = [
   { code: 'OT', label: 'Other (add note)' },
 ]
 
+/**
+ * codes-capture-status — Field choices for encounters and band fates.
+ * @see packages/shared/fields.md#field-capture-code
+ */
 export const CAPTURE_STATUS_CODES: CodeOption[] = [
   { code: '1', label: 'New band' },
   { code: 'U', label: 'Unbanded' },

@@ -114,6 +114,23 @@ question is still open, say so.
   - `ibp-export` — Confirm the required age columns and whether [unknown age](../../docs/resources/round-trip-findings.md#by-design-app-stores-a-normalized-subset) should be blank, `0`, or `U` in `Age NUMBER`.
   - `bbl-new-export` and `bbl-recapture-export` — Both [upload templates](../../docs/resources/master-banding-data-workbook.md#bbl-upload-templates) request an alphabetic age code. [BirdNerd](../../apps/field/src/utils/agencyExport.ts) writes the stored code directly, so `6` stays `6` instead of `ASY`. Confirm the recapture code list and whether either upload permits blank age.
 
+### field-capture-code
+
+**Capture Code** records the type of bird encounter or the fate of a lost or destroyed band.
+
+- **Citation Source** — [MAPS Manual 2025, printed p. 40](../../docs/resources/MAPSManual25.pdf#page=46), CODE, and [p. 38](../../docs/resources/MAPSManual25.pdf#page=44), Lost and destroyed bands.
+- **Entity Field** — [`banding-record.*.fields.capture_code`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — New banding, recapture, band change or addition, unbanded bird, or a lost or destroyed band. Blank means no code was recorded. See [`codes-capture-status`](src/bandingCodes.ts) (`CAPTURE_STATUS_CODES`).
+- **Decisions**
+  - BirdNerd [uses the IBP letters](../../docs/apps/field/research-destroyed-bands.md#the-collision-that-makes-this-a-real-design-decision) `D` and `L` for destroyed and lost bands because it counts `4` and `8` as recaptures.
+- **Open Issues**
+  - `master-import` — With `Species Name` blank, the [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) (`buildImportPlan`) silently marks a band as deployed even when `Code IBP` is `D` or `L`. This occurs with a matching or blank `Code BBL`. The [v1 rule](../../docs/apps/field/master-sheet-import.md#capture-code-and-band-fate-field-capture-code) requires destroyed or lost status, respectively, when the indicators agree.
+  - `master-import` — When `Code BBL` is the only indicator, the legacy importer treats `4` and `8` as recaptures and marks the band as deployed. The [v1 preview](../../docs/apps/field/master-sheet-import.md#capture-code-and-band-fate-field-capture-code) requires the operator to resolve the ambiguity or exclude the row.
+  - `master-import` — When `Code IBP` is `N` and `Code BBL` is blank, the legacy importer leaves the capture code blank. The [v1 new-banding rule](../../docs/apps/field/master-sheet-import.md#new-bandings) assigns `1` when the row has no conflicting indicators.
+  - `master-import` — Given `Code IBP` = `R` and `Code BBL` = `1`, the legacy importer silently records a new banding. The [v1 conflict rule](../../docs/apps/field/master-sheet-import.md#capture-code-and-band-fate-field-capture-code) requires operator resolution or row exclusion.
+  - `master-import` — Do the station's [recapture and unbanded records](../../docs/resources/master-banding-data-workbook.md#recaptures-and-unbanded-birds) use the [v1 CSV layout](../../docs/apps/field/master-sheet-import.md#required-header)? Check the headers and the meanings of both code columns against a sample of each.
+  - `master-import` — With both code columns blank on a bird capture, the legacy importer leaves the code blank but silently marks a newly imported band as deployed. The [v1 rule](../../docs/apps/field/master-sheet-import.md#missing-capture-code) requires a warning and leaves deployment status to other evidence.
+
 ### field-molt-limits-secondaries
 
 **Molt Limits – Secondaries** records plumage in the secondary flight feathers, excluding tertials and secondary coverts.
@@ -125,3 +142,16 @@ question is still open, say so.
   - `master-import` — Does the master sheet allow the full MAPS set, including `X`? The [2026 summary](../../docs/resources/research-banding-codes-reconciliation.md#4-molt-limits--plumage) omits `X` from Molt Limits & Plumage.
   - `ibp-export` — The `SS` mapping uses the MAPS paper protocol. Confirm whether the electronic submission format imposes additional restrictions.
   - [BirdNerd labels](../../docs/resources/research-banding-codes-reconciliation.md#real-inconsistencies-need-attention) `M` as “Molt” and `X` as “Mixed Formative & Alternate”. MAPS defines them as “Mixed” and “Auxiliary preformative” (p. 62).
+
+### field-species
+
+**Species** records the bander's identification of the bird at capture.
+
+- **Citation Source** — [MAPS Manual 2025, printed p. 41](../../docs/resources/MAPSManual25.pdf#page=47), SPECIES NAME and SPECIES ALPHA CODE.
+- **Entity Field** — [`banding-record.*.fields.species_code`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — A species, hybrid or broader identification such as “Unidentified Chickadee” (`UNCH`). A blank means no identification was recorded. See [`SPECIES_LIST`](../../apps/field/src/data/species.ts).
+- **Decisions**
+  - `master-import` — The [v1 species rule](../../docs/apps/field/master-sheet-import.md#species-identification-field-species) uses `ALPHA Code` for identification and `Species Name` as a cross-check.
+- **Open Issues**
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) accepts mismatched names, unrecognized codes and missing codes on bird captures without the v1 warnings.
+  - `master-import` — [Issue #39](https://github.com/kenshih/birdnerd/issues/39) tracks the discrepancy between `WWVI` in the June 2026 CSV and IBP's `WEWV` for Western Warbling Vireo.

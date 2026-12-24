@@ -49,6 +49,10 @@ and Session.
   the file and name the symbol or term identifier so line moves are harmless.
   In source comments, use a repository-relative reference such as
   `@see packages/shared/fields.md#field-molt-limits-secondaries`.
+- In workflow and format specifications, end each field-specific `##` heading
+  with the applicable `field-*` IDs in parentheses. Separate multiple IDs
+  with commas and link each to its heading in [fields.md](fields.md).
+  Leave general headings such as `## CSV quoting` plain.
 - To find uses, search the repository for the exact identifier. Keep references
   at the point of use so there is no separate list of consumers to maintain.
 

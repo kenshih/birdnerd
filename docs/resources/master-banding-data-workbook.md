@@ -1,9 +1,10 @@
 # Master Banding Data workbook reference
 
-This extract records template metadata from the local workbook
-`(Ken copy) MASTER BANDING DATA.xlsx`. It contains no field records.
-Worksheet names and cell addresses show where to verify each workbook
-observation in this copy.
+This reference records observations from a local copy of the Master Banding
+Data Excel workbook (`(Ken copy) MASTER BANDING DATA.xlsx`) and two CSV
+snapshots. It contains no field records. Worksheet names and cell addresses
+let readers with that copy verify the observations. For BirdNerd's import rules,
+see [Master-sheet CSV import v1](../apps/field/master-sheet-import.md).
 
 ## MASTER
 
@@ -11,6 +12,9 @@ The 50-column `MASTER` sheet and the two local CSV snapshots, including the
 2026-06-11 snapshot, have the same [headers in the same order](../archives/research-notes.md#master-spreadsheet-structure).
 The workbook gives no format version for this sheet.
 
+- **B, Code IBP** and **C, Code BBL** — The formula in `C2:C316` maps
+  `N` to `1`, `D` to `4` and `L` to `8`. These are the only pairs in
+  either CSV snapshot. The formula has no mapping for `R` or `U`.
 - **H, Age NUMBER** and **I, Age** — The note on I1 pairs numeric age codes
   with abbreviations. The pairs are `0/U`, `1/AHY`, `2/HY`, `4/L`, `5/SY`,
   `6/ASY`, `7/TY` and `8/ATY`. The note gives no mapping for `9`.
@@ -19,6 +23,21 @@ The workbook gives no format version for this sheet.
 - **AE, SS** — Column 31 records molt limits for secondaries. The sheet
   provides no validation list for this column. The [MAPS protocol](MAPSManual25.pdf#page=66)
   describes the observation under `SECONDS` on printed pages 60–63.
+
+### Recaptures and unbanded birds
+
+The 2025 entry checklist on `MASTER LIST README` lists two `R` pages and
+one `U` page in `A22:B24`. Their `IN MASTER` cells (`C22:C24`) are blank.
+The [MAPS Manual 2025, printed pp. 37–38](MAPSManual25.pdf#page=43)
+specifies separate recording sheets for new bandings, recaptures and
+unbanded birds. The layout of any corresponding station CSVs is unconfirmed.
+
+## SPECIES
+
+The workbook uses two names for `PSWS`. The species list (`SPECIES!B834:D834`)
+gives `Puget Sound White-crowned Sparrow` and `Zonotrichia leucophrys pugetensis`.
+The `MASTER` sheet (columns F and G) pairs `Pugetensis White-crowned Sparrow`
+with `PSWS`, as do all 39 occurrences in the 2026-06-11 CSV snapshot.
 
 ## BBL upload templates
 
@@ -37,7 +56,12 @@ molt limits.
 
 ### Recaptures
 
-`R UPLOAD` has 60 columns. The validation prompt for G2:G3001 requests
+`READ ME!A21:A24` identifies `R UPLOAD` as a BBL recapture upload template.
+It has 60 columns, including `Recapture Year`, `How Obtained` and
+`Present Condition`. Its formulas format capture and weight times within
+the sheet. None reference `MASTER`.
+
+The validation prompt for G2:G3001 requests
 an alphabetic age code, but the list reference in this copy is `#REF!`.
 The exact set of accepted values remains unverified. No column represents
 secondary molt limits.

@@ -1,10 +1,10 @@
 # Master-sheet CSV import v1
 
-BirdNerd imports the `MASTER` worksheet saved as a CSV. Version 1 identifies
-BirdNerd's import contract. The workbook gives no edition for this worksheet.
-The [workbook note](../../resources/master-banding-data-workbook.md#master)
-records the source of the header. The [field mappings](../../../packages/shared/field-mappings.csv)
-describe individual columns under `master-import`.
+A master sheet records bird captures and lost or destroyed bands across
+banding sessions. This specification defines which CSV files BirdNerd
+accepts under v1 and how it interprets each row. The
+[`master-import` field mappings](../../../packages/shared/field-mappings.csv)
+define the constraints for individual columns.
 
 ## CSV quoting
 
@@ -25,9 +25,14 @@ splits rows at line breaks before it reads the quotes.
 
 ## Required header
 
-Read each group left to right, then continue with the next group.
+To support existing banding records, BirdNerd [adopted the 50-column layout](https://github.com/kenshih/birdnerd/issues/18#issuecomment-7852624945)
+shared by the `MASTER` worksheet of the Excel workbook `MASTER BANDING DATA.xlsx`
+and [two CSV snapshots](../../resources/master-banding-data-workbook.md#master).
 
-| Columns | Header names in workbook order |
+The table below defines the required v1 header. Read each group left to
+right, then continue with the next group.
+
+| Columns | Header names in required order |
 | --- | --- |
 | 1–5 | `Bander`, `Code IBP`, `Code BBL`, `Band Size`, `Band Number` |
 | 6–10 | `Species Name`, `ALPHA Code`, `Age NUMBER`, `Age`, `How Aged IBP` |
@@ -59,6 +64,93 @@ before importing rows and identify the header problem in the preview.
 | Append a second `Age` | Reject. Required header `Age` is repeated. |
 | Swap `Age NUMBER` and `Age` | Reject. `Age NUMBER` must precede `Age`. |
 | Supply the 49-column BirdNerd IBP export | Reject. Required header `BBL submit?` is missing. |
+
+## Capture code and band fate ([field-capture-code](../../../packages/shared/fields.md#field-capture-code))
+
+Read `Code IBP`, `Code BBL`, `Species Name` and `ALPHA Code` together.
+If the values indicate conflicting capture types or band fates, show the
+conflicting values in preview. The operator must resolve the conflict
+before approving the row or exclude it from the import.
+
+- `R` in `Code IBP` indicates a recapture, while `1` in `Code BBL` indicates
+  a new banding. Neither code takes precedence.
+- `N` in `Code IBP` indicates a new banding, while `BAND LOST` in
+  `Species Name` together with `8` in `Code BBL` indicates a lost band.
+  This conflict requires review even when `ALPHA Code` is blank.
+
+If `Code BBL` is `4` or `8` and `Code IBP`, `Species Name` and `ALPHA Code`
+are all blank, the row is ambiguous. Before approval, the operator must
+resolve whether the row records a bird capture or a lost or destroyed band,
+or exclude the row.
+
+When the row has no conflicting indicators, `D` or `L` in `Code IBP` is
+sufficient to establish the band's fate. A marker in `Species Name` is also
+sufficient on its own. Use the capture code below without warning about
+the blank cells.
+
+| Species Name | Code IBP | Code BBL | Capture code | Band fate |
+| --- | --- | --- | --- | --- |
+| `BAND DESTROYED` | `D` or blank | `4` or blank | `D` | Destroyed |
+| `BAND LOST` | `L` or blank | `8` or blank | `L` | Lost |
+| blank | `D` | `4` or blank | `D` | Destroyed |
+| blank | `L` | `8` or blank | `L` | Lost |
+
+### Missing capture code
+
+For a bird capture with both `Code IBP` and `Code BBL` blank, leave the
+capture code blank and show a nonblocking warning in preview. A band
+number alone cannot establish a new banding, a recapture or a change
+in deployment status.
+
+### New bandings
+
+When the row has no conflicting indicators, import each combination below
+as a new banding. A blank in either code column requires no warning when
+the other column identifies a new banding.
+
+| Code IBP | Code BBL | BirdNerd capture code |
+| --- | --- | --- |
+| `N` | `1` | `1` |
+| `N` | blank | `1` |
+| blank | `1` | `1` |
+
+## Species identification ([field-species](../../../packages/shared/fields.md#field-species))
+
+For bird captures, use `ALPHA Code` to identify the species and `Species Name`
+as a cross-check. The [MAPS Manual 2025, printed p. 41](../../resources/MAPSManual25.pdf#page=47)
+allows abbreviated names.
+
+When both cells are present and BirdNerd recognizes the code, compare the
+supplied name with the common name for that code in
+[BirdNerd's species list](../../../apps/field/src/data/species.ts). Ignore capitalization,
+punctuation and whitespace in both names for this comparison. For example,
+`California Scrub Jay` and `California Scrub-Jay` match without a warning.
+
+If BirdNerd's common name begins with `Unspecified`, the CSV may omit
+that word. For `UWCS`, both `White-crowned Sparrow` and
+`Unspecified White-crowned Sparrow` match without a warning.
+
+| Source row | Import result | Preview |
+| --- | --- | --- |
+| BirdNerd recognizes the code and the name is blank | Keep the supplied code. | No species warning. |
+| The supplied name still differs from the recognized code's common name after comparison | Keep the supplied code. | Warn about the name mismatch. |
+| The name is present and the code is blank | Leave the code blank, even if the name matches exactly one species. | Warn about the missing code. |
+| Both the name and the code are blank | Leave both blank. | Warn that the species is missing. |
+| The supplied code is absent from BirdNerd's species list | Keep the supplied code. | Warn that BirdNerd does not recognize the code. |
+
+These warnings allow the operator to approve the row. For example, the
+[June 2026 CSV](../../resources/master-banding-data-workbook.md#species)
+pairs `PSWS` with `Pugetensis White-crowned Sparrow`. Keep `PSWS` and warn
+that BirdNerd lists it as `Puget Sound White-crowned Sparrow`.
+
+For lost or destroyed bands, leave blank species cells as supplied and
+skip warnings for missing `Species Name` or `ALPHA Code`. The markers
+`BAND LOST` and `BAND DESTROYED` in `Species Name` describe the
+[band's fate](research-destroyed-bands.md#what-the-source-data-looks-like).
+
+**Open issue** — Three captures in the June 2026 CSV use `WWVI` for Western
+Warbling Vireo. IBP lists `WEWV`. Until [the code discrepancy](https://github.com/kenshih/birdnerd/issues/39)
+is resolved, keep `WWVI` and show the unrecognized-code warning.
 
 ## Example file
 
