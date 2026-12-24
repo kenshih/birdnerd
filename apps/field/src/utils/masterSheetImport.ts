@@ -33,6 +33,7 @@ const HOW_SEXED_IBP_TO_BBL: Record<string, string> = {
 const STATUS_CODE_SET = new Set(BIRD_STATUS_CODES.map(c => c.code))
 
 // Species-name markers for non-bird rows that only record a band event.
+// @see packages/shared/fields.md#field-capture-code
 const BAND_EVENT_STATUS: Record<string, BandStatus> = {
   'BAND DESTROYED': 'destroyed',
   'BAND LOST': 'lost',
@@ -205,6 +206,8 @@ export function buildImportPlan(parsed: ParsedSheet): ImportPlan {
     const speciesName = get('Species Name').toUpperCase().trim()
     const bandEventStatus = BAND_EVENT_STATUS[speciesName]
     const bn = formatBandNumber(get('Band Number'))
+    // The legacy importer copies the code without checking the species name.
+    // @see packages/shared/fields.md#field-species
     const speciesCode = blankIfEmpty(get('ALPHA Code'))
 
     if (bn && !bandSeen.has(bn.digits)) {
@@ -223,10 +226,11 @@ export function buildImportPlan(parsed: ParsedSheet): ImportPlan {
     }
 
     // ── Bird record field mapping ──
-    // Band-event rows (BAND DESTROYED/LOST) are real session rows in MAPS — emit a
-    // BirdRecord too, not just a band. Their fate lives in the capture code as the
-    // IBP letter D/L (NOT the BBL 4/8, which mean recapture here), bird fields blank.
+    // Lost and destroyed bands get a record with the IBP letter D/L because
+    // BirdNerd counts 4/8 as recaptures. Without a Species Name marker the
+    // legacy importer reads Code BBL even when Code IBP says D or L.
     // See docs/apps/field/research-destroyed-bands.md.
+    // @see packages/shared/fields.md#field-capture-code
     const bbpCode = bandEventStatus
       ? (blankIfEmpty(get('Code IBP')) ?? (bandEventStatus === 'destroyed' ? 'D' : 'L'))
       : blankIfEmpty(get('Code BBL'))

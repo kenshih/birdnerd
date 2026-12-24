@@ -12,9 +12,11 @@ The 50-column `MASTER` sheet and the two local CSV snapshots, including the
 2026-06-11 snapshot, have the same [headers in the same order](../archives/research-notes.md#master-spreadsheet-structure).
 The workbook gives no format version for this sheet.
 
-- **B, Code IBP** and **C, Code BBL** — The formula in `C2:C316` maps
-  `N` to `1`, `D` to `4` and `L` to `8`. These are the only pairs in
-  either CSV snapshot. The formula has no mapping for `R` or `U`.
+- **B, Code IBP** and **C, Code BBL** — The note on `C1` and the formula
+  in `C2:C316` pair `N` with `1` (new banding), `D` with `4` (destroyed)
+  and `L` with `8` (lost). See [MAPS Manual 2025, printed p. 40](MAPSManual25.pdf#page=46)
+  for the letters. These are the only pairs in either CSV snapshot.
+  The formula has no mapping for `R` or `U`.
 - **H, Age NUMBER** and **I, Age** — The note on I1 pairs numeric age codes
   with abbreviations. The pairs are `0/U`, `1/AHY`, `2/HY`, `4/L`, `5/SY`,
   `6/ASY`, `7/TY` and `8/ATY`. The note gives no mapping for `9`.
@@ -33,6 +35,12 @@ specifies separate recording sheets for new bandings, recaptures and
 unbanded birds. The layout of any corresponding station CSVs is unconfirmed.
 
 ## SPECIES
+
+In both CSV snapshots, each bird capture has a name in `Species Name` (F)
+and a four-letter `ALPHA Code` (G). Lost and destroyed bands have
+`BAND LOST` or `BAND DESTROYED` in F and a blank G. This matches the
+[MAPS Manual 2025, printed p. 38](MAPSManual25.pdf#page=44) instructions
+for band fates and [p. 41](MAPSManual25.pdf#page=47) for species identification.
 
 The workbook uses two names for `PSWS`. The species list (`SPECIES!B834:D834`)
 gives `Puget Sound White-crowned Sparrow` and `Zonotrichia leucophrys pugetensis`.

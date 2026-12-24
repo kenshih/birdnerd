@@ -73,7 +73,10 @@ is a reference. Declare a new identifier before referencing it elsewhere.
 Each row connects a [`field_id`](fields.md#banding-record-fields) to one
 external column (`target_field`) in a [target format and direction](fields.md#sources-and-representations).
 Use the exact header. For example, `master-import` has two rows for
-`field-age`, one for `Age NUMBER` and one for `Age`.
+`field-age`, one for `Age NUMBER` and one for `Age`. A column can also
+serve different fields. Apply the `Species Name` constraint for
+[`field-species`](fields.md#field-species) on bird captures and for
+[`field-capture-code`](fields.md#field-capture-code) on lost or destroyed bands.
 
 ```csv
 field_id,target,target_version,target_field,constraint_kind,constraint,nullable,authority_ref,implementation_ref
@@ -82,8 +85,10 @@ field_id,target,target_version,target_field,constraint_kind,constraint,nullable,
 - `constraint_kind` describes how to read `constraint`. Use `enum` for a
   comma-separated list of codes in one quoted cell, `type` for a value
   type, or `rule` for a short requirement. Read codes as text.
-- `nullable` means the external format permits a blank cell (`true` or
-  `false`). An explicit unknown code is a value.
+- `nullable` records whether the external format permits a blank cell (`true`
+  or `false`). Specify any conditions in `constraint`. An explicit unknown
+  code is a value. BirdNerd's handling of missing data belongs in the
+  import specification.
 - `authority_ref` points to a versioned source in this repository.
   `implementation_ref` points to the code to check against it. Use paths
   from the repository root with a heading, PDF page or symbol after `#`.
