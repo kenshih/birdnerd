@@ -7,14 +7,18 @@ export interface CodeOption {
   label: string
 }
 
+/**
+ * codes-age — Field choices for the age class at capture.
+ * @see packages/shared/fields.md#field-age
+ */
 export const AGE_CODES: CodeOption[] = [
-  { code: '1', label: 'After Hatch Year (AHY)' },
-  { code: '2', label: 'Hatch Year (HY)' },
-  { code: '4', label: 'Local (L)' },
-  { code: '5', label: 'Second Year (SY)' },
-  { code: '6', label: 'After Second Year (ASY)' },
-  { code: '7', label: 'Third Year (TY)' },
-  { code: '8', label: 'After Third Year (ATY)' },
+  { code: '1', label: 'After Hatch Year (AHY)' }, // term-after-hatch-year
+  { code: '2', label: 'Hatch Year (HY)' }, // term-hatch-year
+  { code: '4', label: 'Local (L)' }, // term-local
+  { code: '5', label: 'Second Year (SY)' }, // term-second-year
+  { code: '6', label: 'After Second Year (ASY)' }, // term-after-second-year
+  { code: '7', label: 'Third Year (TY)' }, // term-third-year
+  { code: '8', label: 'After Third Year (ATY)' }, // term-after-third-year
   { code: 'U', label: 'Unknown' },
 ]
 
@@ -24,6 +28,10 @@ export const SEX_CODES: CodeOption[] = [
   { code: 'U', label: 'Unknown' },
 ]
 
+/**
+ * codes-how-aged — Current Field choices for both aging criteria.
+ * @see packages/shared/fields.md#field-how-aged
+ */
 export const HOW_AGED_CODES: CodeOption[] = [
   { code: 'BP', label: 'Brood Patch' },
   { code: 'CC', label: 'Cloacal Characters' },
@@ -60,6 +68,10 @@ export const HOW_SEXED_CODES: CodeOption[] = [
   { code: 'OT', label: 'Other' },
 ]
 
+/**
+ * codes-wrp — Field choices for molt cycle, molt status and plumage.
+ * @see packages/shared/fields.md#field-wrp
+ */
 export const WRP_CODES: CodeOption[] = [
   { code: 'FPJ', label: 'First Prejuvenile' },
   { code: 'FCJ', label: 'First Cycle Juvenal' },
@@ -119,6 +131,10 @@ export const WRP_CODES: CodeOption[] = [
   { code: 'OT', label: 'Other (add note)' },
 ]
 
+/**
+ * codes-capture-status — Field choices for encounters and band fates.
+ * @see packages/shared/fields.md#field-capture-code
+ */
 export const CAPTURE_STATUS_CODES: CodeOption[] = [
   { code: '1', label: 'New band' },
   { code: 'U', label: 'Unbanded' },
@@ -241,7 +257,11 @@ export const DISPOSITION_CODES: CodeOption[] = [
   { code: 'X', label: 'Ectoparasite' },
 ]
 
-// Molt Limits & Plumage codes
+/**
+ * codes-molt-limits — Molt Limits & Plumage choices shared across tracts.
+ * See the secondaries example for the known M and X label discrepancies.
+ * @see packages/shared/fields.md#field-molt-limits-secondaries
+ */
 export const MOLT_LIMITS_CODES: CodeOption[] = [
   { code: 'J', label: 'Juvenal' },
   { code: 'L', label: 'Limit' },

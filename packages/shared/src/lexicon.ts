@@ -47,6 +47,7 @@ export const LEXICON: LexiconEntry[] = [
     category: 'feather_tract',
     seeAlso: ['Primary Coverts', 'FF Molt'],
   },
+  // term-secondaries
   {
     term: 'Secondaries',
     abbreviation: 'SS',
@@ -70,12 +71,14 @@ export const LEXICON: LexiconEntry[] = [
   },
 
   // ── Molt ────────────────────────────────────────────────────────────────────
+  // term-molt-limits
   {
     term: 'Molt limits',
     definition: 'Boundaries within a feather tract where feathers of different generations (and thus different ages and wear) meet. The presence and pattern of molt limits is a primary aging criterion in the Pyle guide.',
     category: 'molt',
     seeAlso: ['WRP', 'Primary Coverts', 'Secondary Coverts'],
   },
+  // term-wrp
   {
     term: 'WRP',
     definition: 'Wolfe-Ryder-Pyle system. A standardized coding system for describing a bird\'s molt cycle and resultant plumage using short codes (e.g., FCF = First Cycle Formative, DPB = Definitive Prebasic). Replaces the older HY/AHY cycle-based terminology for detailed molt assessment.',
@@ -114,6 +117,7 @@ export const LEXICON: LexiconEntry[] = [
   },
 
   // ── Age / Sex ────────────────────────────────────────────────────────────────
+  // term-hatch-year
   {
     term: 'Hatch Year',
     abbreviation: 'HY',
@@ -121,6 +125,7 @@ export const LEXICON: LexiconEntry[] = [
     category: 'age_sex',
     seeAlso: ['After Hatch Year', 'Skull ossification'],
   },
+  // term-after-hatch-year
   {
     term: 'After Hatch Year',
     abbreviation: 'AHY',
@@ -128,6 +133,7 @@ export const LEXICON: LexiconEntry[] = [
     category: 'age_sex',
     seeAlso: ['Hatch Year', 'Second Year'],
   },
+  // term-second-year
   {
     term: 'Second Year',
     abbreviation: 'SY',
@@ -135,24 +141,28 @@ export const LEXICON: LexiconEntry[] = [
     category: 'age_sex',
     seeAlso: ['After Second Year', 'After Hatch Year'],
   },
+  // term-after-second-year
   {
     term: 'After Second Year',
     abbreviation: 'ASY',
     definition: 'Bird beyond its second calendar year; hatched 2+ years ago. In BBL numeric coding, age code 6.',
     category: 'age_sex',
   },
+  // term-third-year
   {
     term: 'Third Year',
     abbreviation: 'TY',
     definition: 'Bird in its third calendar year — hatched 2 years ago. In BBL numeric coding, age code 7.',
     category: 'age_sex',
   },
+  // term-after-third-year
   {
     term: 'After Third Year',
     abbreviation: 'ATY',
     definition: 'Bird beyond its third calendar year; hatched 3+ years ago. In BBL numeric coding, age code 8.',
     category: 'age_sex',
   },
+  // term-local
   {
     term: 'Local',
     abbreviation: 'L',
@@ -274,6 +284,7 @@ export const LEXICON: LexiconEntry[] = [
   },
 
   // ── Band ─────────────────────────────────────────────────────────────────────
+  // term-band-size
   {
     term: 'Band size',
     definition: 'BBL standardized size code (e.g., 0, 0A, 1, 1B, 3, 7A) indicating band diameter. Must match the leg circumference of the species being banded. Sizes are assigned species-by-species in BBL publications.',

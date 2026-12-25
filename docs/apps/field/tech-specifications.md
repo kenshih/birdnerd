@@ -98,7 +98,7 @@ This means components rendering or validating a BandingRecord can load session-l
 #### Session
 - **id** (string, PK)
 - **location_id** (FK to Location)
-- **session_date** (date, ISO format)
+- [**session_date**](../../../packages/shared/fields.md#field-session-date) (date, `YYYY-MM-DD`)
 - **protocol** (enum: MAPS, Non-MAPS, Burrowing Owl, Rehabbed-Bird, Saw-whet Owl, etc.)
 - **maps_period** (number, 1-10, nullable)
 - **master_bander_id** (FK to Bander)
@@ -139,9 +139,9 @@ reconsider it before any shared contract is frozen.
 
 #### Band
 - **id** (string, PK)
-- **band_number** (string, unique, format: XXXX-XXXXX or XXXX-XXXXXX — 4-digit prefix + hyphen + 5-6 digit suffix)
+- [**band_number**](../../../packages/shared/fields.md#field-band-number) (string, `XXXX-XXXXX` or `XXXX-XXXXXX`). Duplicate normalized numbers on active Bands raise a [Band-Number Conflict](../../adr/0018-operational-event-catalog.md#inventory-and-band-selection).
 - **status** (enum: available, deployed, destroyed, lost, replaced)
-- **band_size** (string, BBL size code: 0, 0A, 0B, 1, 1A, 1B, 1C, 1D, 2, 3, 3A, 3B, 4, 7, 7A, 7B, 8, 9)
+- [**band_size**](../../../packages/shared/fields.md#field-band-size) (optional string, BBL size code)
 - **band_type** (string: "Standard", "Buffy", "Giant", "Lockout") — TODO: confirm full list with Hallie
 - **current_species** (string, ALPHA code, nullable)
 - **deployment_date** (date, ISO, nullable)
@@ -152,22 +152,22 @@ reconsider it before any shared contract is frozen.
 - **session_id** (FK to Session)
 - **band_id** (string, FK to Band, nullable — null for UNBANDED and foreign recaptures)
 - **band_number** (string, denormalized from Band for display; "UNBANDED" when no band; free-text foreign band number when capture_code = F)
-- **species_code** (string, 4-letter alpha code — validated against static Species list, not a DB FK)
-- **capture_code** (enum: 1/N, U, R, F, 4, 5, 6, 8, X)
-- **age** (enum: U, L, HY, AHY, SY, ASY, TY, ATY)
-- **how_aged** (string, 25-code set)
-- **how_aged2** (string, nullable)
-- **wrp** (string, ~120-code molt cycle)
+- [**species_code**](../../../packages/shared/fields.md#field-species) (optional string, four-letter alpha code)
+- [**capture_code**](../../../packages/shared/fields.md#field-capture-code) (optional string, encounter type or band fate)
+- [**age**](../../../packages/shared/fields.md#field-age) (optional string code, e.g. `6` for ASY)
+- [**how_aged**](../../../packages/shared/fields.md#field-how-aged) (optional string, primary aging criterion)
+- [**how_aged_2**](../../../packages/shared/fields.md#field-how-aged) (optional string, secondary aging criterion)
+- [**wrp**](../../../packages/shared/fields.md#field-wrp) (optional string, molt cycle code)
 - **sex** (enum: M, F, U)
 - **how_sexed** (string, 18-code set)
 - **how_sexed2** (string, nullable)
 - **Condition fields:** skull, brood_patch, cloacal_protuberance, fat, body_molt, ff_molt, ff_wear, juv_body_plumage (all enums)
-- **Molt Limits fields:** p_covs, s_covs, pp, ss, tert, rec, body_plum, non_feather (all enums: J, L, F, B, R, M, A, N, U)
+- **Molt Limits fields** — p_covs, s_covs, alula, pp, [ss](../../../packages/shared/fields.md#field-molt-limits-secondaries), tert, rec, body_plum, non_feather (optional string codes per tract)
 - **Morphometrics:** wing, tail (mm, whole), tarsus (mm, ##.##), exposed_culmen (mm, ##.##), other_measurement (mm, ##.##), body_mass (g, ##.#)
 - **status** (string, composite code: 300, 318, 500, 700, etc.)
 - **disposition** (enum: M, O, I, S, E, T, W, B, L, P, D)
 - **bander_id** (FK to Bander)
-- **capture_time, release_time** (string, HH:mm)
+- [**capture_time**](../../../packages/shared/fields.md#field-capture-time), **release_time** (string, HH:mm)
 - **net_id** (FK to Net)
 - **notes** (string)
 - **feather_pull, blood_sample** (boolean, defaults: false)
@@ -235,18 +235,29 @@ These support:
 
 The master spreadsheet reveals that many fields have **IBP** and **BBL** code variants:
 
-- How Aged: IBP single-letter (C, S, P, etc.) ↔ BBL 2-letter (CL, SK, PL)
+- [How Aged](../../../packages/shared/fields.md#field-how-aged) uses single-letter IBP and two-letter BBL codes. Both `J` and `P` IBP codes translate to `PL` BBL code.
 - Body Molt: IBP numeric (0-4) ↔ BBL Y/N
 - FF Molt: IBP letter (N, A, S, J) ↔ BBL Y/N
 - Code: IBP alpha (N, D, R, F) ↔ BBL numeric (1, 4, etc.)
 
 **Decision:** Store data in richer IBP format internally. Derive BBL format at export via mapping tables. Mappings documented in LOOKUPS sheet and spreadsheet formulas.
 
+For [How Aged](master-sheet-import.md#how-aged-field-how-aged), store each
+criterion in `how_aged` or `how_aged_2` using the IBP code when it preserves
+the recorded meaning. Continue to read existing BBL-coded records. An
+existing `PL` means plumage without a known subtype. Never infer `J` or
+`P` from `PL` alone.
+
+Current Field choices and exports still use BBL codes internally for
+both aging criteria. The export table below describes that implementation.
+
 ### Agency Export Formats
 
-Three export formats are rendered by `apps/field/src/utils/agencyExport.ts`.
-`generateProjectionAgencyRows()` is the current Event-projection Interface;
-the retained legacy adapter is not used by Field's production Data Manager.
+Data Manager calls `generateProjectionAgencyRows()` in
+[`agencyExport.ts`](../../../apps/field/src/utils/agencyExport.ts) to render
+three CSV formats from Workspace Event projections. For documented fields,
+the [field mappings](../../../packages/shared/field-mappings.csv) link each
+external column to its format evidence and implementation.
 
 #### IBP (MAPS Master List) — 49 columns
 
@@ -255,11 +266,12 @@ Hallie's source sheet's 50th `BBL submit?` column because BirdNerd does not
 store submission state. It requires reverse-mapping from BBL → IBP for several
 fields:
 
-| Field | App stores | IBP wants | Transformation |
+| Field | App stores | BirdNerd IBP output | Transformation |
 |-------|-----------|-----------|----------------|
 | How Aged / How Sexed | BBL 2-letter (CL, SK, PL…) | IBP 1-letter (C, S, P…) | `HOW_AGED_BBL_TO_IBP` / `HOW_SEXED_BBL_TO_IBP` lookup |
 | Capture Code | BBL (1/N, 4, 8…) | IBP alpha (N, D, L…) | `CAPTURE_CODE_TO_IBP` lookup; both "1" and "N" → IBP "N" |
-| Age | Numeric (1, 2, 4, 5…) | Alpha (AHY, HY, ASY, SY…) | `AGE_NUM_TO_ALPHA` lookup |
+| [Age](../../../packages/shared/fields.md#field-age) | String code | `Age NUMBER` and `Age` | Write the stored code to `Age NUMBER`. For `Age`, use the abbreviation when known, otherwise the stored code. |
+| [Molt Limits – Secondaries](../../../packages/shared/fields.md#field-molt-limits-secondaries) | `molt_limits_ss` | `SS` | Copy the code unchanged, leaving missing values blank. |
 | Body Molt | IBP numeric (0–4) | _also_ BBL Y/N in separate column | `bodyMoltToBBL()`: 0→N, 1–4→Y |
 | FF Molt | IBP letter (N, A, S, J) | _also_ BBL Y/N in separate column | `ffMoltToBBL()`: N→N, else→Y |
 | Band Number | XXXX-XXXXX | XXXXXXXXX | Strip hyphen |
@@ -268,13 +280,13 @@ fields:
 | Station | Session FK | Agency code | FK chain: session → station → `agency_code` |
 | Feather Pull / Blood Sample | boolean | Y/N | `boolToYN()` |
 
-IBP export includes dual columns (IBP + BBL) for: Code, How Aged, How Sexed, Body Molt, FF Molt.
+IBP includes both IBP and BBL columns for Code, How Aged, How Sexed, Body Molt and FF Molt.
 
 #### BBL Upload (New Bandings) — 58 columns
 
 Matches the "BBL UPLOAD" sheet in Hallie's spreadsheet. Simpler than IBP because the app already stores most codes in BBL format. Only fields with data are populated; the remaining columns are left empty.
 
-| Field | App stores | BBL wants | Transformation |
+| Field | App stores | BirdNerd BBL output | Transformation |
 |-------|-----------|-----------|----------------|
 | Body Molt | IBP numeric (0–4) | BBL Y/N | `bodyMoltToBBL()`: 0→N, 1–4→Y |
 | FF Molt | IBP letter (N, A, S, J) | BBL Y/N | `ffMoltToBBL()`: N→N, else→Y |
@@ -315,16 +327,16 @@ rules.
 
 All imported from MASTER BANDING DATA.xlsx → LOOKUPS sheet:
 
-- **Age codes** (8 codes + valid age pairings)
+- [**Age codes**](../../../packages/shared/fields.md#field-age) (`AGE_CODES`)
 - **Sex codes** (3 codes)
-- **Capture Code** (10 variants)
-- **How Aged** (19 codes from Hallie's curated set: BP, CC, CL, EG, EY, FB, FF, IC, LP, MB, MR, NA, NF, NL, NN, PL, RC, SK, OT)
+- [**Capture Code**](../../../packages/shared/fields.md#field-capture-code) (`CAPTURE_STATUS_CODES`)
+- [**How Aged**](../../../packages/shared/fields.md#field-how-aged) (`HOW_AGED_CODES`)
 - **How Sexed** (11 codes: BP, CC, CL, EG, EY, MB, NA, PL, TL, WL, OT)
 - **Bird Status** (300, 301, 318, 319, 333, 334, 380, 500, 700, "---", Other)
 - **How Captured** (25 methods)
-- **WRP Molt Cycle** (57 codes from Hallie's station subset + Other; not full ~120)
+- [**WRP Molt Cycle**](../../../packages/shared/fields.md#field-wrp) (`WRP_CODES`, a subset of the [workbook codes](../../resources/master-banding-data-workbook.md#wrp) plus Other)
 - **Hummingbird Band Prefixes** (prefix → alpha mapping)
-- **Molt Limits & Plumage** (J, L, F, B, R, M, A, N, U)
+- **Molt Limits & Plumage** (`MOLT_LIMITS_CODES`, shared across tracts including [secondaries](../../../packages/shared/fields.md#field-molt-limits-secondaries))
 
 ### Seed Data
 

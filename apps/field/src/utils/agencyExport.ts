@@ -8,7 +8,8 @@ import { SPECIES_LIST } from '../data/species'
 // Resolve a record's ALPHA species code → common name for the master export.
 const COMMON_NAME_BY_CODE = new Map(SPECIES_LIST.map(s => [s.code, s.commonName]))
 
-// How Aged: app stores BBL 2-letter → IBP single-letter for MASTER export
+// IBP export writes PL as P. PL alone cannot recover an original J.
+// @see packages/shared/fields.md#field-how-aged
 const HOW_AGED_BBL_TO_IBP: Record<string, string> = {
   'CL': 'C', 'SK': 'S', 'PL': 'P', 'FF': 'F', 'LP': 'L',
   'MB': 'I', 'MR': 'M', 'OT': 'O', 'BP': 'BP', 'CC': 'CC',
@@ -41,7 +42,10 @@ const BAND_FATE_SPECIES_NAME: Record<string, string> = {
   L: 'BAND LOST',
 }
 
-// Age: our app stores numeric BBL codes → alpha for display
+/**
+ * BirdNerd uses this map to write alphabetic age codes in the IBP Master List's Age column.
+ * @see packages/shared/fields.md#field-age
+ */
 const AGE_NUM_TO_ALPHA: Record<string, string> = {
   '1': 'AHY', '2': 'HY', '4': 'L', '5': 'SY',
   '6': 'ASY', '7': 'TY', '8': 'ATY', 'U': 'U',
@@ -211,6 +215,7 @@ function recordToIBPRow(rec: AgencyRecord, idx: IndexedContext): string[] {
     rec.moltLimitsPCovs ?? '',                                       // P covs
     rec.moltLimitsSCovs ?? '',                                       // S covs
     rec.moltLimitsPP ?? '',                                          // PP
+    // @see packages/shared/fields.md#field-molt-limits-secondaries
     rec.moltLimitsSS ?? '',                                          // SS
     rec.moltLimitsTert ?? '',                                        // Tert
     rec.moltLimitsRec ?? '',                                         // Rec

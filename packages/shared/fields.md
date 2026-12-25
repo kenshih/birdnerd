@@ -1,0 +1,258 @@
+# Banding field reference
+
+This document defines the banding data fields in BirdNerd. Each entry
+describes one observation or fact that can appear in several forms across
+paper records, application data and external files.
+
+See the [shared reference guide](README.md#stable-references) for identifier
+and linking conventions.
+
+## Sources and representations
+
+**Scientific protocol and paper forms**
+
+The [2025 MAPS Manual](../../docs/resources/MAPSManual25.pdf) is the primary
+authority for field definitions and recording procedures. Figure 7 (printed
+p. 43) illustrates the standard MAPS banding sheet.
+
+The paper forms used at Galindo Creek and Mitchell Canyon follow the MAPS
+model. The [comparison with a local sheet](../../docs/resources/research-maps-banding-sheet-fields.md)
+documents variations in the Disposition legend.
+
+**BirdNerd representation**
+
+The [Field entry form](../../apps/field/src/pages/OperationalWorkspacePage.tsx)
+captures observations. BirdNerd records them as immutable Events, as described
+in [ADR 0018](../../docs/adr/0018-operational-event-catalog.md).
+
+- [Banding Record creation](../../schemas/workspace/banding-record-created.v2.yaml)
+- [Banding Record amendment](../../schemas/workspace/banding-record-fields-amended.v2.yaml)
+- [Session creation](../../schemas/workspace/session-created.v2.yaml)
+- [Session amendment](../../schemas/workspace/session-fields-amended.v1.yaml)
+- [Band receipt](../../schemas/workspace/band-received.v1.yaml)
+- [Band amendment](../../schemas/workspace/band-fields-amended.v1.yaml)
+
+**External representations**
+
+One field can span multiple columns. Different formats can also use different
+codes for the same scientific concept.
+
+| Target | Format |
+| --- | --- |
+| `master-import` | Master Banding Data (CSV) |
+| `ibp-export` | IBP MAPS Master List |
+| `bbl-new-export` | BBL New Bandings |
+| `bbl-recapture-export` | BBL Recaptures |
+
+Look up the field ID in [field-mappings.csv](field-mappings.csv) to find its
+external columns and constraints. The [mapping guide](README.md#external-field-mappings)
+explains the columns, versions and evidence.
+
+## Examples
+
+- **One field, two columns.** In the [IBP example](../../apps/field/src/utils/fixtures/event-agency-export.ibp.csv),
+  `Age NUMBER` and `Age` represent the same observation. The [legacy import tests](../../apps/field/src/utils/masterSheetImport.test.ts)
+  show how the old importer handled blank and unknown ages.
+- **One field, different coverage.** The IBP example includes `SS`. The
+  [BBL new-banding](../../apps/field/src/utils/fixtures/event-agency-export.bbl.csv)
+  and [BBL recapture](../../apps/field/src/utils/fixtures/event-agency-export.recap.csv)
+  examples omit it. The [projection export tests](../../apps/field/src/utils/projectionAgencyExport.test.ts)
+  check the output against all three examples.
+
+## Writing an entry
+
+Use the [stable field identifier](README.md#stable-references) as the heading.
+Keep the order below. Include **Decisions** and **Open Issues** only when
+applicable. Link to a lexicon term inline when it clarifies the description.
+
+```md
+### field-example
+
+**Field name** describes what is recorded and for which subject.
+
+- **Citation Source** — Link to the authority and give the edition and printed page or section.
+- **Entity Field** — Link the BirdNerd property path to its schema or type.
+- **Value Domain** — Describe the possible observations, including units or scale. Distinguish blank from unknown.
+- **Decisions**
+  - Link to the rationale for a local convention or deliberate departure from the standard.
+- **Open Issues**
+  - State the question or compare the expected result with what BirdNerd does today.
+```
+
+For **Value Domain**, describe the observation in the bander's terms. For
+a measurement, give the quantity and unit, such as body mass in grams.
+For categories, link to any applicable code tables without copying them.
+Keep storage types under **Entity Field**.
+
+Record format requirements in [field-mappings.csv](field-mappings.csv).
+When a decision or question concerns one format, include its target ID in
+the field entry. Use sample files and code as evidence of observed behavior.
+
+## Citing evidence
+
+Put a citation with the claim it supports, whether that claim concerns a
+field, a term, or a code. Follow the [MAPS Manual 2025](../../docs/resources/MAPSManual25.pdf)
+for field definitions and procedures. The [2026 code summary](../../docs/resources/MAPS-Materials-MAPS-Banding-Codes-Summary-2026.pdf)
+is a quick reference. For BBL status codes, see the
+[BBL reference and original source](../../docs/resources/bbl-bird-status-codes.md).
+
+When sources disagree, link the relevant [research](../../docs/resources/research-banding-codes-reconciliation.md)
+and distinguish the published rule from BirdNerd's choice. Cite the specific
+[ADR](../../docs/adr/) or issue comment that records the choice. If the
+question is still open, say so.
+
+## Band Fields
+
+### field-band-number
+
+**Band Number** identifies the physical band across encounters.
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 40–41](../../docs/resources/MAPSManual25.pdf#page=46), BAND NUMBER.
+- **Entity Field** — [`band.received.band_number`](../../schemas/workspace/band-received.v1.yaml), [`band.fields-amended.fields.band_number`](../../schemas/workspace/band-fields-amended.v1.yaml) and [`banding-record.*.fields.band_selection.band_number`](../../schemas/workspace/banding-record-created.v2.yaml).
+- **Value Domain** — The identifier issued for a band, including any leading zeros. MAPS specifies nine characters and leaves the number blank for an unbanded bird.
+- **Decisions**
+  - [ADR 0018](../../docs/adr/0018-operational-event-catalog.md#inventory-and-band-selection) pairs a managed Band ID with a snapshot of the number. A foreign selection carries the number alone. An unbanded selection carries no number.
+  - `master-import` — The [v1 number rule](../../docs/apps/field/master-sheet-import.md#band-size-and-number-field-band-size-field-band-number) accepts nine digits with an optional hyphen after the fourth digit. Other nonblank formats require review before matching to avoid conflating distinct Bands.
+  - `master-import` — A [blank number](../../docs/apps/field/master-sheet-import.md#missing-band-number) alone cannot establish that a bird was unbanded. A [number on an explicitly unbanded bird](../../docs/apps/field/master-sheet-import.md#band-number-on-an-unbanded-bird) requires operator resolution or row exclusion.
+- **Open Issues**
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) (`formatBandNumber`) strips all nondigits, so `A097212345` and `097212345` identify the same Band. [Inventory matching](../banding/src/bandInventory.ts) (`normalizeBandNumber`) retains letters but strips misplaced hyphens.
+  - `master-import` — The legacy importer (`buildImportPlan`) accepts blank numbers without review even for new bandings, recaptures and lost or destroyed bands.
+  - `master-import` — With `Code IBP` = `U`, `Code BBL` blank and a valid band number, the legacy importer leaves the capture code blank and proposes a deployed Band without warning.
+  - `master-import` — [Legacy duplicate detection](../../apps/field/src/utils/applyMasterImport.ts) uses band number and date. Two different unbanded birds on the same date share that key, so the importer skips the second. Account for this case when defining repeat-import rules.
+
+### field-band-size
+
+**Band Size** records the size of the physical band.
+
+- **Citation Source** — [MAPS Manual 2025, printed p. 38](../../docs/resources/MAPSManual25.pdf#page=44), Page headings and other notations.
+- **Entity Field** — [`band.received.fields.band_size`](../../schemas/workspace/band-received.v1.yaml) and [`band.fields-amended.fields.band_size`](../../schemas/workspace/band-fields-amended.v1.yaml).
+- **Value Domain** — A [band diameter code](src/lexicon.ts) (`term-band-size`). Blank means no size was recorded. `0` is a size. See [`BAND_SIZE_CODES`](../../apps/field/src/data/codes.ts) for Field's choices.
+- **Decisions**
+  - `master-import` — A [blank size](../../docs/apps/field/master-sheet-import.md#missing-band-size) preserves any known inventory size. Never infer the size of a physical band from the bird's species.
+  - `master-import` — [Unrecognized sizes](../../docs/apps/field/master-sheet-import.md#unrecognized-band-size) block the row. Preview identifies the supplied code so the operator can correct it or exclude the row.
+  - `master-import` — A physical band has one size. The operator must resolve [conflicting sizes](../../docs/apps/field/master-sheet-import.md#conflicting-band-sizes) across CSV rows or between the CSV and inventory.
+  - `master-import` — [Filling a missing inventory size](../../docs/apps/field/master-sheet-import.md#filling-a-missing-inventory-size) requires explicit approval of the Band amendment.
+- **Open Issues**
+  - `master-import` — The [source snapshots](../../docs/resources/master-banding-data-workbook.md#master) show only the sizes used. The full set of permitted codes remains unverified.
+  - `master-import` — For a new Band, the [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) (`buildImportPlan`) silently accepts an unrecognized size such as `0Z`. V1 requires a blocking error.
+  - `master-import` — The legacy importer warns about a blank size before checking inventory. The [preview](../../apps/field/src/utils/applyMasterImport.ts) retains that warning even when the matched Band has a known size.
+  - `master-import` — If two rows give different sizes for the same number, the legacy importer silently keeps the first size. If the CSV size differs from an existing Band's size, it silently keeps the inventory size.
+  - `master-import` — [`applyImportPlan`](../../apps/field/src/utils/applyMasterImport.ts) skips existing Bands even when the CSV supplies a missing size. It proposes no amendment.
+
+## Banding Record Fields
+
+### field-age
+
+**Age** records the bird's age class at capture.
+
+- **Citation Source** — The [MAPS Manual 2025, printed p. 42](../../docs/resources/MAPSManual25.pdf#page=48)
+  defines age classes.
+- **Entity Field** — [`banding-record.*.fields.age`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — MAPS age classes use the hatch year relative to the capture year, with a separate Local class for young birds incapable of sustained flight. A blank means no age was recorded. See [`codes-age`](src/bandingCodes.ts) (`AGE_CODES`).
+- **Decisions**
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#age-field-age) retains the [legacy distinction](https://github.com/kenshih/birdnerd/commit/029f2a5b8262e72b56f384689f3a32f42f2ad29c) between unknown age (`U`) and unrecorded age (blank).
+- **Open Issues**
+  - `master-import` — MAPS distinguishes an inconclusive attempt (`0`) from no attempt (`9`). The workbook age key and BirdNerd's age choices omit `9`, and [neither CSV snapshot](../../docs/resources/master-banding-data-workbook.md#age-and-how-aged) contains it. Confirm whether the sheet permits `9` and how to preserve that distinction.
+  - `ibp-export` — Confirm the required age columns and whether [unknown age](../../docs/resources/round-trip-findings.md#by-design-app-stores-a-normalized-subset) should be blank, `0`, or `U` in `Age NUMBER`.
+  - `bbl-new-export` and `bbl-recapture-export` — Both [upload templates](../../docs/resources/master-banding-data-workbook.md#bbl-upload-templates) request an alphabetic age code. [BirdNerd](../../apps/field/src/utils/agencyExport.ts) writes the stored code directly, so `6` stays `6` instead of `ASY`. Confirm the recapture code list and whether either upload permits blank age.
+
+### field-capture-code
+
+**Capture Code** records the type of bird encounter or the fate of a lost or destroyed band.
+
+- **Citation Source** — [MAPS Manual 2025, printed p. 40](../../docs/resources/MAPSManual25.pdf#page=46), CODE, and [p. 38](../../docs/resources/MAPSManual25.pdf#page=44), Lost and destroyed bands.
+- **Entity Field** — [`banding-record.*.fields.capture_code`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — New banding, recapture, band change or addition, unbanded bird, or a lost or destroyed band. Blank means no code was recorded. See [`codes-capture-status`](src/bandingCodes.ts) (`CAPTURE_STATUS_CODES`).
+- **Decisions**
+  - BirdNerd [uses the IBP letters](../../docs/apps/field/research-destroyed-bands.md#the-collision-that-makes-this-a-real-design-decision) `D` and `L` for destroyed and lost bands because it counts `4` and `8` as recaptures.
+- **Open Issues**
+  - `master-import` — With `Species Name` blank, the [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) (`buildImportPlan`) silently marks a band as deployed even when `Code IBP` is `D` or `L`. This occurs with a matching or blank `Code BBL`. The [v1 rule](../../docs/apps/field/master-sheet-import.md#capture-code-and-band-fate-field-capture-code) requires destroyed or lost status, respectively, when the indicators agree.
+  - `master-import` — When `Code BBL` is the only indicator, the legacy importer treats `4` and `8` as recaptures and marks the band as deployed. The [v1 preview](../../docs/apps/field/master-sheet-import.md#capture-code-and-band-fate-field-capture-code) requires the operator to resolve the ambiguity or exclude the row.
+  - `master-import` — When `Code IBP` is `N` and `Code BBL` is blank, the legacy importer leaves the capture code blank. The [v1 new-banding rule](../../docs/apps/field/master-sheet-import.md#new-bandings) assigns `1` when the row has no conflicting indicators.
+  - `master-import` — Given `Code IBP` = `R` and `Code BBL` = `1`, the legacy importer silently records a new banding. The [v1 conflict rule](../../docs/apps/field/master-sheet-import.md#capture-code-and-band-fate-field-capture-code) requires operator resolution or row exclusion.
+  - `master-import` — Do the station's [recapture and unbanded records](../../docs/resources/master-banding-data-workbook.md#recaptures-and-unbanded-birds) use the [v1 CSV layout](../../docs/apps/field/master-sheet-import.md#required-header)? Check the headers and the meanings of both code columns against a sample of each.
+  - `master-import` — With both code columns blank on a bird capture, the legacy importer leaves the code blank but silently marks a newly imported band as deployed. The [v1 rule](../../docs/apps/field/master-sheet-import.md#missing-capture-code) requires a warning and leaves deployment status to other evidence.
+
+### field-capture-time
+
+**Capture Time** records when the net run began. All birds extracted or escaping on that run share the same time.
+
+- **Citation Source** — [MAPS Manual 2025, printed p. 64](../../docs/resources/MAPSManual25.pdf#page=70), CAPTURE TIME.
+- **Entity Field** — [`banding-record.*.fields.capture_time`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — Time of day on a 24-hour clock, recorded to the nearest ten minutes under MAPS. Blank means no time was recorded.
+- **Decisions**
+  - `master-import` — To preserve historical observations, the [v1 time rule](../../docs/apps/field/master-sheet-import.md#capture-time-field-capture-time) keeps valid times between ten-minute marks and warns without rounding.
+  - `master-import` — Warn about a blank time only on bird captures. [Blank times](../../docs/resources/master-banding-data-workbook.md#blank-capture-times) are rare on captures and expected for lost or destroyed bands.
+  - `master-import` — An invalid time requires an explicit operator choice to correct it, clear it or exclude the row. Clearing it follows the blank-time rule.
+- **Open Issues**
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) gives no warning when a bird capture has a blank time or a time between ten-minute marks. It also accepts impossible times such as `2580` (`25:80`).
+
+### field-how-aged
+
+**How Aged** records the criteria the bander used to determine the bird's age at capture.
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 49–50](../../docs/resources/MAPSManual25.pdf#page=55), HOW AGED.
+- **Entity Field** — [`banding-record.*.fields.how_aged` and `how_aged_2`](../../schemas/workspace/banding-record-created.v2.yaml), primary and secondary criteria.
+- **Value Domain** — Up to two criteria in order of importance. MAPS requires at least one for a known age. Juvenile body plumage and other plumage are distinct criteria. See [`codes-how-aged`](src/bandingCodes.ts) (`HOW_AGED_CODES`) for the current Field choices.
+- **Decisions**
+  - [Storage strategy](../../docs/apps/field/tech-specifications.md#ibp-vs-bbl-storage-strategy) — Prefer IBP codes for both criteria where they preserve the observation. Keep existing BBL-coded records readable.
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#how-aged-field-how-aged) preserves the IBP distinction between juvenile and other plumage in either position.
+- **Open Issues**
+  - [Issue #40](https://github.com/kenshih/birdnerd/issues/40) tracks reconciliation of [workbook codes](../../docs/resources/master-banding-data-workbook.md#age-and-how-aged) and [Field's labels](src/bandingCodes.ts) before moving to IBP storage. For example, `RC` means “Re-captured bird with USGS band” in the workbook and “Rectrix Color” in Field.
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) ignores the primary IBP code and copies the BBL code without validating it. The [legacy tests](../../apps/field/src/utils/masterSheetImport.test.ts) show that an unrecognized second criterion such as `Z` triggers a warning and is discarded.
+  - `ibp-export` — Field currently offers only `PL` for plumage. The [legacy round trip](../../docs/resources/round-trip-findings.md#minor-differences-from-translating-between-the-ibp-and-bbl-code-systems) changed five `J` values to `P`. How should IBP export handle existing `PL` records when the original criterion is unknown?
+
+### field-molt-limits-secondaries
+
+**Molt Limits – Secondaries** records plumage in the secondary flight feathers, excluding tertials and secondary coverts.
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 60–63](../../docs/resources/MAPSManual25.pdf#page=66), Molt Limits & Plumage, `SECONDS`.
+- **Entity Field** — [`banding-record.*.fields.molt_limits_ss`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — The feather generation or combination of generations present in the tract. Blank means unexamined. Unknown (`U`) means examined but uncertain. See [`codes-molt-limits`](src/bandingCodes.ts) (`MOLT_LIMITS_CODES`).
+- **Open Issues**
+  - `master-import` — Does the master sheet allow the full MAPS set, including `X`? The [2026 summary](../../docs/resources/research-banding-codes-reconciliation.md#4-molt-limits--plumage) omits `X` from Molt Limits & Plumage.
+  - `ibp-export` — The `SS` mapping uses the MAPS paper protocol. Confirm whether the electronic submission format imposes additional restrictions.
+  - [BirdNerd labels](../../docs/resources/research-banding-codes-reconciliation.md#real-inconsistencies-need-attention) `M` as “Molt” and `X` as “Mixed Formative & Alternate”. MAPS defines them as “Mixed” and “Auxiliary preformative” (p. 62).
+
+### field-species
+
+**Species** records the bander's identification of the bird at capture.
+
+- **Citation Source** — [MAPS Manual 2025, printed p. 41](../../docs/resources/MAPSManual25.pdf#page=47), SPECIES NAME and SPECIES ALPHA CODE.
+- **Entity Field** — [`banding-record.*.fields.species_code`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — A species, hybrid or broader identification such as “Unidentified Chickadee” (`UNCH`). A blank means no identification was recorded. See [`SPECIES_LIST`](../../apps/field/src/data/species.ts).
+- **Decisions**
+  - `master-import` — The [v1 species rule](../../docs/apps/field/master-sheet-import.md#species-identification-field-species) uses `ALPHA Code` for identification and `Species Name` as a cross-check.
+  - `master-import` — An unrecognized nonblank code is a [row error](../../docs/apps/field/master-sheet-import.md#preview-outcomes). A name mismatch with a recognized code or a missing code on a bird capture remains a warning.
+- **Open Issues**
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) silently accepts unrecognized codes. It also omits the warnings for mismatched names and missing codes on bird captures.
+  - `master-import` — [Issue #39](https://github.com/kenshih/birdnerd/issues/39) tracks the discrepancy between `WWVI` in the June 2026 CSV and IBP's `WEWV` for Western Warbling Vireo.
+
+### field-wrp
+
+**WRP** records the bird's molt cycle, molt status and plumage at capture using the [Wolfe–Ryder–Pyle system](src/lexicon.ts) (`term-wrp`).
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 45–49](../../docs/resources/MAPSManual25.pdf#page=51), WRP.
+- **Entity Field** — [`banding-record.*.fields.wrp`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — The three core characters describe the cycle, molt status and current or incoming plumage. An optional prefix qualifies the observation. Blank means no observation was recorded. An explicit unknown code can still convey information. For example, `UCU` records a bird outside active molt whose cycle and plumage are unknown. See [`codes-wrp`](src/bandingCodes.ts) (`WRP_CODES`) for Field's choices.
+- **Decisions**
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#wrp-field-wrp) keeps WRP separate from [calendar age](#field-age). [MAPS, printed p. 46](../../docs/resources/MAPSManual25.pdf#page=52) explains why neither determines the other.
+  - `master-import` — To preserve historical observations, the [WRP mapping](field-mappings.csv) includes the full [workbook lookup list](../../docs/resources/master-banding-data-workbook.md#wrp) independently of the choices offered for new entries.
+- **Open Issues**
+  - [Field bug #41](https://github.com/kenshih/birdnerd/issues/41) — The [WRP selector](../../apps/field/src/pages/OperationalWorkspacePage.tsx) omits `DCA` (definitive cycle alternate plumage) and `UCU` (unknown cycle, unknown plumage). [MAPS, printed pp. 47–48](../../docs/resources/MAPSManual25.pdf#page=53) defines both. Both occur in the [station CSVs](../../docs/resources/master-banding-data-workbook.md#wrp).
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) copies any nonblank WRP value without validation. [Import v1](../../docs/apps/field/master-sheet-import.md#wrp-field-wrp) normalizes adjunct spellings such as `H-FCF` to `HFCF` and treats unrecognized codes, including `OT`, as row errors.
+  - The [lexicon](src/lexicon.ts) describes WRP as replacing HY/AHY. MAPS records calendar age and WRP separately.
+
+## Session Fields
+
+### field-session-date
+
+**Session Date** records the calendar day of banding activity at the Station.
+
+- **Citation Source** — [MAPS Manual 2025, printed p. 64](../../docs/resources/MAPSManual25.pdf#page=70), DATE (MO/DAY), and [p. 38](../../docs/resources/MAPSManual25.pdf#page=44), Lost and destroyed bands.
+- **Entity Field** — [`session.*.fields.session_date`](../../schemas/workspace/session-created.v2.yaml)
+- **Value Domain** — A calendar date at the Station. Blank means no date was recorded.
+- **Decisions**
+  - `master-import` — The [v1 date rule](../../docs/apps/field/master-sheet-import.md#session-date-field-session-date) requires a valid date to assign a row to a Session. The operator must correct an incomplete or invalid date or exclude the row.
+- **Open Issues**
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) (`toISODate`) checks month and day separately. It accepts impossible dates such as February 31 and numeric prefixes such as `6x`. It [rejects missing dates](../../apps/field/src/utils/masterSheetImport.test.ts) without offering correction in preview.

@@ -1,0 +1,8 @@
+Bander,Code IBP,Code BBL,Band Size,Band Number,Species Name,ALPHA Code,Age NUMBER,Age,How Aged IBP,How Aged BBL,How Aged IBP 2,WRP,Sex,How Sexed IBP,How Sexed BBL,How Sexed IBP 2,Skull,Cloacal Protuberance,Brood Patch,Fat,Body Molt IBP,Body Molt BBL,FF Molt IBP,FF Molt BBL,Flight Feather Wear,Juv. Body Plumage,P covs,S covs,PP,SS,Tert,Rec,Body Plum,Non-Feath,Wing,Body Mass,Status,Month,Day,Year,Capture Time,Station,Net,Disposition,Note,Feather Pull,Feather Pull BBL,Blood Sample BBL,BBL submit?
+ZX,N,1,0A,999900004,Ruby-crowned Kinglet,RCKI,6,ASY,P,PL,,DCB,M,P,PL,,,0,0,0,0,N,N,N,1,0,B,B,,,,B,B,,56,6.2,300,2,6,2022,835,TEST,N2,,,,N,N,Yes
+ZY,N,1,0A,999900005,Oak Titmouse,OATI,2,HY,I,MB,P,FPF,U,,NA,,8,0,0,0,4,Y,N,N,3,0,J,J,J,J,,,L,J,76,16.4,300,7,17,2022,725,TEST,N3,,Juvenal primaries and secondaries,,N,N,Yes
+ZW,N,1,0A,999900006,Chestnut-backed Chickadee,CBCH,2,HY,S,SK,,HFCF,U,,NA,,3,0,0,0,0,N,N,N,1,,J,F,J,J,,,,,61,9.1,300,9,11,2022,810,TEST,N3,L,Leg injury recorded,,N,N,Yes
+ZV,N,1,1,999900007,Lincoln's Sparrow,LISP,5,SY,P,PL,,FPA,M,C,CL,P,,1,0,1,3,Y,N,N,1,,J,F,J,J,A,,A,,66,,300,4,16,2023,755,TEST,N4,,"Recorded ""I"" for feather pull",I,Y,N,Yes
+ZZ,N,1,1B,999900001,Song Sparrow,SOSP,6,ASY,,,,,,,,,,,,,,,,,,,,,,B,,,,,65,20.4,300,5,11,2025,715,TEST,N1,,"Example capture, weighed before release",,,,
+ZZ,D,4,1B,999900003,BAND DESTROYED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,5,18,2025,,TEST,,,,,,,
+ZZ,L,8,1B,999900002,BAND LOST,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,5,18,2025,,TEST,,,,,,,

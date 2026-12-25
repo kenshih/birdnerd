@@ -17,10 +17,9 @@ import { parseCSVLine } from './importCsv'
 
 // ── Code mappings ──────────────────────────────────────────────────
 
-// Primary aging/sexing come straight from the BBL columns (already our codes).
-// The *second* criterion only exists in the sheet as IBP single-letters, so we
-// map it back to BBL here — the inverse of agencyExport's BBL→IBP tables, plus
-// `J→PL` (juvenal→plumage) which appears in the data but not the export table.
+// The legacy importer reads primary criteria from BBL and converts secondary
+// criteria from IBP. Both paths lose the distinction between J and P at PL.
+// @see packages/shared/fields.md#field-how-aged
 const HOW_AGED_IBP_TO_BBL: Record<string, string> = {
   C: 'CL', S: 'SK', P: 'PL', F: 'FF', L: 'LP', I: 'MB', M: 'MR', O: 'OT', J: 'PL',
   BP: 'BP', CC: 'CC', EG: 'EG', EY: 'EY', FB: 'FB', IC: 'IC', NA: 'NA', NF: 'NF', NL: 'NL', NN: 'NN', RC: 'RC',
@@ -33,6 +32,7 @@ const HOW_SEXED_IBP_TO_BBL: Record<string, string> = {
 const STATUS_CODE_SET = new Set(BIRD_STATUS_CODES.map(c => c.code))
 
 // Species-name markers for non-bird rows that only record a band event.
+// @see packages/shared/fields.md#field-capture-code
 const BAND_EVENT_STATUS: Record<string, BandStatus> = {
   'BAND DESTROYED': 'destroyed',
   'BAND LOST': 'lost',
@@ -113,6 +113,11 @@ export function parseMasterSheet(text: string): ParsedSheet {
 
 // ── Field helpers ──────────────────────────────────────────────────
 
+/**
+ * The legacy importer checks month and day ranges independently, so it
+ * can assign a Session an impossible date such as February 31.
+ * @see packages/shared/fields.md#field-session-date
+ */
 function toISODate(month: string, day: string, year: string): string | null {
   if (!month || !day || !year || !/^\d{4}$/.test(year)) return null
   const m = parseInt(month, 10)
@@ -121,7 +126,11 @@ function toISODate(month: string, day: string, year: string): string | null {
   return `${year}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
 }
 
-/** Raw band digits → { formatted XXXX-XXXXX, digits }. null when no digits. */
+/**
+ * The legacy importer drops all nondigits and groups the last five digits
+ * as the suffix. A value with no digits yields null.
+ * @see packages/shared/fields.md#field-band-number
+ */
 function formatBandNumber(raw: string): { formatted: string; digits: string } | null {
   const digits = raw.replace(/\D/g, '')
   if (!digits) return null
@@ -129,7 +138,11 @@ function formatBandNumber(raw: string): { formatted: string; digits: string } | 
   return { formatted, digits }
 }
 
-/** "710" → "07:10", "1140" → "11:40". undefined when blank. */
+/**
+ * The legacy importer formats digits ("710" → "07:10") without checking
+ * clock ranges or the MAPS ten-minute interval. Blank becomes undefined.
+ * @see packages/shared/fields.md#field-capture-time
+ */
 function parseCaptureTime(raw: string): string | undefined {
   const d = raw.replace(/\D/g, '')
   if (!d) return undefined
@@ -155,10 +168,9 @@ function blankIfEmpty(v: string): string | undefined {
 }
 
 /**
- * Age NUMBER → our age code. BBL `0` means Unknown, which the app codes as `U`;
- * a blank number with an explicit `U` in the alpha column is also Unknown.
- * Other numeric codes pass through (BBL standard: 1 AHY, 2 HY, 4 L, 5 SY, 6 ASY,
- * 7 TY, 8 ATY — matching `AGE_CODES`).
+ * The legacy importer trusts Age NUMBER. Only an explicit unknown in Age
+ * can supply a missing number. Other abbreviations alone leave age unset.
+ * @see packages/shared/fields.md#field-age
  */
 function mapAge(numberRaw: string, alphaRaw: string): string | undefined {
   const n = numberRaw.trim()
@@ -206,6 +218,8 @@ export function buildImportPlan(parsed: ParsedSheet): ImportPlan {
     const speciesName = get('Species Name').toUpperCase().trim()
     const bandEventStatus = BAND_EVENT_STATUS[speciesName]
     const bn = formatBandNumber(get('Band Number'))
+    // The legacy importer copies the code without checking the species name.
+    // @see packages/shared/fields.md#field-species
     const speciesCode = blankIfEmpty(get('ALPHA Code'))
 
     if (bn && !bandSeen.has(bn.digits)) {
@@ -215,6 +229,7 @@ export function buildImportPlan(parsed: ParsedSheet): ImportPlan {
         bandNumber: bn.formatted,
         digits: bn.digits,
         status,
+        // @see packages/shared/fields.md#field-band-size
         bandSize: get('Band Size'),
         currentSpecies: status === 'deployed' ? speciesCode : undefined,
         deploymentDate: status === 'deployed' ? date : undefined,
@@ -224,10 +239,11 @@ export function buildImportPlan(parsed: ParsedSheet): ImportPlan {
     }
 
     // ── Bird record field mapping ──
-    // Band-event rows (BAND DESTROYED/LOST) are real session rows in MAPS — emit a
-    // BirdRecord too, not just a band. Their fate lives in the capture code as the
-    // IBP letter D/L (NOT the BBL 4/8, which mean recapture here), bird fields blank.
+    // Lost and destroyed bands get a record with the IBP letter D/L because
+    // BirdNerd counts 4/8 as recaptures. Without a Species Name marker the
+    // legacy importer reads Code BBL even when Code IBP says D or L.
     // See docs/apps/field/research-destroyed-bands.md.
+    // @see packages/shared/fields.md#field-capture-code
     const bbpCode = bandEventStatus
       ? (blankIfEmpty(get('Code IBP')) ?? (bandEventStatus === 'destroyed' ? 'D' : 'L'))
       : blankIfEmpty(get('Code BBL'))
@@ -262,6 +278,7 @@ export function buildImportPlan(parsed: ParsedSheet): ImportPlan {
       howSexed,
       howSexed2,
       bbpCode,
+      // @see packages/shared/fields.md#field-wrp
       wrp: blankIfEmpty(get('WRP')),
       skull: blankIfEmpty(get('Skull')),
       cp: blankIfEmpty(get('Cloacal Protuberance')),
@@ -274,6 +291,8 @@ export function buildImportPlan(parsed: ParsedSheet): ImportPlan {
       moltLimitsPCovs: blankIfEmpty(get('P covs')),
       moltLimitsSCovs: blankIfEmpty(get('S covs')),
       moltLimitsPP: blankIfEmpty(get('PP')),
+      // SS names the tract. Preserve the cell's code, including an explicit U.
+      // @see packages/shared/fields.md#field-molt-limits-secondaries
       moltLimitsSS: blankIfEmpty(get('SS')),
       moltLimitsTert: blankIfEmpty(get('Tert')),
       moltLimitsRec: blankIfEmpty(get('Rec')),

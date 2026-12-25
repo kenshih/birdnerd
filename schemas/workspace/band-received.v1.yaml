@@ -4,11 +4,11 @@ type: object
 required: [band_id, band_number]
 properties:
   band_id: { type: string, format: uuid, pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' }
-  band_number: { type: string }
+  band_number: { type: string } # @see packages/shared/fields.md#field-band-number
   fields:
     type: object
     properties:
-      band_size: { oneOf: [{ type: string }, { const: null }] }
+      band_size: { oneOf: [{ type: string }, { const: null }] } # @see packages/shared/fields.md#field-band-size
       band_type: { oneOf: [{ type: string }, { const: null }] }
     additionalProperties: false
 additionalProperties: false

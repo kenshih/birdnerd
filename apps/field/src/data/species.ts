@@ -1,7 +1,9 @@
-// Full species list extracted from MASTER BANDING DATA.xlsx SPECIES sheet
-// 4-letter BBL/IBP alpha codes with common and scientific names
 import type { Species } from '@birdnerd/shared'
 
+/**
+ * Four-letter alpha codes and names from the SPECIES sheet of MASTER BANDING DATA.xlsx.
+ * @see packages/shared/fields.md#field-species
+ */
 export const SPECIES_LIST: Species[] = [
   { code: 'ABTO', commonName: 'Abert\'s Towhee', sciName: 'Melozone aberti' },
   { code: 'ACFL', commonName: 'Acadian Flycatcher', sciName: 'Empidonax virescens' },
