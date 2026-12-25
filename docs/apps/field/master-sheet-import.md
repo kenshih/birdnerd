@@ -431,6 +431,65 @@ whether the bander attempted to age the bird.
 | blank | `U` | Keep age `U` and leave both aging criteria unset without warning. |
 | `2` | `HY` | **Warning** — Keep age `2` and leave both aging criteria unset. |
 
+## WRP ([field-wrp](../../../packages/shared/fields.md#field-wrp))
+
+For bird captures, accept and preserve all 122 codes in the
+[`master-import` WRP mapping](../../../packages/shared/field-mappings.csv).
+A code missing from [Field's selection list](../../../packages/shared/src/bandingCodes.ts)
+requires no warning on that basis alone. For example, keep `DCA` and
+`UCU` as recorded in the [station CSVs](../../resources/master-banding-data-workbook.md#wrp).
+
+Accept the compact spelling or a single hyphen between an adjunct
+prefix (`H`, `A` or `M`) and the three-character core, as in
+[MAPS, printed pp. 46–47](../../resources/MAPSManual25.pdf#page=52).
+Remove that hyphen before lookup. Keep the recognized compact code
+without a warning for the spelling. For example, `H-FCF` and `HFCF`
+both yield `HFCF`.
+
+**Row error** — A nonblank `WRP` code is unrecognized after this
+normalization. Examples include `HF-CF` (misplaced hyphen), `H--FCF`
+(extra hyphen) and `H-DCB` (unrecognized combination). Require correction
+or exclude the row. This includes `OT` (Other), which Field offers for
+entry but the master-import mapping omits. Never substitute a blank
+or an unknown code such as `UUU`.
+
+Leave a blank `WRP` unset without a warning. [MAPS, printed pp. 45–46](../../resources/MAPSManual25.pdf#page=51)
+makes WRP optional and describes how it differs from calendar age.
+Never infer WRP from age or age from WRP. If a capture has a WRP code
+but both age columns are blank, the [missing age warning](#age-field-age)
+still applies.
+
+### WRP and calendar age
+
+Preserve `FCF` without warning when the prefix is absent. [MAPS, printed
+p. 46](../../resources/MAPSManual25.pdf#page=52) requests an `H` or `A`
+prefix for known FCFs during the MAPS season. Import accepts the
+[unprefixed code](../../resources/master-banding-data-workbook.md#wrp)
+year-round. For example, keep `FCF` with age `2` (HY) without adding `H`.
+
+**Warning** — The [resolved age](#age-field-age) contradicts the WRP
+prefix. Show the conflict and keep both observations. If the age columns
+disagree, resolve that review first and recheck the pairing.
+
+| Normalized WRP | Prefix meaning | Resolved ages that trigger the warning |
+| --- | --- | --- |
+| `HFCF` | Hatch year | `1` (AHY), `5` (SY), `6` (ASY), `7` (TY), `8` (ATY) |
+| `AFCF` | After hatch year | `2` (HY), `4` (L) |
+
+Only these pairings trigger this warning. [MAPS, printed p. 46](../../resources/MAPSManual25.pdf#page=52)
+describes the prefixes during the MAPS season. Apply the same check
+outside that season, as in the [December 2024 captures](../../resources/master-banding-data-workbook.md#wrp).
+
+### WRP on lost or destroyed bands
+
+Leave a blank `WRP` unset without warning on a [lost or destroyed band](#capture-code-and-band-fate-field-capture-code).
+
+**Review required** — Any nonblank `WRP` conflicts with the reported
+band fate, even an explicit unknown such as `UUU`. Show the original
+value alongside the fate. The operator must resolve the discrepancy
+or exclude the row. Never clear WRP or reclassify the row automatically.
+If the code is also unrecognized, report the row error as well.
+
 ## Session date ([field-session-date](../../../packages/shared/fields.md#field-session-date))
 
 Read `Month`, `Day` and `Year` together on every row, including lost and

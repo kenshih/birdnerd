@@ -278,6 +278,7 @@ export function buildImportPlan(parsed: ParsedSheet): ImportPlan {
       howSexed,
       howSexed2,
       bbpCode,
+      // @see packages/shared/fields.md#field-wrp
       wrp: blankIfEmpty(get('WRP')),
       skull: blankIfEmpty(get('Skull')),
       cp: blankIfEmpty(get('Cloacal Protuberance')),

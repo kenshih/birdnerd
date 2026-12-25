@@ -68,6 +68,10 @@ export const HOW_SEXED_CODES: CodeOption[] = [
   { code: 'OT', label: 'Other' },
 ]
 
+/**
+ * codes-wrp — Field choices for molt cycle, molt status and plumage.
+ * @see packages/shared/fields.md#field-wrp
+ */
 export const WRP_CODES: CodeOption[] = [
   { code: 'FPJ', label: 'First Prejuvenile' },
   { code: 'FCJ', label: 'First Cycle Juvenal' },

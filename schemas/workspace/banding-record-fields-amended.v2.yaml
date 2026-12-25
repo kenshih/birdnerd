@@ -13,7 +13,7 @@ properties:
       species_code: &nullable_string { oneOf: [{ type: string }, { const: null }] } # @see packages/shared/fields.md#field-species
       band_number: *nullable_string
       capture_code: *nullable_string # @see packages/shared/fields.md#field-capture-code
-      wrp: *nullable_string
+      wrp: *nullable_string # @see packages/shared/fields.md#field-wrp
       age: *nullable_string # @see packages/shared/fields.md#field-age
       how_aged: *nullable_string # @see packages/shared/fields.md#field-how-aged
       how_aged_2: *nullable_string # @see packages/shared/fields.md#field-how-aged

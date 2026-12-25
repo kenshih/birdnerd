@@ -36,6 +36,7 @@ The workbook gives no format version for this sheet.
 - **J–L, How Aged IBP, How Aged BBL, How Aged IBP 2** — The note on
   `K1` and the formula in `K2` translate the first criterion from J to K.
   Column L holds a second IBP criterion. There is no second BBL column.
+- **M, WRP** — The [WRP lookup table](#wrp) lists molt cycle codes.
 - **AE, SS** — Column 31 records molt limits for secondaries. The sheet
   provides no validation list for this column. The [MAPS protocol](MAPSManual25.pdf#page=66)
   describes the observation under `SECONDS` on printed pages 60–63.
@@ -89,6 +90,31 @@ The formula in `K2` maps only `S` (skull) to `SK`. It maps both `O`
 [MAPS, printed p. 50](MAPSManual25.pdf#page=56) explicitly excludes
 `W` and `T` as How Aged codes. The same page defines `V` for an age
 updated after photographic review. The formula has no conversion for `V`.
+
+### WRP
+
+`LOOKUPS!A179:A300` lists 122 distinct codes, with descriptions in column B.
+It includes `DCA` at A237 and `UCU` at A298. Both CSV snapshots have a
+WRP code on every capture and a blank on every lost or destroyed band.
+[MAPS, printed p. 45](MAPSManual25.pdf#page=51) makes WRP optional.
+
+| CSV snapshot | Bird captures | Captures with `DCA` | Captures with `UCU` |
+| --- | --- | --- | --- |
+| `MASTER-BANDING-DATA.csv` | 330 | 5 | 1 |
+| June 11, 2026 | 465 | 20 | 1 |
+
+[MAPS, printed pp. 46–47](MAPSManual25.pdf#page=52) uses a hyphen
+after an adjunct prefix, as in `H-FCF`, `A-FCF` and `M-FCF`. The lookup
+table and both snapshots omit the hyphen (`HFCF`, `AFCF`, `MFCF`).
+All 164 prefixed codes in the June snapshot use this compact form.
+
+Each snapshot contains the same 62 captures with `HFCF`. Of those,
+60 have `2` / `HY` in `Age NUMBER` / `Age`. The other two, both from
+December 2024, have `1` / `AHY`.
+
+`LOOKUPS!A185` lists `FCF` without a prefix. Each snapshot contains
+nine captures with this code, all aged `2` / `HY`. One was in August
+2025 and eight were in October 2025.
 
 ### Blank capture times
 

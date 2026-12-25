@@ -116,12 +116,14 @@ re-exports from [codes.ts](../../apps/field/src/data/codes.ts).
 
 5. **How Aged / How Sexed** (`HOW_AGED_CODES`, `HOW_SEXED_CODES`) — **different code scheme.** The app uses BBL-style two-letter codes (SK, CL, BP, FF, LP, MB…). The MAPS manual uses single-letter codes (S, C, B, J, L, P, M, F, I, E, V, O for how-aged; C, B, J, P, I, E, W, T, O for how-sexed). Likely intentional (BBL vs IBP convention), but it is not the manual's scheme.
 
+6. **WRP** ([`WRP_CODES`](../../packages/shared/src/bandingCodes.ts)) — Field omits two codes defined on [printed pp. 47–48](MAPSManual25.pdf#page=53) and present in [both station CSVs](master-banding-data-workbook.md#wrp). The [Field bug](../../packages/shared/fields.md#field-wrp) affects `DCA` (definitive cycle alternate plumage) and `UCU` (unknown cycle, unknown plumage).
+
 ### Minor / label-only nits
 
 - **Skull** (`SKULL_CODES`): `0` labeled "No skull visible" — misleading; `0` = none / not pneumatized. "Not visible / examined but indeterminable" is what `8` (Invisible) means. Percentage labels (~25/50/75/90%) are loose approximations of the manual's 6–33 / 34–66 / 67–94 / 95–99% bands.
 - **Brood Patch** (`BP_CODES`): `5` labeled "Feathered" vs manual **Molting** (M — re-feathering/pinfeathers).
 - **Juv Body Plumage** (`JUV_BODY_PLUMAGE_CODES`): `3` labeled "Heavy" vs manual **Full**.
-- **WRP** (`WRP_CODES`): app carries a near-complete WRP matrix (superset of the manual's common-code list) — good. But it **omits 4PB** (fourth prebasic, AGE 8/ATY) that the 2025 manual lists, and it **retains supplemental (S) plumage codes** (FPS/FCS/…) that the 2025 manual dropped from its core character set. The `A`-adjunct is glossed "Adult" (deliberate app expansion); strictly the WRP `A` adjunct marks an SY-vs-HY distinction within FCF, not "adult".
+- **WRP** (`WRP_CODES`) also omits `4PB` (fourth prebasic, AGE 8/ATY) and retains supplemental (`S`) plumage codes (`FPS`, `FCS` and others) outside the 2025 manual's core character set. Field labels the `A` prefix “Adult”. MAPS uses it to distinguish SY from HY within FCF.
 - **Status** (`BIRD_STATUS_CODES`): see expanded section below.
 
 ---

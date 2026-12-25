@@ -228,6 +228,21 @@ question is still open, say so.
   - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) silently accepts unrecognized codes. It also omits the warnings for mismatched names and missing codes on bird captures.
   - `master-import` — [Issue #39](https://github.com/kenshih/birdnerd/issues/39) tracks the discrepancy between `WWVI` in the June 2026 CSV and IBP's `WEWV` for Western Warbling Vireo.
 
+### field-wrp
+
+**WRP** records the bird's molt cycle, molt status and plumage at capture using the [Wolfe–Ryder–Pyle system](src/lexicon.ts) (`term-wrp`).
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 45–49](../../docs/resources/MAPSManual25.pdf#page=51), WRP.
+- **Entity Field** — [`banding-record.*.fields.wrp`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — The three core characters describe the cycle, molt status and current or incoming plumage. An optional prefix qualifies the observation. Blank means no observation was recorded. An explicit unknown code can still convey information. For example, `UCU` records a bird outside active molt whose cycle and plumage are unknown. See [`codes-wrp`](src/bandingCodes.ts) (`WRP_CODES`) for Field's choices.
+- **Decisions**
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#wrp-field-wrp) keeps WRP separate from [calendar age](#field-age). [MAPS, printed p. 46](../../docs/resources/MAPSManual25.pdf#page=52) explains why neither determines the other.
+  - `master-import` — To preserve historical observations, the [WRP mapping](field-mappings.csv) includes the full [workbook lookup list](../../docs/resources/master-banding-data-workbook.md#wrp) independently of the choices offered for new entries.
+- **Open Issues**
+  - [Field bug #41](https://github.com/kenshih/birdnerd/issues/41) — The [WRP selector](../../apps/field/src/pages/OperationalWorkspacePage.tsx) omits `DCA` (definitive cycle alternate plumage) and `UCU` (unknown cycle, unknown plumage). [MAPS, printed pp. 47–48](../../docs/resources/MAPSManual25.pdf#page=53) defines both. Both occur in the [station CSVs](../../docs/resources/master-banding-data-workbook.md#wrp).
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) copies any nonblank WRP value without validation. [Import v1](../../docs/apps/field/master-sheet-import.md#wrp-field-wrp) normalizes adjunct spellings such as `H-FCF` to `HFCF` and treats unrecognized codes, including `OT`, as row errors.
+  - The [lexicon](src/lexicon.ts) describes WRP as replacing HY/AHY. MAPS records calendar age and WRP separately.
+
 ## Session Fields
 
 ### field-session-date

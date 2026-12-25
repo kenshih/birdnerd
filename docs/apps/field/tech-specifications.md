@@ -157,7 +157,7 @@ reconsider it before any shared contract is frozen.
 - [**age**](../../../packages/shared/fields.md#field-age) (optional string code, e.g. `6` for ASY)
 - [**how_aged**](../../../packages/shared/fields.md#field-how-aged) (optional string, primary aging criterion)
 - [**how_aged_2**](../../../packages/shared/fields.md#field-how-aged) (optional string, secondary aging criterion)
-- **wrp** (string, ~120-code molt cycle)
+- [**wrp**](../../../packages/shared/fields.md#field-wrp) (optional string, molt cycle code)
 - **sex** (enum: M, F, U)
 - **how_sexed** (string, 18-code set)
 - **how_sexed2** (string, nullable)
@@ -334,7 +334,7 @@ All imported from MASTER BANDING DATA.xlsx → LOOKUPS sheet:
 - **How Sexed** (11 codes: BP, CC, CL, EG, EY, MB, NA, PL, TL, WL, OT)
 - **Bird Status** (300, 301, 318, 319, 333, 334, 380, 500, 700, "---", Other)
 - **How Captured** (25 methods)
-- **WRP Molt Cycle** (57 codes from Hallie's station subset + Other; not full ~120)
+- [**WRP Molt Cycle**](../../../packages/shared/fields.md#field-wrp) (`WRP_CODES`, a subset of the [workbook codes](../../resources/master-banding-data-workbook.md#wrp) plus Other)
 - **Hummingbird Band Prefixes** (prefix → alpha mapping)
 - **Molt Limits & Plumage** (`MOLT_LIMITS_CODES`, shared across tracts including [secondaries](../../../packages/shared/fields.md#field-molt-limits-secondaries))
 

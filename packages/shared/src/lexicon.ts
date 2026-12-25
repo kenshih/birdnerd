@@ -78,6 +78,7 @@ export const LEXICON: LexiconEntry[] = [
     category: 'molt',
     seeAlso: ['WRP', 'Primary Coverts', 'Secondary Coverts'],
   },
+  // term-wrp
   {
     term: 'WRP',
     definition: 'Wolfe-Ryder-Pyle system. A standardized coding system for describing a bird\'s molt cycle and resultant plumage using short codes (e.g., FCF = First Cycle Formative, DPB = Definitive Prebasic). Replaces the older HY/AHY cycle-based terminology for detailed molt assessment.',
