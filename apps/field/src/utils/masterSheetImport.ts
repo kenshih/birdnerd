@@ -316,7 +316,9 @@ export function buildImportPlan(parsed: ParsedSheet): ImportPlan {
       moltLimitsBodyPlum: blankIfEmpty(get('Body Plum')),
       // @see packages/shared/fields.md#field-molt-limits-non-feather
       moltLimitsNonFeather: blankIfEmpty(get('Non-Feath')),
+      // @see packages/shared/fields.md#field-wing-chord
       wing: num(get('Wing')),
+      // @see packages/shared/fields.md#field-body-mass
       bodyMass: num(get('Body Mass')),
       status,
       disposition: blankIfEmpty(get('Disposition')),

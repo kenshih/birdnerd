@@ -268,6 +268,8 @@ export const LEXICON: LexiconEntry[] = [
   },
 
   // ── Morphometrics ────────────────────────────────────────────────────────────
+  // term-wing-chord
+  // @see packages/shared/fields.md#field-wing-chord
   {
     term: 'Wing chord',
     aliases: ['Wing'],
@@ -290,6 +292,8 @@ export const LEXICON: LexiconEntry[] = [
     category: 'morphometric',
     seeAlso: ['Rectrices'],
   },
+  // term-body-mass
+  // @see packages/shared/fields.md#field-body-mass
   {
     term: 'Body mass',
     aliases: ['Weight'],

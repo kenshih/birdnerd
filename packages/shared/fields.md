@@ -156,6 +156,18 @@ question is still open, say so.
   - `ibp-export` — Confirm the required age columns and whether [unknown age](../../docs/resources/round-trip-findings.md#by-design-app-stores-a-normalized-subset) should be blank, `0`, or `U` in `Age NUMBER`.
   - `bbl-new-export` and `bbl-recapture-export` — Both [upload templates](../../docs/resources/master-banding-data-workbook.md#bbl-upload-templates) request an alphabetic age code. [BirdNerd](../../apps/field/src/utils/agencyExport.ts) writes the stored code directly, so `6` stays `6` instead of `ASY`. Confirm the recapture code list and whether either upload permits blank age.
 
+### field-body-mass
+
+**Body Mass** records the bird's mass at capture.
+
+- **Citation Source** — [MAPS Manual 2025, printed p. 64](../../docs/resources/MAPSManual25.pdf#page=70), BODY MASS.
+- **Entity Field** — [`banding-record.*.fields.body_mass`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — Mass in grams. MAPS specifies the nearest 0.1 g with an electronic balance or the nearest 0.5 g with a spring scale. Blank means no mass was recorded.
+- **Decisions**
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#measurement-precision) preserves historical measurements finer than 0.1 g with a warning. The sheet does not identify the scale.
+- **Open Issues**
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) (`num`) accepts zero and negative masses, reads `18.5g` as `18.5` and silently drops `unknown`. [Import v1](../../docs/apps/field/master-sheet-import.md#measurement-values) flags each as a row error.
+
 ### field-body-molt
 
 **Body Molt** records the extent of active contour feather replacement at capture, including the wing and tail coverts.
@@ -435,6 +447,19 @@ question is still open, say so.
 - **Open Issues**
   - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) silently accepts unrecognized codes. It also omits the warnings for mismatched names and missing codes on bird captures.
   - `master-import` — [Issue #39](https://github.com/kenshih/birdnerd/issues/39) tracks the discrepancy between `WWVI` in the June 2026 CSV and IBP's `WEWV` for Western Warbling Vireo.
+
+### field-wing-chord
+
+**Wing Chord** records the length of the bird's folded, unflattened wing from the carpal joint to the tip of the longest primary.
+
+- **Citation Source** — [MAPS Manual 2025, printed p. 64](../../docs/resources/MAPSManual25.pdf#page=70), WING.
+- **Entity Field** — [`banding-record.*.fields.wing`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — Length in millimetres, recorded to the nearest millimetre under MAPS. Blank means no wing chord was recorded.
+- **Decisions**
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#measurement-precision) preserves fractional millimetres with a warning to avoid rounding historical observations.
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#sex-determined-by-wing-length-alone) warns when wing chord alone supports a male or female determination. Species ranges cannot establish whether the bander had population-specific data.
+- **Open Issues**
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) (`num`) accepts zero and negative lengths, reads `75mm` as `75` and silently drops `~75`. [Import v1](../../docs/apps/field/master-sheet-import.md#measurement-values) flags each as a row error.
 
 ### field-wrp
 

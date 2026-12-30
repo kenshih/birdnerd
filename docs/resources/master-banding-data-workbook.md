@@ -368,6 +368,27 @@ aging criterion. Two also cite `P` in `How Aged IBP 2`. The third has
 no second criterion. In `MASTER-BANDING-DATA.csv`, the only `SY`
 capture citing `L` also cites `P`.
 
+### Wing and Body Mass
+
+`MASTER!AJ` (Wing) uses Excel's General format. `MASTER!AK` (Body Mass)
+displays one decimal place. In both CSV snapshots, every recorded wing
+chord is a whole number of millimetres and every recorded mass has one
+decimal place in grams. See [MAPS Manual 2025, printed p. 64](MAPSManual25.pdf#page=70)
+for measurement procedures.
+
+| CSV snapshot | Captures | Blank Wing | Blank Body Mass | Both blank |
+| --- | ---: | ---: | ---: | ---: |
+| `MASTER-BANDING-DATA.csv` | 330 | 2 | 8 | 2 |
+| June 11, 2026 | 465 | 4 | 12 | 4 |
+
+Both measurements are blank on every lost or destroyed band row in
+both snapshots.
+
+One June capture cites wing length as its only sexing criterion
+(`W` in `How Sexed IBP`, `WL` in `How Sexed BBL`, blank `How Sexed IBP 2`).
+Its `Wing` cell is populated. No capture in `MASTER-BANDING-DATA.csv`
+cites wing length for sexing.
+
 ### Blank capture times
 
 | CSV snapshot | Bird captures with blank time | Lost or destroyed bands with blank time |

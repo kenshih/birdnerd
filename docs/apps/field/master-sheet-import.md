@@ -124,6 +124,7 @@ columns unset without warning.
   and `Juv. Body Plumage`
 - All seven [feather tracts](#feather-tract-codes) (`P covs`, `S covs`,
   `PP`, `SS`, `Tert`, `Rec`, `Body Plum`) and [`Non-Feath`](#non-feather-parts)
+- `Wing` and `Body Mass`
 
 **Review required** — Any nonblank value in these columns conflicts
 with the reported band fate. This includes a score of `0`, a `Skull`
@@ -1197,6 +1198,79 @@ either position. For example, `L` with `P` and `P` with `L` both qualify.
 If the operator [retains duplicate criteria](#duplicate-aging-criteria),
 two entries of `L` still count as only one criterion.
 
+## Wing and Body Mass ([field-wing-chord](../../../packages/shared/fields.md#field-wing-chord), [field-body-mass](../../../packages/shared/fields.md#field-body-mass))
+
+Read `Wing` as unflattened wing chord in millimetres and `Body Mass`
+in grams. On a capture, leave either or both [blank measurements](../../resources/master-banding-data-workbook.md#wing-and-body-mass)
+unset. A missing measurement alone needs no warning. Preserve the other
+measurement if present.
+
+On [lost or destroyed bands](#condition-fields-on-lost-or-destroyed-bands),
+any nonblank value in either column requires review.
+
+### Measurement values
+
+After trimming surrounding whitespace, each nonblank `Wing` or `Body Mass`
+cell must contain a single finite number greater than zero.
+
+- **Row error** — The cell is malformed, for example `75mm`, `18.5g`,
+  `~75` or `unknown`. Never extract a numeric prefix or treat the cell as blank.
+- **Row error** — The measurement is zero or negative. Never interpret
+  `0` or `0.0` as a missing measurement.
+
+### Measurement precision
+
+**Warning** — On a capture, flag a valid `Wing` value that includes a
+fraction of a millimetre or a valid `Body Mass` value that falls between
+tenths of a gram. Preserve the measurement without rounding.
+
+Check the value, ignoring trailing decimal zeros. For example, accept
+`75.0` mm and `18.50` g silently. Warn for `75.5` mm and `18.53` g.
+[MAPS, printed p. 64](../../resources/MAPSManual25.pdf#page=70) specifies
+0.5 g increments for spring scales and 0.1 g for electronic balances.
+The CSV does not identify the scale, so use 0.1 g for this check.
+
+### Species-specific measurement ranges
+
+**Warning** — On a capture, check each valid measurement independently
+against [Field's reference ranges](../../../apps/field/src/data/measurement-ranges.json)
+for the [resolved species](#species-identification-field-species). Use
+`wing` for `Wing` and `weight` for `Body Mass`. Apply the same
+[range check](../../../apps/field/src/utils/validation.ts) as Field
+(`measurementWarning`) using the [normalized Sex](#sex-field-sex).
+
+| Sex | Warn when |
+| --- | --- |
+| `M` or `F` | The measurement falls outside the range for that sex. |
+| `U`, `X` or blank | The measurement falls outside both the male and female ranges. |
+
+Include both endpoints in each range. Skip the check if any required
+range lacks a minimum or maximum. Preserve the recorded value even
+when it falls outside the expected range.
+
+### Wing length cited for sexing
+
+**Warning** — On a capture, `Wing` is blank and either resolved
+[How Sexed](#how-sexed-field-how-sexed) criterion is `W` (wing length).
+This includes a primary `W` [derived from BBL `WL`](#blank-how-sexed-ibp).
+Leave `Wing` unset and preserve the recorded sex and both criteria.
+[MAPS, printed p. 51](../../resources/MAPSManual25.pdf#page=57) identifies
+wing chord as the measurement used for `W`.
+
+### Sex determined by wing length alone
+
+**Warning** — On a capture, [Sex](#sex-field-sex) resolves to `M` or
+`F` and `W` is the only distinct [How Sexed](#how-sexed-field-how-sexed)
+criterion. A primary `W` and its BBL equivalent `WL` count as one
+criterion, as do [retained duplicates](#duplicate-sexing-criteria).
+Preserve the determination and the criteria.
+
+Remind the operator that [MAPS, printed p. 64](../../resources/MAPSManual25.pdf#page=70)
+allows wing length alone when wing lengths for the sexes overlap little
+or when population-specific wing chord data support the determination.
+The CSV cannot establish what evidence the bander used. Warn even if
+the measurement falls within the expected range for the recorded sex.
+
 ## Session date ([field-session-date](../../../packages/shared/fields.md#field-session-date))
 
 Read `Month`, `Day` and `Year` together on every row, including lost and
@@ -1256,6 +1330,10 @@ sparse capture, a destroyed band and a lost band.
 
 The synthetic times `835`, `725`, `755` and `715` exercise the ten-minute
 warning. All four retain their original minutes.
+
+The `OATI` capture has `Sex` = `U` and a synthetic `Wing` of `76` mm.
+It exceeds both [reference ranges](#species-specific-measurement-ranges).
+Warn and keep the measurement.
 
 Use these rows to check column coverage. The [field mappings](../../../packages/shared/field-mappings.csv)
 record which values the format permits and which constraints remain open.

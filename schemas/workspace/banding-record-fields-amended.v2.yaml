@@ -37,12 +37,12 @@ properties:
       molt_limits_rec: *nullable_string # @see packages/shared/fields.md#field-molt-limits-rectrices
       molt_limits_body_plum: *nullable_string # @see packages/shared/fields.md#field-molt-limits-body-plumage
       molt_limits_non_feather: *nullable_string # @see packages/shared/fields.md#field-molt-limits-non-feather
-      wing: &nullable_number { oneOf: [{ type: number }, { const: null }] }
+      wing: &nullable_number { oneOf: [{ type: number }, { const: null }] } # @see packages/shared/fields.md#field-wing-chord
       tail: *nullable_number
       tarsus: *nullable_number
       exposed_culmen: *nullable_number
       other_measurement: *nullable_number
-      body_mass: *nullable_number
+      body_mass: *nullable_number # @see packages/shared/fields.md#field-body-mass
       status: *nullable_string
       disposition: *nullable_string
       capture_time: *nullable_string # @see packages/shared/fields.md#field-capture-time

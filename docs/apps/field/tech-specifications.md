@@ -170,7 +170,7 @@ reconsider it before any shared contract is frozen.
 - [**ff_wear**](../../../packages/shared/fields.md#field-flight-feather-wear) (optional string, IBP flight feather wear score)
 - [**juv_body_plumage**](../../../packages/shared/fields.md#field-juvenile-body-plumage) (optional string, IBP juvenile body plumage score)
 - **Molt Limits fields** — [p_covs](../../../packages/shared/fields.md#field-molt-limits-primary-coverts), [s_covs](../../../packages/shared/fields.md#field-molt-limits-secondary-coverts), alula, [pp](../../../packages/shared/fields.md#field-molt-limits-primaries), [ss](../../../packages/shared/fields.md#field-molt-limits-secondaries), [tert](../../../packages/shared/fields.md#field-molt-limits-tertials), [rec](../../../packages/shared/fields.md#field-molt-limits-rectrices), [body_plum](../../../packages/shared/fields.md#field-molt-limits-body-plumage), [non_feather](../../../packages/shared/fields.md#field-molt-limits-non-feather) (optional string codes per tract)
-- **Morphometrics:** wing, tail (mm, whole), tarsus (mm, ##.##), exposed_culmen (mm, ##.##), other_measurement (mm, ##.##), body_mass (g, ##.#)
+- **Morphometrics** — [wing](../../../packages/shared/fields.md#field-wing-chord), tail (mm, whole), tarsus (mm, ##.##), exposed_culmen (mm, ##.##), other_measurement (mm, ##.##), [body_mass](../../../packages/shared/fields.md#field-body-mass) (g, tenths)
 - **status** (string, composite code: 300, 318, 500, 700, etc.)
 - **disposition** (enum: M, O, I, S, E, T, W, B, L, P, D)
 - **bander_id** (FK to Bander)
@@ -690,15 +690,15 @@ imports that mutable format into the Event Log.
 See [ADR 0018](../../adr/0018-operational-event-catalog.md) for the
 catalog and admission decisions.
 
-### Data Validation Datasets (future)
+### Data Validation Datasets
 
-Tables provided by domain experts for validation:
-- Species × Band size mapping
-- Species × Wing range
-- Species × Tail range
-- Species × Tarsus range
-- Species × Culmen range
-- Species × Mass range
+Field's [record validator](../../../apps/field/src/utils/validation.ts)
+uses [band sizes by species](../../../apps/field/src/data/band-sizes.json)
+and [wing, tail and body mass ranges by species and sex](../../../apps/field/src/data/measurement-ranges.json).
+The [master import specification](master-sheet-import.md#species-specific-measurement-ranges)
+uses the same range check for wing and body mass.
+
+Tarsus and culmen ranges remain future work.
 
 ---
 
