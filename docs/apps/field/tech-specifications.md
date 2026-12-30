@@ -161,7 +161,11 @@ reconsider it before any shared contract is frozen.
 - [**sex**](../../../packages/shared/fields.md#field-sex) (optional string, sex determination at capture)
 - [**how_sexed**](../../../packages/shared/fields.md#field-how-sexed) (optional string, primary sexing criterion)
 - [**how_sexed_2**](../../../packages/shared/fields.md#field-how-sexed) (optional string, secondary sexing criterion)
-- **Condition fields:** skull, brood_patch, cloacal_protuberance, fat, body_molt, ff_molt, ff_wear, juv_body_plumage (all enums)
+- [**skull**](../../../packages/shared/fields.md#field-skull) (optional string, skull pneumatization score)
+- [**cp**](../../../packages/shared/fields.md#field-cloacal-protuberance) (optional string, cloacal protuberance score)
+- [**bp**](../../../packages/shared/fields.md#field-brood-patch) (optional string, brood patch score)
+- [**fat**](../../../packages/shared/fields.md#field-fat) (optional string, subcutaneous fat score)
+- **Other condition fields:** body_molt, ff_molt, ff_wear, juv_body_plumage (all enums)
 - **Molt Limits fields** — p_covs, s_covs, alula, pp, [ss](../../../packages/shared/fields.md#field-molt-limits-secondaries), tert, rec, body_plum, non_feather (optional string codes per tract)
 - **Morphometrics:** wing, tail (mm, whole), tarsus (mm, ##.##), exposed_culmen (mm, ##.##), other_measurement (mm, ##.##), body_mass (g, ##.#)
 - **status** (string, composite code: 300, 318, 500, 700, etc.)
@@ -336,13 +340,17 @@ rules.
 
 ### Code Tables
 
-All imported from MASTER BANDING DATA.xlsx → LOOKUPS sheet:
+See the [shared code tables](../../../packages/shared/src/bandingCodes.ts) and linked field definitions for sources and supported values.
 
 - [**Age codes**](../../../packages/shared/fields.md#field-age) (`AGE_CODES`)
 - [**Sex codes**](../../../packages/shared/fields.md#field-sex) (`SEX_CODES`, currently missing MAPS `X`)
 - [**Capture Code**](../../../packages/shared/fields.md#field-capture-code) (`CAPTURE_STATUS_CODES`)
 - [**How Aged**](../../../packages/shared/fields.md#field-how-aged) (`HOW_AGED_CODES`)
 - [**How Sexed**](../../../packages/shared/fields.md#field-how-sexed) (`HOW_SEXED_CODES`)
+- [**Skull**](../../../packages/shared/fields.md#field-skull) (`SKULL_CODES`)
+- [**Cloacal Protuberance**](../../../packages/shared/fields.md#field-cloacal-protuberance) (`CP_CODES`)
+- [**Brood Patch**](../../../packages/shared/fields.md#field-brood-patch) (`BP_CODES`)
+- [**Fat**](../../../packages/shared/fields.md#field-fat) (`FAT_CODES`)
 - **Bird Status** (300, 301, 318, 319, 333, 334, 380, 500, 700, "---", Other)
 - **How Captured** (25 methods)
 - [**WRP Molt Cycle**](../../../packages/shared/fields.md#field-wrp) (`WRP_CODES`, a subset of the [workbook codes](../../resources/master-banding-data-workbook.md#wrp) plus Other)

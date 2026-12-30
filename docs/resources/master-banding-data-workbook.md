@@ -37,6 +37,8 @@ The workbook gives no format version for this sheet.
   `K1` and the formula in `K2` translate the first criterion from J to K.
   Column L holds a second IBP criterion. There is no second BBL column.
 - **M, WRP** — The [WRP lookup table](#wrp) lists molt cycle codes.
+- **R–U, Skull, Cloacal Protuberance, Brood Patch, Fat** — All four cells
+  are blank on every lost or destroyed band row in both CSV snapshots.
 - **AE, SS** — Column 31 records molt limits for secondaries. The sheet
   provides no validation list for this column. The [MAPS protocol](MAPSManual25.pdf#page=66)
   describes the observation under `SECONDS` on printed pages 60–63.
@@ -192,6 +194,50 @@ The comment says to describe in Remarks the characteristics or measurements
 that would be insufficient individually. The next row lists `CL` (Cloaca).
 The note on `MASTER!P1` and the formula in `P2` translate MAPS `C` to
 `CL`. Neither CSV snapshot contains `CC` in `How Sexed BBL`.
+
+### Skull
+
+`MASTER!R` contains no formulas. In both CSV snapshots, every recorded
+Skull score is numeric. Neither snapshot contains a letter code or a
+score of `0`.
+
+In the June 11, 2026 snapshot, 380 of 465 captures have a blank Skull,
+78 have a score from `1` through `6` and seven have `8`. All 14 captures
+that cite skull in either How Aged position have a score from `2` through
+`6`.
+
+### Cloacal Protuberance
+
+`MASTER!S` contains no formulas. Both CSV snapshots contain only scores
+from `0` through `3` and blanks. Of the 465 captures in the June 11, 2026
+snapshot, 373 have `0`, 58 have `1`, 19 have `2`, ten have `3` and five
+have a blank.
+
+In each snapshot, every capture citing CP for aging or sexing has a
+recorded score. Two captures have a score of `0` with `C` / `CL` as the
+primary sexing criterion. One has Sex `M` and the other has Sex `U`.
+
+The June 11, 2026 snapshot contains two Hermit Thrushes (`HETH`,
+*Catharus guttatus*) with CP `1` and Sex `M`. Both cite `C` / `CL` as the
+sole sexing criterion. See the [MAPS restriction on CP in thrushes](../apps/field/master-sheet-import.md#cp-score-of-one-cited-for-aging-or-sexing-a-thrush).
+
+### Brood Patch
+
+`MASTER!T` contains no formulas. Both CSV snapshots contain only scores
+from `0` through `5` and blanks. Of the 465 captures in the June 11, 2026
+snapshot, 448 have `0`, five have `1`, three each have `2` and `3`, one has
+`4`, two have `5` and three have a blank.
+
+Neither snapshot cites BP for aging. Every capture citing BP for sexing
+has a score from `1` through `5`, including all 12 such captures in June.
+
+### Fat
+
+`MASTER!U` contains no formulas. Both CSV snapshots contain scores from
+`0` through `5` and blanks. Neither contains a letter code or either of
+the two highest [MAPS scores](MAPSManual25.pdf#page=62), `6` and `7`.
+Of the 465 captures in the June 11, 2026 snapshot, 167 have `0`, 141 have
+`1`, 90 have `2`, 43 have `3`, 15 have `4`, five have `5` and four have a blank.
 
 ### Blank capture times
 

@@ -115,6 +115,21 @@ the blank cells.
 | blank | `D` | `4` or blank | `D` | Destroyed |
 | blank | `L` | `8` or blank | `L` | Lost |
 
+### Condition fields on lost or destroyed bands
+
+On a lost or destroyed band row, leave blank `Skull`, `Cloacal Protuberance`,
+`Brood Patch` and `Fat` cells unset without warning.
+
+**Review required** — Any nonblank value in these four columns conflicts
+with the reported band fate. This includes a score of `0` or a `Skull`
+score of `8`. Show each recorded value alongside the fate. The operator
+must resolve the conflict or exclude the row. Never clear the observations
+or reclassify the row automatically.
+
+**Row error** — Also flag each value that is invalid for its column.
+For example, `Skull` = `7` on a lost band requires both review of the
+conflict and correction of the invalid score or exclusion of the row.
+
 ### Missing capture code
 
 For a bird capture with both `Code IBP` and `Code BBL` blank, preserve the
@@ -671,6 +686,170 @@ For example, `C` (cloacal protuberance) corresponds to [`CL` in the
 workbook](../../resources/master-banding-data-workbook.md#sex-and-how-sexed).
 If `How Sexed BBL` contains `PL` (plumage) instead, propose `C` and
 require review.
+
+## Skull ([field-skull](../../../packages/shared/fields.md#field-skull))
+
+Accept only the single-digit [MAPS Skull scores](../../resources/MAPSManual25.pdf#page=58)
+`0` through `6` and `8`. Preserve `0` (no pneumatization) and `8` (examined
+but indeterminable) as distinct observations.
+
+**Row error** — Any other nonblank value, including `7` or a MAPS letter
+code, requires correction or exclusion. V1 does not convert letters to
+scores. For example, the operator must correct `N` to `0` if they confirm
+that the bander observed no pneumatization.
+
+### Missing Skull
+
+Leave a blank `Skull` unset. On a bird capture, issue a **Warning** only
+if either resolved [How Aged](#how-aged-field-how-aged) criterion is
+skull (IBP `S`, BBL `SK`). Keep the recorded age and criteria. The operator
+may approve the row without supplying a score.
+
+### Indeterminable Skull cited for aging
+
+**Warning** — A bird capture has a known [age](#age-field-age), either
+resolved [How Aged](#how-aged-field-how-aged) criterion is skull (IBP
+`S`, BBL `SK`), and `Skull` is `8`. Keep the age, both criteria and the
+score. The bander could not determine the extent of pneumatization.
+
+With [unknown age](#unknown-age-with-recorded-criteria) (`U`), the same
+combination can describe an inconclusive aging attempt. Keep it without
+warning. A score of `8` alone never triggers this warning.
+
+## Cloacal Protuberance ([field-cloacal-protuberance](../../../packages/shared/fields.md#field-cloacal-protuberance))
+
+Accept only the single-digit [MAPS scores](../../resources/MAPSManual25.pdf#page=59)
+`0` through `3`. Preserve `0` (no enlargement).
+
+**Row error** — Any other nonblank value requires correction or exclusion.
+This includes the MAPS letter codes `N`, `S`, `M` and `L`. V1 does not
+convert them to numeric scores.
+
+### Missing Cloacal Protuberance
+
+Leave a blank `Cloacal Protuberance` unset. On a bird capture, issue a
+**Warning** for the missing score only if a resolved [How Aged](#how-aged-field-how-aged)
+or [How Sexed](#how-sexed-field-how-sexed) criterion cites CP (IBP `C`,
+BBL `CL`) in either position. Keep the recorded age, sex and criteria.
+
+### CP score of zero cited for aging or sexing
+
+**Warning** — When `Cloacal Protuberance` is `0`, ask the operator to
+verify the evidence for each determination that meets the conditions
+below. Check both criterion positions after resolving the codes.
+
+| CP cited as a criterion (IBP `C`, BBL `CL`) | Warn when |
+| --- | --- |
+| How Aged | The resolved age is known. |
+| How Sexed | The resolved sex is `M` or `F`. |
+
+Evaluate age and sex independently. An unknown result (`U`) can reflect
+an inconclusive attempt and needs no warning for that determination.
+Preserve the score, age, sex and criteria.
+
+[MAPS, printed p. 67](../../resources/MAPSManual25.pdf#page=73) cautions
+that absence of a CP alone is inconclusive. For some species, the
+[angle of the cloaca](../../resources/MAPSManual25.pdf#page=60) may also
+help a bander determine sex.
+
+### Female with a positive CP score
+
+**Warning** — [Sex](#sex-field-sex) resolves to `F` and the CP score is
+`1`, `2` or `3`, unless the [resolved species](#species-identification-field-species)
+is Wrentit (`WREN`). Preserve both observations.
+
+[MAPS, printed pp. 53–54](../../resources/MAPSManual25.pdf#page=59)
+describes CP development in female Wrentits. The exception applies only
+to the score. If the bander cites CP to determine sex, apply the
+[sexing criterion check](#sex-conflicts-with-a-sexing-criterion) separately.
+
+### Positive CP score in a young bird
+
+**Warning** — The [resolved age](#age-field-age) is `HY` (Hatching Year)
+or `L` (Local) and the CP score is `1`, `2` or `3`. Apply this check even
+when CP was not cited for aging or sexing. [MAPS, printed p. 54](../../resources/MAPSManual25.pdf#page=60)
+states that immature birds do not develop a CP. Preserve both the age
+and the score.
+
+### CP score of one cited for aging or sexing a thrush
+
+**Warning** — The [resolved species](#species-identification-field-species)
+belongs to *Catharus*, *Hylocichla*, *Turdus* or *Ixoreus*, the CP score
+is `1`, and either resolved aging or sexing criterion cites CP (IBP `C`,
+BBL `CL`). Check both primary and secondary criteria.
+
+Explain that [MAPS, printed pp. 53–54](../../resources/MAPSManual25.pdf#page=59)
+prohibits using CP `1` to age or sex birds in these genera. Preserve the
+score, age, sex and criteria. A score of `1` without a CP criterion does
+not trigger this warning.
+
+## Brood Patch ([field-brood-patch](../../../packages/shared/fields.md#field-brood-patch))
+
+Accept only the single-digit [MAPS scores](../../resources/MAPSManual25.pdf#page=61)
+`0` through `5`. Preserve `0` (examined, no brood patch). Score `5` means
+molting, with new pinfeathers emerging.
+
+**Row error** — Any other nonblank value requires correction or exclusion.
+This includes the MAPS letter codes `N`, `S`, `V`, `H`, `W` and `M`. V1
+does not convert them to numeric scores.
+
+### Missing Brood Patch
+
+Leave a blank `Brood Patch` unset. On a bird capture, issue a **Warning**
+for the missing score only if a resolved [How Aged](#how-aged-field-how-aged)
+or [How Sexed](#how-sexed-field-how-sexed) criterion cites brood patch
+(IBP `B`, BBL `BP`) in either position. Keep the recorded age, sex and criteria.
+
+### BP score of zero cited for aging or sexing
+
+**Warning** — When `Brood Patch` is `0`, ask the operator to verify the
+evidence for each determination below. Check both primary and secondary
+criteria after resolving the codes.
+
+| Brood patch cited as a criterion (IBP `B`, BBL `BP`) | Warn when |
+| --- | --- |
+| How Aged | The resolved age is known. |
+| How Sexed | The resolved sex is `M` or `F`. |
+
+Evaluate age and sex independently. An unknown result (`U`) needs no
+warning for that determination. Preserve the score, age, sex and criteria.
+[MAPS, printed p. 67](../../resources/MAPSManual25.pdf#page=73) cautions
+that absence of a brood patch alone is inconclusive.
+
+### Male with a full brood patch
+
+**Warning** — [Sex](#sex-field-sex) resolves to `M` and the BP score is
+`3`, unless the [resolved species](#species-identification-field-species)
+is a cuckoo, kingfisher, woodpecker, Clark's Nutcracker (`CLNU`) or
+Wrentit (`WREN`). [MAPS, printed p. 66](../../resources/MAPSManual25.pdf#page=72)
+identifies these exceptions because males can develop full brood patches.
+Preserve both observations.
+
+Score `4` describes a [regressing brood patch](../../resources/MAPSManual25.pdf#page=61)
+and does not trigger this warning. Apply the [sexing criterion check](#sex-conflicts-with-a-sexing-criterion)
+separately if the bander cites brood patch to determine sex.
+
+### Positive BP score in a young bird
+
+**Warning** — The [resolved age](#age-field-age) is `HY` (Hatching Year)
+or `L` (Local) and the BP score is `1` through `5`. Apply this check even
+when BP was not cited for aging or sexing. Preserve both observations.
+
+[MAPS, printed p. 50](../../resources/MAPSManual25.pdf#page=56) states
+that hatching-year birds do not develop brood patches. Naturally bare
+skin in juveniles can [resemble a brood patch scored `1` or `4`](../../resources/MAPSManual25.pdf#page=60).
+
+## Fat ([field-fat](../../../packages/shared/fields.md#field-fat))
+
+Accept only the single-digit [MAPS scores](../../resources/MAPSManual25.pdf#page=62)
+`0` through `7`. Preserve `0` (no visible fat). Leave a blank unset without
+warning. On a bird capture, no other field changes how the score is
+interpreted. For [lost or destroyed bands](#condition-fields-on-lost-or-destroyed-bands),
+any recorded score requires review.
+
+**Row error** — Any other nonblank value requires correction or exclusion.
+This includes the MAPS letter codes `N`, `T`, `L`, `H`, `F`, `B`, `G` and
+`V`. V1 does not convert them to numeric scores.
 
 ## Session date ([field-session-date](../../../packages/shared/fields.md#field-session-date))
 

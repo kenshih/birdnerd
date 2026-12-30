@@ -171,6 +171,7 @@ export const LEXICON: LexiconEntry[] = [
   },
 
   // ── Condition ────────────────────────────────────────────────────────────────
+  // term-skull-ossification
   {
     term: 'Skull ossification',
     abbreviation: 'Skull',
@@ -178,6 +179,7 @@ export const LEXICON: LexiconEntry[] = [
     category: 'condition',
     seeAlso: ['Hatch Year'],
   },
+  // term-brood-patch
   {
     term: 'Brood Patch',
     abbreviation: 'BP',
@@ -185,6 +187,7 @@ export const LEXICON: LexiconEntry[] = [
     category: 'condition',
     seeAlso: ['Cloacal Protuberance'],
   },
+  // term-cloacal-protuberance
   {
     term: 'Cloacal Protuberance',
     abbreviation: 'CP',
@@ -192,6 +195,7 @@ export const LEXICON: LexiconEntry[] = [
     category: 'condition',
     seeAlso: ['Brood Patch'],
   },
+  // term-fat
   {
     term: 'Fat',
     definition: 'Subcutaneous fat deposits visible at the furculum (wishbone notch) and abdomen. Scored 0 (none) through 7 (very excessive). An important indicator of migration readiness.',

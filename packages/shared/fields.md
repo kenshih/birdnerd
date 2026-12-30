@@ -156,6 +156,20 @@ question is still open, say so.
   - `ibp-export` — Confirm the required age columns and whether [unknown age](../../docs/resources/round-trip-findings.md#by-design-app-stores-a-normalized-subset) should be blank, `0`, or `U` in `Age NUMBER`.
   - `bbl-new-export` and `bbl-recapture-export` — Both [upload templates](../../docs/resources/master-banding-data-workbook.md#bbl-upload-templates) request an alphabetic age code. [BirdNerd](../../apps/field/src/utils/agencyExport.ts) writes the stored code directly, so `6` stays `6` instead of `ASY`. Confirm the recapture code list and whether either upload permits blank age.
 
+### field-brood-patch
+
+**Brood Patch (BP)** records the stage of brood patch development or regression at capture.
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 54–55](../../docs/resources/MAPSManual25.pdf#page=60), BR. PATCH.
+- **Entity Field** — [`banding-record.*.fields.bp`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — Examined with no brood patch (`0`), developing (`1–2`), fully developed (`3`), regressing (`4`) or molting as feathers regrow (`5`). A blank means no score was recorded. See [`codes-brood-patch`](src/bandingCodes.ts) (`BP_CODES`).
+- **Decisions**
+  - `master-import` — MAPS recommends numeric scores and gives letter equivalents. [Import v1](../../docs/apps/field/master-sheet-import.md#brood-patch-field-brood-patch) accepts only numeric scores, consistent with both [station CSVs](../../docs/resources/master-banding-data-workbook.md#brood-patch).
+- **Open Issues**
+  - Field labels `5` “Feathered” and [`term-brood-patch`](src/lexicon.ts) says “feathered/regressing”. [MAPS, printed p. 55](../../docs/resources/MAPSManual25.pdf#page=61) defines `5` as “Molting” and distinguishes it by the presence of new pinfeathers.
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) copies any nonblank BP value without validating the score.
+  - [Field validation](../../apps/field/src/utils/validation.ts) warns for all males with BP `3` or `4`. The [v1 import warning](../../docs/apps/field/master-sheet-import.md#male-with-a-full-brood-patch) applies only to `3` and respects the MAPS species exceptions.
+
 ### field-capture-code
 
 **Capture Code** records the type of bird encounter or the fate of a lost or destroyed band.
@@ -186,6 +200,31 @@ question is still open, say so.
   - `master-import` — An invalid time requires an explicit operator choice to correct it, clear it or exclude the row. Clearing it follows the blank-time rule.
 - **Open Issues**
   - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) gives no warning when a bird capture has a blank time or a time between ten-minute marks. It also accepts impossible times such as `2580` (`25:80`).
+
+### field-cloacal-protuberance
+
+**Cloacal Protuberance (CP)** records the degree of cloacal enlargement at capture.
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 53–54](../../docs/resources/MAPSManual25.pdf#page=59), CL. PROT., and [printed p. 40](../../docs/resources/MAPSManual25.pdf#page=46) for zero versus blank.
+- **Entity Field** — [`banding-record.*.fields.cp`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — Examined with no enlargement (`0`), small (`1`), medium (`2`) or large (`3`). A blank means no score was recorded. See [`codes-cloacal-protuberance`](src/bandingCodes.ts) (`CP_CODES`).
+- **Decisions**
+  - `master-import` — MAPS recommends numeric scores and gives letter equivalents. [Import v1](../../docs/apps/field/master-sheet-import.md#cloacal-protuberance-field-cloacal-protuberance) accepts only numeric scores, consistent with both [station CSVs](../../docs/resources/master-banding-data-workbook.md#cloacal-protuberance).
+- **Open Issues**
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) copies any nonblank CP value without validating the score.
+  - [Field validation](../../apps/field/src/utils/validation.ts) warns for every female with CP `1–3`, including [Wrentits](../../docs/apps/field/master-sheet-import.md#female-with-a-positive-cp-score). MAPS describes CP development in females of this species.
+
+### field-fat
+
+**Fat** records the amount of subcutaneous fat visible in the furcular hollow, under the wings and on the abdomen at capture.
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 55–57](../../docs/resources/MAPSManual25.pdf#page=61), FAT.
+- **Entity Field** — [`banding-record.*.fields.fat`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — From no visible fat (`0`) to very excessive fat (`7`), when the fat pads join. A blank means no score was recorded. See [`codes-fat`](src/bandingCodes.ts) (`FAT_CODES`).
+- **Decisions**
+  - `master-import` — MAPS recommends numeric scores and gives letter equivalents. [Import v1](../../docs/apps/field/master-sheet-import.md#fat-field-fat) accepts only numeric scores, consistent with both [station CSVs](../../docs/resources/master-banding-data-workbook.md#fat).
+- **Open Issues**
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) copies any nonblank Fat value without validating the score.
 
 ### field-how-aged
 
@@ -246,6 +285,19 @@ question is still open, say so.
 - **Open Issues**
   - [Field bug #43](https://github.com/kenshih/birdnerd/issues/43) — The [Sex selector](../../apps/field/src/pages/OperationalWorkspacePage.tsx) omits `X` (not attempted). Both [station CSVs](../../docs/resources/master-banding-data-workbook.md#sex-and-how-sexed) contain it and the [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) preserves it.
   - `master-import` — The legacy importer copies any nonblank `Sex` value unchanged and gives no warning for a blank on a capture. V1 converts numeric equivalents to letters, flags unrecognized values as row errors and warns about missing sex on captures.
+
+### field-skull
+
+**Skull** records the extent of skull pneumatization observed at capture.
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 51–53](../../docs/resources/MAPSManual25.pdf#page=57), SKULL.
+- **Entity Field** — [`banding-record.*.fields.skull`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — From no pneumatization (`0`) to complete pneumatization (`6`). An examined skull whose extent of pneumatization could not be determined scores `8`. A blank means no score was recorded. See [`codes-skull`](src/bandingCodes.ts) (`SKULL_CODES`).
+- **Decisions**
+  - `master-import` — MAPS permits letters in the field and requests numeric scores for submission. [Import v1](../../docs/apps/field/master-sheet-import.md#skull-field-skull) accepts only numeric scores, consistent with both [station CSVs](../../docs/resources/master-banding-data-workbook.md#skull).
+- **Open Issues**
+  - [Field bug #44](https://github.com/kenshih/birdnerd/issues/44) — The selector and [`term-skull-ossification`](src/lexicon.ts) describe `0` as “No skull visible”, confusing it with `8`.
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) copies any nonblank Skull value without validating the score.
 
 ### field-species
 

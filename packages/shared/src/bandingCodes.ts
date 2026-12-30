@@ -162,6 +162,10 @@ export const CAPTURE_STATUS_CODES: CodeOption[] = [
   { code: 'X', label: 'Other' },
 ]
 
+/**
+ * codes-skull — Skull pneumatization scores.
+ * @see packages/shared/fields.md#field-skull
+ */
 export const SKULL_CODES: CodeOption[] = [
   { code: '0', label: 'No skull visible' },
   { code: '1', label: 'Partial pneumatization' },
@@ -173,6 +177,10 @@ export const SKULL_CODES: CodeOption[] = [
   { code: '8', label: 'Invisible' },
 ]
 
+/**
+ * codes-fat — Subcutaneous fat scores.
+ * @see packages/shared/fields.md#field-fat
+ */
 export const FAT_CODES: CodeOption[] = [
   { code: '0', label: 'None' },
   { code: '1', label: 'Trace' },
@@ -184,6 +192,10 @@ export const FAT_CODES: CodeOption[] = [
   { code: '7', label: 'Very Excessive' },
 ]
 
+/**
+ * codes-cloacal-protuberance — Degree of cloacal enlargement.
+ * @see packages/shared/fields.md#field-cloacal-protuberance
+ */
 export const CP_CODES: CodeOption[] = [
   { code: '0', label: 'None' },
   { code: '1', label: 'Small' },
@@ -191,6 +203,10 @@ export const CP_CODES: CodeOption[] = [
   { code: '3', label: 'Large' },
 ]
 
+/**
+ * codes-brood-patch — Stages of brood patch development and regression.
+ * @see packages/shared/fields.md#field-brood-patch
+ */
 export const BP_CODES: CodeOption[] = [
   { code: '0', label: 'None' },
   { code: '1', label: 'Smooth' },

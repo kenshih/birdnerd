@@ -283,9 +283,13 @@ export function buildImportPlan(parsed: ParsedSheet): ImportPlan {
       bbpCode,
       // @see packages/shared/fields.md#field-wrp
       wrp: blankIfEmpty(get('WRP')),
+      // @see packages/shared/fields.md#field-skull
       skull: blankIfEmpty(get('Skull')),
+      // @see packages/shared/fields.md#field-cloacal-protuberance
       cp: blankIfEmpty(get('Cloacal Protuberance')),
+      // @see packages/shared/fields.md#field-brood-patch
       bp: blankIfEmpty(get('Brood Patch')),
+      // @see packages/shared/fields.md#field-fat
       fat: blankIfEmpty(get('Fat')),
       bodyMolt: blankIfEmpty(get('Body Molt IBP')),
       ffMolt: blankIfEmpty(get('FF Molt IBP')),

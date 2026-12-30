@@ -20,10 +20,10 @@ properties:
       sex: *nullable_string # @see packages/shared/fields.md#field-sex
       how_sexed: *nullable_string # @see packages/shared/fields.md#field-how-sexed
       how_sexed_2: *nullable_string # @see packages/shared/fields.md#field-how-sexed
-      skull: *nullable_string
-      cp: *nullable_string
-      bp: *nullable_string
-      fat: *nullable_string
+      skull: *nullable_string # @see packages/shared/fields.md#field-skull
+      cp: *nullable_string # @see packages/shared/fields.md#field-cloacal-protuberance
+      bp: *nullable_string # @see packages/shared/fields.md#field-brood-patch
+      fat: *nullable_string # @see packages/shared/fields.md#field-fat
       body_molt: *nullable_string
       ff_molt: *nullable_string
       ff_wear: *nullable_string
