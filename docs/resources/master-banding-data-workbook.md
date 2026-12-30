@@ -283,6 +283,44 @@ in the Flight Feather Molt dropdowns (`BBL UPLOAD!AL2:AL2993` and
 `R UPLOAD!AN2:AN3001`). The new banding template reads `MASTER!Y`
 directly, including any formula output outside that list.
 
+### Flight Feather Wear
+
+`MASTER!Z` contains recorded scores without formulas. Both CSV snapshots
+use only digits `0` through `5` and blanks. The counts below cover captures
+only. All lost and destroyed band rows have a blank in this column.
+
+| CSV snapshot | 0 | 1 | 2 | 3 | 4 | 5 | Blank |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `MASTER-BANDING-DATA.csv` | 34 | 132 | 79 | 55 | 20 | 7 | 3 |
+| June 11, 2026 | 38 | 188 | 120 | 79 | 25 | 9 | 6 |
+
+In the June snapshot, one capture cites feather wear for aging (`F` / `FF`)
+and has a score of `1`. Of 94 hatch-year captures, 23 have scores of `3`
+or higher. One was captured in August, four in September, four in October
+and 14 in December. None of the 23 cites feather wear for aging.
+
+### Juvenile Body Plumage
+
+`MASTER!AA` contains recorded values without formulas. The counts below
+cover captures only. All lost and destroyed band rows have a blank in
+this column.
+
+| CSV snapshot | 0 | 1 | 2 | 3 | Blank | J |
+| --- | --- | --- | --- | --- | --- | --- |
+| `MASTER-BANDING-DATA.csv` | 120 | 6 | 0 | 2 | 201 | 1 |
+| June 11, 2026 | 120 | 6 | 0 | 4 | 334 | 1 |
+
+In both snapshots, the capture with `J` in `Juv. Body Plumage` has age
+`5` / `SY`, WRP `AFCF` and primary aging criterion `P`.
+
+In the June snapshot, five captures cite juvenile plumage (`J`) for
+aging. Three have positive scores. The other two have a score of `0`,
+age `HY` and a second aging criterion of `L` (molt limit).
+
+Of the ten June captures with positive juvenile body plumage scores,
+nine have age `HY` and one has age `U`. All six with partial juvenile
+plumage scored `1`. Two have a Body Molt score of `3` and four have `4`.
+
 ### Blank capture times
 
 | CSV snapshot | Bird captures with blank time | Lost or destroyed bands with blank time |

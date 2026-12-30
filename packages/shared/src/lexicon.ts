@@ -105,12 +105,14 @@ export const LEXICON: LexiconEntry[] = [
     category: 'molt',
     seeAlso: ['Rectrices', 'FF Molt'],
   },
+  // term-flight-feather-wear
   {
     term: 'FF Wear',
     definition: 'Flight Feather Wear. Degree of abrasion on flight feathers; scored 0 (none) through 5 (excessive). Heavily worn feathers appear frayed and faded.',
     category: 'molt',
     seeAlso: ['Primaries', 'Secondaries'],
   },
+  // term-juvenile-body-plumage
   {
     term: 'Juvenile Body Plumage',
     abbreviation: 'Juv Body Plum',

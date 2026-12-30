@@ -240,6 +240,10 @@ export const FF_MOLT_CODES: CodeOption[] = [
   { code: 'J', label: 'Juv growth' },
 ]
 
+/**
+ * codes-flight-feather-wear — Wear on the outer four or five primaries.
+ * @see packages/shared/fields.md#field-flight-feather-wear
+ */
 export const FF_WEAR_CODES: CodeOption[] = [
   { code: '0', label: 'None' },
   { code: '1', label: 'Slight' },
@@ -249,6 +253,10 @@ export const FF_WEAR_CODES: CodeOption[] = [
   { code: '5', label: 'Excessive' },
 ]
 
+/**
+ * codes-juvenile-body-plumage — Extent of juvenile body plumage remaining.
+ * @see packages/shared/fields.md#field-juvenile-body-plumage
+ */
 export const JUV_BODY_PLUMAGE_CODES: CodeOption[] = [
   { code: '0', label: 'None' },
   { code: '1', label: '< 1/2' },

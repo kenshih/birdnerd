@@ -252,6 +252,18 @@ question is still open, say so.
   - Field and [`term-flight-feather-molt`](src/lexicon.ts) describe `A` as asymmetrical. MAPS defines it by accidental loss and describes asymmetry as typical.
   - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) copies any nonblank `FF Molt IBP` value and ignores `FF Molt BBL`. The [exporter](../../apps/field/src/utils/agencyExport.ts) treats a stored `0` as `N` for BBL but copies it unchanged to `FF Molt IBP`.
 
+### field-flight-feather-wear
+
+**Flight Feather Wear (FF Wear)** records the degree of wear on the outer four or five primaries at capture.
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 58–59](../../docs/resources/MAPSManual25.pdf#page=64), FF WEAR.
+- **Entity Field** — [`banding-record.*.fields.ff_wear`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — From no wear (`0`) to excessive wear (`5`). A blank means no score was recorded. See [`codes-flight-feather-wear`](src/bandingCodes.ts) (`FF_WEAR_CODES`).
+- **Decisions**
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#flight-feather-wear-field-flight-feather-wear) accepts only the numeric scores preferred by MAPS and used in both [station CSVs](../../docs/resources/master-banding-data-workbook.md#flight-feather-wear).
+- **Open Issues**
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) copies any nonblank Flight Feather Wear value without validating the score.
+
 ### field-how-aged
 
 **How Aged** records the criteria the bander used to determine the bird's age at capture.
@@ -286,6 +298,19 @@ question is still open, say so.
   - `master-import` — The [legacy test for `FALSE`](../../apps/field/src/utils/masterSheetImport.test.ts) expects a warning and a blank BBL criterion. The importer passes other unrecognized BBL values through unchanged.
   - [Field validation](../../apps/field/src/utils/validation.ts) checks for a missing note with BBL `OT` in either position. It does not recognize IBP `O` for the [same check](../../docs/apps/field/master-sheet-import.md#other-sexing-criterion-without-a-note).
   - `ibp-export` — [IBP export](../../apps/field/src/utils/agencyExport.ts) writes some two-letter codes directly into the IBP columns, including `MB`, `WL`, `TL` and `OT`.
+
+### field-juvenile-body-plumage
+
+**Juvenile Body Plumage** records how much juvenile body plumage remains at capture. Exclude flight feathers and wing coverts, even when a bird retains them after its preformative body molt.
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 59–60](../../docs/resources/MAPSManual25.pdf#page=65), JUV. BDY PL.
+- **Entity Field** — [`banding-record.*.fields.juv_body_plumage`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — None remaining (`0`), less than half (`1`), more than half but incomplete (`2`), or full juvenile body plumage, including initial growth before the preformative molt (`3`). A blank means no score was recorded. See [`codes-juvenile-body-plumage`](src/bandingCodes.ts) (`JUV_BODY_PLUMAGE_CODES`).
+- **Decisions**
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#juvenile-body-plumage-field-juvenile-body-plumage) accepts only the numeric scores preferred by MAPS. The [observed `J`](../../docs/resources/master-banding-data-workbook.md#juvenile-body-plumage) has no MAPS equivalent in this field.
+- **Open Issues**
+  - Field labels `3` as “Heavy” and [`term-juvenile-body-plumage`](src/lexicon.ts) describes “heavy retention.” MAPS defines `3` as “Full.” A bird that has begun replacing its juvenile body plumage can still retain more than half (`2`).
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) copies any nonblank `Juv. Body Plumage` value without validating the score.
 
 ### field-molt-limits-secondaries
 

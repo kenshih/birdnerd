@@ -118,9 +118,10 @@ the blank cells.
 ### Condition fields on lost or destroyed bands
 
 On a lost or destroyed band row, leave blank `Skull`, `Cloacal Protuberance`,
-`Brood Patch` and `Fat` cells unset without warning.
+`Brood Patch`, `Fat`, `Flight Feather Wear` and `Juv. Body Plumage` cells
+unset without warning.
 
-**Review required** — Any nonblank value in these four columns conflicts
+**Review required** — Any nonblank value in these columns conflicts
 with the reported band fate. This includes a score of `0` or a `Skull`
 score of `8`. Show each recorded value alongside the fate. The operator
 must resolve the conflict or exclude the row. Never clear the observations
@@ -988,6 +989,73 @@ The [MAPS aging guidelines, printed p. 66](../../resources/MAPSManual25.pdf#page
 depend on species and molt strategy. The [June captures](../../resources/master-banding-data-workbook.md#flight-feather-molt)
 illustrate both patterns. Apply the [aging criterion check](#molt-cited-for-aging)
 independently.
+
+## Flight Feather Wear ([field-flight-feather-wear](../../../packages/shared/fields.md#field-flight-feather-wear))
+
+Accept only the single-digit [MAPS scores](../../resources/MAPSManual25.pdf#page=65)
+`0` through `5`. Preserve `0` (no wear). Leave a blank unset without
+warning by default. On [lost or destroyed bands](#condition-fields-on-lost-or-destroyed-bands),
+any recorded score requires review.
+
+**Row error** — Any other nonblank value requires correction or exclusion.
+This includes the MAPS letter codes `N`, `S`, `L`, `M`, `H` and `X`.
+V1 does not convert them to numeric scores.
+
+### Flight feather wear cited for aging
+
+**Warning** — On a capture, either resolved [How Aged](#how-aged-field-how-aged)
+criterion cites feather wear (`F`) but `Flight Feather Wear` is blank.
+Keep the age and both criteria. Leave the score unset.
+
+Any valid score, including `0`, satisfies this check. MAPS defines
+[`F` as the degree of wear](../../resources/MAPSManual25.pdf#page=56)
+and explains how [fresh flight feathers](../../resources/MAPSManual25.pdf#page=64)
+can help determine age.
+
+### Age and flight feather wear
+
+Do not warn solely because a hatch-year bird (`HY`) has a wear score of
+`3` or higher. [MAPS, printed p. 66](../../resources/MAPSManual25.pdf#page=72)
+describes this as a general indicator of adulthood during the breeding
+season. The [station CSVs](../../resources/master-banding-data-workbook.md#flight-feather-wear)
+also include captures later in the year.
+
+## Juvenile Body Plumage ([field-juvenile-body-plumage](../../../packages/shared/fields.md#field-juvenile-body-plumage))
+
+In `Juv. Body Plumage`, accept only the single-digit [MAPS scores](../../resources/MAPSManual25.pdf#page=66)
+`0` through `3`. Preserve `0` (no juvenile body plumage remaining).
+Leave a blank unset without warning by default. On
+[lost or destroyed bands](#condition-fields-on-lost-or-destroyed-bands),
+any recorded score requires review.
+
+**Row error** — Any other nonblank value requires correction or exclusion.
+This includes the MAPS letter codes `N`, `L`, `G` and `F` and the
+[`J` found in both station CSVs](../../resources/master-banding-data-workbook.md#juvenile-body-plumage).
+Do not infer a score from `J` or from the bird's age.
+
+### Juvenile plumage cited for aging
+
+**Warning** — On a capture, either resolved [How Aged](#how-aged-field-how-aged)
+criterion cites juvenile plumage (`J`) but `Juv. Body Plumage` is blank
+or `0`. [MAPS, printed p. 49](../../resources/MAPSManual25.pdf#page=55)
+requires a positive score (`1`, `2` or `3`) for this criterion. Preserve
+the age, both criteria and the score as recorded. Leave a blank unset.
+
+### Juvenile body plumage in adults
+
+**Warning** — The resolved [age](#age-field-age) is `AHY`, `SY`, `ASY`,
+`TY` or `ATY` and `Juv. Body Plumage` is `1`, `2` or `3`. Preserve both
+observations. [MAPS, printed p. 60](../../resources/MAPSManual25.pdf#page=66)
+scores adult birds as `0` even when they retain juvenile wing coverts
+or flight feathers.
+
+### Partial juvenile plumage and body molt
+
+**Warning** — On a capture, `Juv. Body Plumage` is `1` or `2` but the
+resolved [Body Molt](#body-molt-field-body-molt) score is blank or `0`.
+[MAPS, printed p. 60](../../resources/MAPSManual25.pdf#page=66) states
+that birds in partial juvenile plumage must be in molt. Preserve both
+observations. Leave a missing Body Molt score unset.
 
 ## Session date ([field-session-date](../../../packages/shared/fields.md#field-session-date))
 

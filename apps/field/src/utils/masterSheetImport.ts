@@ -295,7 +295,9 @@ export function buildImportPlan(parsed: ParsedSheet): ImportPlan {
       bodyMolt: blankIfEmpty(get('Body Molt IBP')),
       // @see packages/shared/fields.md#field-flight-feather-molt
       ffMolt: blankIfEmpty(get('FF Molt IBP')),
+      // @see packages/shared/fields.md#field-flight-feather-wear
       ffWear: blankIfEmpty(get('Flight Feather Wear')),
+      // @see packages/shared/fields.md#field-juvenile-body-plumage
       juvBodyPlumage: blankIfEmpty(get('Juv. Body Plumage')),
       moltLimitsPCovs: blankIfEmpty(get('P covs')),
       moltLimitsSCovs: blankIfEmpty(get('S covs')),
