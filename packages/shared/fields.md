@@ -156,6 +156,19 @@ question is still open, say so.
   - `ibp-export` — Confirm the required age columns and whether [unknown age](../../docs/resources/round-trip-findings.md#by-design-app-stores-a-normalized-subset) should be blank, `0`, or `U` in `Age NUMBER`.
   - `bbl-new-export` and `bbl-recapture-export` — Both [upload templates](../../docs/resources/master-banding-data-workbook.md#bbl-upload-templates) request an alphabetic age code. [BirdNerd](../../apps/field/src/utils/agencyExport.ts) writes the stored code directly, so `6` stays `6` instead of `ASY`. Confirm the recapture code list and whether either upload permits blank age.
 
+### field-body-molt
+
+**Body Molt** records the extent of active contour feather replacement at capture, including the wing and tail coverts.
+
+- **Citation Source** — [MAPS Manual 2025, printed p. 57](../../docs/resources/MAPSManual25.pdf#page=63), BODY MLT.
+- **Entity Field** — [`banding-record.*.fields.body_molt`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — None (`0`), trace (`1`), light (`2`), medium (`3`) or heavy (`4`). A blank means no score was recorded. See [`codes-body-molt`](src/bandingCodes.ts) (`MOLT_CODES`).
+- **Decisions**
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#body-molt-field-body-molt) preserves the numeric IBP score. Both [station CSVs](../../docs/resources/master-banding-data-workbook.md#body-molt) use the numeric scale preferred by MAPS.
+- **Open Issues**
+  - Field omits Trace and labels scores `1–4` one level too high. [`term-body-molt`](src/lexicon.ts) also describes `4` as very heavy. See [bug #45](https://github.com/kenshih/birdnerd/issues/45).
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) copies any nonblank `Body Molt IBP` value without validating the score and ignores `Body Molt BBL`.
+
 ### field-brood-patch
 
 **Brood Patch (BP)** records the stage of brood patch development or regression at capture.
@@ -225,6 +238,19 @@ question is still open, say so.
   - `master-import` — MAPS recommends numeric scores and gives letter equivalents. [Import v1](../../docs/apps/field/master-sheet-import.md#fat-field-fat) accepts only numeric scores, consistent with both [station CSVs](../../docs/resources/master-banding-data-workbook.md#fat).
 - **Open Issues**
   - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) copies any nonblank Fat value without validating the score.
+
+### field-flight-feather-molt
+
+**Flight Feather Molt (FF Molt)** records active replacement or juvenile growth of the primaries and secondaries at capture. MAPS excludes the tail feathers from this observation.
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 57–58](../../docs/resources/MAPSManual25.pdf#page=63), FF MOLT.
+- **Entity Field** — [`banding-record.*.fields.ff_molt`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — None (`N`), adventitious replacement after accidental loss (`A`), symmetric or nearly symmetric molt (`S`), or initial flight feather growth in a fledgling (`J`). A blank means no observation was recorded. See [`codes-flight-feather-molt`](src/bandingCodes.ts) (`FF_MOLT_CODES`).
+- **Decisions**
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#flight-feather-molt-field-flight-feather-molt) accepts only the letter codes MAPS recommends for these categories.
+- **Open Issues**
+  - Field and [`term-flight-feather-molt`](src/lexicon.ts) describe `A` as asymmetrical. MAPS defines it by accidental loss and describes asymmetry as typical.
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) copies any nonblank `FF Molt IBP` value and ignores `FF Molt BBL`. The [exporter](../../apps/field/src/utils/agencyExport.ts) treats a stored `0` as `N` for BBL but copies it unchanged to `FF Molt IBP`.
 
 ### field-how-aged
 

@@ -291,7 +291,9 @@ export function buildImportPlan(parsed: ParsedSheet): ImportPlan {
       bp: blankIfEmpty(get('Brood Patch')),
       // @see packages/shared/fields.md#field-fat
       fat: blankIfEmpty(get('Fat')),
+      // @see packages/shared/fields.md#field-body-molt
       bodyMolt: blankIfEmpty(get('Body Molt IBP')),
+      // @see packages/shared/fields.md#field-flight-feather-molt
       ffMolt: blankIfEmpty(get('FF Molt IBP')),
       ffWear: blankIfEmpty(get('Flight Feather Wear')),
       juvBodyPlumage: blankIfEmpty(get('Juv. Body Plumage')),

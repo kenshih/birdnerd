@@ -85,12 +85,14 @@ export const LEXICON: LexiconEntry[] = [
     category: 'molt',
     seeAlso: ['Molt limits'],
   },
+  // term-body-molt
   {
     term: 'Body Molt',
     definition: 'Active replacement of body (contour) feathers, scored 0–4 (0 = none, 4 = very heavy). Distinct from flight-feather molt.',
     category: 'molt',
     seeAlso: ['FF Molt'],
   },
+  // term-flight-feather-molt
   {
     term: 'FF Molt',
     definition: 'Flight Feather Molt. Active replacement of primaries or secondaries; coded N (none), S (symmetrical), A (asymmetrical), J (juvenile growth).',

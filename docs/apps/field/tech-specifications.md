@@ -165,7 +165,9 @@ reconsider it before any shared contract is frozen.
 - [**cp**](../../../packages/shared/fields.md#field-cloacal-protuberance) (optional string, cloacal protuberance score)
 - [**bp**](../../../packages/shared/fields.md#field-brood-patch) (optional string, brood patch score)
 - [**fat**](../../../packages/shared/fields.md#field-fat) (optional string, subcutaneous fat score)
-- **Other condition fields:** body_molt, ff_molt, ff_wear, juv_body_plumage (all enums)
+- [**body_molt**](../../../packages/shared/fields.md#field-body-molt) (optional string, IBP body molt score)
+- [**ff_molt**](../../../packages/shared/fields.md#field-flight-feather-molt) (optional string, IBP flight feather molt category)
+- **Other condition fields:** ff_wear, juv_body_plumage (both enums)
 - **Molt Limits fields** — p_covs, s_covs, alula, pp, [ss](../../../packages/shared/fields.md#field-molt-limits-secondaries), tert, rec, body_plum, non_feather (optional string codes per tract)
 - **Morphometrics:** wing, tail (mm, whole), tarsus (mm, ##.##), exposed_culmen (mm, ##.##), other_measurement (mm, ##.##), body_mass (g, ##.#)
 - **status** (string, composite code: 300, 318, 500, 700, etc.)
@@ -240,8 +242,8 @@ These support:
 The master spreadsheet reveals that many fields have **IBP** and **BBL** code variants:
 
 - [How Aged](../../../packages/shared/fields.md#field-how-aged) uses single-letter IBP and two-letter BBL codes. Both `J` and `P` IBP codes translate to `PL` BBL code.
-- Body Molt: IBP numeric (0-4) ↔ BBL Y/N
-- FF Molt: IBP letter (N, A, S, J) ↔ BBL Y/N
+- [Body Molt](../../../packages/shared/fields.md#field-body-molt) uses an IBP score (`0–4`). Export derives BBL `N` from `0` and `Y` from any positive score. The BBL flag alone cannot recover the intensity.
+- [Flight Feather Molt](../../../packages/shared/fields.md#field-flight-feather-molt) uses an IBP letter. Export derives BBL `N` from `N` and `Y` from `A`, `S` or `J`. The BBL flag alone cannot distinguish the three types of growth or replacement.
 - Code: IBP alpha (N, D, R, F) ↔ BBL numeric (1, 4, etc.)
 
 **Decision:** Store data in richer IBP format internally. Derive BBL format at export via mapping tables. Mappings documented in LOOKUPS sheet and spreadsheet formulas.
@@ -288,7 +290,7 @@ fields:
 | [Age](../../../packages/shared/fields.md#field-age) | String code | `Age NUMBER` and `Age` | Write the stored code to `Age NUMBER`. For `Age`, use the abbreviation when known, otherwise the stored code. |
 | [Molt Limits – Secondaries](../../../packages/shared/fields.md#field-molt-limits-secondaries) | `molt_limits_ss` | `SS` | Copy the code unchanged, leaving missing values blank. |
 | Body Molt | IBP numeric (0–4) | _also_ BBL Y/N in separate column | `bodyMoltToBBL()`: 0→N, 1–4→Y |
-| FF Molt | IBP letter (N, A, S, J) | _also_ BBL Y/N in separate column | `ffMoltToBBL()`: N→N, else→Y |
+| FF Molt | IBP letter (N, A, S, J) | _also_ BBL Y/N in separate column | `ffMoltToBBL()`: blank stays blank, N or 0→N, other values→Y |
 | Band Number | XXXX-XXXXX | XXXXXXXXX | Strip hyphen |
 | Capture Time | HH:MM | Numeric (710) | Strip colon, parseInt |
 | Bander | Bander FK ID | Initials | FK chain: bander → person → initials |
@@ -304,7 +306,7 @@ Matches the "BBL UPLOAD" sheet in Hallie's spreadsheet. Simpler than IBP because
 | Field | App stores | BirdNerd BBL output | Transformation |
 |-------|-----------|-----------|----------------|
 | Body Molt | IBP numeric (0–4) | BBL Y/N | `bodyMoltToBBL()`: 0→N, 1–4→Y |
-| FF Molt | IBP letter (N, A, S, J) | BBL Y/N | `ffMoltToBBL()`: N→N, else→Y |
+| FF Molt | IBP letter (N, A, S, J) | BBL Y/N | `ffMoltToBBL()`: blank stays blank, N or 0→N, other values→Y |
 | Band Number | XXXX-XXXXX | XXXXXXXXX | Strip hyphen |
 | Capture Time | HH:MM | HH:MM | No conversion (unlike IBP numeric) |
 | Feather Pull / Blood Sample | boolean | Y/N | `boolToYN()` |
@@ -351,6 +353,8 @@ See the [shared code tables](../../../packages/shared/src/bandingCodes.ts) and l
 - [**Cloacal Protuberance**](../../../packages/shared/fields.md#field-cloacal-protuberance) (`CP_CODES`)
 - [**Brood Patch**](../../../packages/shared/fields.md#field-brood-patch) (`BP_CODES`)
 - [**Fat**](../../../packages/shared/fields.md#field-fat) (`FAT_CODES`)
+- [**Body Molt**](../../../packages/shared/fields.md#field-body-molt) (`MOLT_CODES`)
+- [**Flight Feather Molt**](../../../packages/shared/fields.md#field-flight-feather-molt) (`FF_MOLT_CODES`)
 - **Bird Status** (300, 301, 318, 319, 333, 334, 380, 500, 700, "---", Other)
 - **How Captured** (25 methods)
 - [**WRP Molt Cycle**](../../../packages/shared/fields.md#field-wrp) (`WRP_CODES`, a subset of the [workbook codes](../../resources/master-banding-data-workbook.md#wrp) plus Other)

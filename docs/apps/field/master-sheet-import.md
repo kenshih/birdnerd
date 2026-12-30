@@ -130,6 +130,11 @@ or reclassify the row automatically.
 For example, `Skull` = `7` on a lost band requires both review of the
 conflict and correction of the invalid score or exclusion of the row.
 
+For [Body Molt](#body-molt-on-lost-or-destroyed-bands) and
+[Flight Feather Molt](#flight-feather-molt-on-lost-or-destroyed-bands),
+check each IBP and BBL pair together. The workbook can generate a BBL
+value even when the IBP cell is blank.
+
 ### Missing capture code
 
 For a bird capture with both `Code IBP` and `Code BBL` blank, preserve the
@@ -850,6 +855,139 @@ any recorded score requires review.
 **Row error** — Any other nonblank value requires correction or exclusion.
 This includes the MAPS letter codes `N`, `T`, `L`, `H`, `F`, `B`, `G` and
 `V`. V1 does not convert them to numeric scores.
+
+## Body Molt ([field-body-molt](../../../packages/shared/fields.md#field-body-molt))
+
+In `Body Molt IBP`, accept only the single-digit [MAPS scores](../../resources/MAPSManual25.pdf#page=63)
+`0` through `4`. Preserve the score exactly, including `0` (no body molt).
+For example, `1` means trace even though Field currently labels it “Light molt”.
+
+**Row error** — Any other nonblank `Body Molt IBP` value requires correction
+or exclusion. This includes the MAPS letter equivalents `N`, `T`, `L`, `M`
+and `H`.
+
+Accept `Y`, `N` or blank in `Body Molt BBL`.
+
+**Row error** — Any other nonblank `Body Molt BBL` value requires correction
+or exclusion, even when the IBP score is valid.
+
+On any row, leave Body Molt unset without warning when `Body Molt IBP`
+is blank and `Body Molt BBL` is blank or `N`.
+The [station workbook formula](../../resources/master-banding-data-workbook.md#body-molt)
+can produce `N` from a blank cell. Never infer a score of `0` from `N` alone.
+
+### Body Molt on lost or destroyed bands
+
+**Review required** — A nonblank IBP cell or a BBL value other than
+blank or `N` conflicts with the band fate.
+Even an explicit IBP `0` records an examination. Show both cells alongside
+the fate. The operator must resolve the conflict or exclude the row.
+Also report a **Row error** for each invalid code.
+
+### Body Molt on captures
+
+Keep a valid IBP score without warning when BBL agrees (`0/N` or `1–4/Y`)
+or is blank.
+
+**Review required** — `Body Molt IBP` is blank and `Body Molt BBL` is `Y`.
+The flag indicates active molt but gives no intensity. Never infer a score.
+The operator must supply the missing score (`1–4`), explicitly clear the
+observation or exclude the row.
+
+**Review required** — The two codes disagree (`0` with `Y`, or `1–4`
+with `N`). Show both values and propose the IBP score because it records
+the intensity. The operator must confirm the proposed score, correct the
+conflict or exclude the row. Never resolve the conflict automatically.
+
+## Flight Feather Molt ([field-flight-feather-molt](../../../packages/shared/fields.md#field-flight-feather-molt))
+
+In `FF Molt IBP`, accept only the [MAPS letter codes](../../resources/MAPSManual25.pdf#page=64)
+`N`, `A`, `S` and `J`. Preserve `N` (no flight feather molt) separately
+from a blank.
+
+**Row error** — Any other nonblank `FF Molt IBP` value requires correction
+or exclusion. This includes the MAPS numeric equivalents `0–3`. Never
+convert `0` to `N` automatically.
+
+Accept `Y`, `N` or blank in `FF Molt BBL`. Also accept `NA` only when
+`FF Molt IBP` is blank. The [station workbook formula](../../resources/master-banding-data-workbook.md#flight-feather-molt)
+can generate `NA` from a blank IBP cell.
+
+**Row error** — Flag `NA` paired with any nonblank `FF Molt IBP` value
+and any other unsupported BBL value, including `FALSE`. For `0/FALSE`,
+report both invalid cells. Require correction or exclusion.
+
+On any row, leave Flight Feather Molt unset without warning when
+`FF Molt IBP` is blank and `FF Molt BBL` is blank or `NA`.
+
+### Flight Feather Molt on lost or destroyed bands
+
+**Review required** — A nonblank IBP cell or a BBL value other than
+blank or `NA` conflicts with the band fate. This includes an explicit
+`N` in either cell. Show both cells alongside the fate. The operator
+must resolve the conflict or exclude the row. Also report a **Row error**
+for each invalid code.
+
+### Flight Feather Molt on captures
+
+When `FF Molt BBL` is blank or agrees (`N/N`, `A/Y`, `S/Y` or `J/Y`),
+keep the valid IBP category. The pair itself needs no warning.
+
+**Warning** — `FF Molt IBP` is blank and `FF Molt BBL`
+is `N`. Show both cells and leave Flight Feather Molt unset. Do not infer
+an IBP code from the BBL flag.
+
+**Review required** — `FF Molt IBP` is blank and
+`FF Molt BBL` is `Y`. The flag cannot distinguish `A`, `S` and `J`.
+The operator must supply the missing category, explicitly clear the
+observation or exclude the row. Never infer the category.
+
+**Review required** — The two codes disagree (`N/Y`,
+`A/N`, `S/N` or `J/N`). Show both cells and propose the IBP category
+because it preserves the more specific observation. The operator must
+confirm the proposed category, correct the conflict or exclude the row.
+
+### Flight feather molt without a note
+
+**Warning** — After resolving the capture's Flight Feather Molt category,
+warn if it is `A` or `S` and `Note` is blank. Keep the category.
+[MAPS, printed p. 58](../../resources/MAPSManual25.pdf#page=64) asks
+banders to note whether molt involves primaries, secondaries or both.
+Check only for a missing note. Do not interpret the text of a supplied
+note. This warning excludes `J` because it records initial feather growth.
+
+### Molt cited for aging
+
+**Warning** — On a capture, either resolved [How Aged](#how-aged-field-how-aged)
+criterion cites molt (`M`) but neither of the following observations
+supports it after resolving both molt fields.
+
+- [Body Molt](#body-molt-field-body-molt) is `1–4`.
+- Flight Feather Molt is `S` (symmetric).
+
+Either observation alone is sufficient for this check.
+[MAPS, printed p. 50](../../resources/MAPSManual25.pdf#page=56) describes
+pinfeathers and symmetric flight feather loss as signs of active molt.
+Keep the age, both criteria and the recorded molt observations.
+
+### Age and molt patterns
+
+**Warning** — After resolving [Age](#age-field-age) and Flight Feather
+Molt, flag `J` with an adult age (`1/AHY`, `5/SY`, `6/ASY`, `7/TY` or
+`8/ATY`). [MAPS, printed p. 58](../../resources/MAPSManual25.pdf#page=64)
+reserves `J` for fledglings growing their first flight feathers. Keep
+both the age and the molt category.
+
+Neither combination below triggers a warning on its own.
+
+- Hatch year (`HY`) with symmetric flight feather molt (`S`).
+- Adult (`AHY`, `SY`, `ASY`, `TY` or `ATY`) with heavy body molt (`4`)
+  but no symmetric flight feather molt.
+
+The [MAPS aging guidelines, printed p. 66](../../resources/MAPSManual25.pdf#page=72)
+depend on species and molt strategy. The [June captures](../../resources/master-banding-data-workbook.md#flight-feather-molt)
+illustrate both patterns. Apply the [aging criterion check](#molt-cited-for-aging)
+independently.
 
 ## Session date ([field-session-date](../../../packages/shared/fields.md#field-session-date))
 

@@ -216,6 +216,11 @@ export const BP_CODES: CodeOption[] = [
   { code: '5', label: 'Feathered' },
 ]
 
+/**
+ * codes-body-molt — Body molt scores. See the field entry for the
+ * discrepancy between the labels for 1–4 and the MAPS scale.
+ * @see packages/shared/fields.md#field-body-molt
+ */
 export const MOLT_CODES: CodeOption[] = [
   { code: '0', label: 'No molt' },
   { code: '1', label: 'Light molt' },
@@ -224,6 +229,10 @@ export const MOLT_CODES: CodeOption[] = [
   { code: '4', label: 'Very heavy molt' },
 ]
 
+/**
+ * codes-flight-feather-molt — Flight feather molt and juvenile growth.
+ * @see packages/shared/fields.md#field-flight-feather-molt
+ */
 export const FF_MOLT_CODES: CodeOption[] = [
   { code: 'N', label: 'None' },
   { code: 'S', label: 'Symmetrical' },

@@ -59,12 +59,14 @@ const DEFAULT_CAPTURE_METHOD = 'Mist net'
 const DEFAULT_BANDED_LEG = 'R'
 
 // Body Molt: IBP numeric 0-4 → BBL Y/N
+// @see packages/shared/fields.md#field-body-molt
 function bodyMoltToBBL(ibp: string | undefined): string {
   if (!ibp) return ''
   return ibp === '0' ? 'N' : 'Y'
 }
 
 // FF Molt: IBP letter → BBL Y/N
+// @see packages/shared/fields.md#field-flight-feather-molt
 function ffMoltToBBL(ibp: string | undefined): string {
   if (!ibp) return ''
   return ibp === 'N' || ibp === '0' ? 'N' : 'Y'

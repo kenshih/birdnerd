@@ -239,6 +239,50 @@ the two highest [MAPS scores](MAPSManual25.pdf#page=62), `6` and `7`.
 Of the 465 captures in the June 11, 2026 snapshot, 167 have `0`, 141 have
 `1`, 90 have `2`, 43 have `3`, 15 have `4`, five have `5` and four have a blank.
 
+### Body Molt
+
+`MASTER!V` (`Body Molt IBP`) contains no formulas. The note on W1
+(`Body Molt BBL`) maps `0` to `N` and positive scores to `Y`. The formula
+in W2 returns a blank for `Code BBL` = `4`. Otherwise its zero test also
+returns `N` for an empty V cell, so `N` alone cannot establish a score of `0`.
+
+Both snapshots contain only numeric scores `0–4` and blanks in V. In the
+June 11, 2026 snapshot, 331 captures have `0/N`, 37 have `1/Y`, 33 have
+`2/Y`, 42 have `3/Y` and 21 have `4/Y`. The remaining capture and three
+lost bands have a blank IBP cell paired with `N`. Both cells are blank
+on the other lost band and all 11 destroyed bands.
+
+### Flight Feather Molt
+
+`MASTER!X` (`FF Molt IBP`) contains no formulas. The formula in Y2
+(`FF Molt BBL`) returns a blank for `Code BBL` = `4`. Otherwise it returns
+`NA` for a blank X cell, `N` for `N` and `Y` for `A`, `S` or `J`. An
+unmatched value such as `0` falls through the final `IF` and produces `FALSE`.
+
+In the June 11, 2026 snapshot, 429 captures have `N/N`, 28 have `S/Y`
+and six have `A/Y`. Each snapshot also contains one capture with `0/FALSE`
+and one with a blank IBP cell paired with `NA`. Two lost bands in each
+snapshot also have blank IBP paired with `NA`. Both cells are blank on
+all other lost or destroyed band rows.
+
+In June, all six captures with `A` and 17 of the 28 with `S` have a
+blank `Note`. The other 11 have text in `Note`. These counts measure
+only whether a note is present.
+
+All 18 June captures citing molt (`M`) in either IBP aging criterion
+have a Body Molt score of `2–4`. Eleven have `S` in `FF Molt IBP` and
+seven have `N`.
+
+All 11 June captures with `HY` and symmetric flight feather molt (`S`)
+have WRP `FPF` (first preformative molt). The five adults with heavy
+body molt (`4`) and no flight feather molt (`N`) have prealternate molt
+codes (`FPA` on three and `DPA` on two).
+
+The [BBL upload templates](#bbl-upload-templates) list only `Y` and `N`
+in the Flight Feather Molt dropdowns (`BBL UPLOAD!AL2:AL2993` and
+`R UPLOAD!AN2:AN3001`). The new banding template reads `MASTER!Y`
+directly, including any formula output outside that list.
+
 ### Blank capture times
 
 | CSV snapshot | Bird captures with blank time | Lost or destroyed bands with blank time |

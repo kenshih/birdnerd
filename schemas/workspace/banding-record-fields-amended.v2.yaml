@@ -24,8 +24,8 @@ properties:
       cp: *nullable_string # @see packages/shared/fields.md#field-cloacal-protuberance
       bp: *nullable_string # @see packages/shared/fields.md#field-brood-patch
       fat: *nullable_string # @see packages/shared/fields.md#field-fat
-      body_molt: *nullable_string
-      ff_molt: *nullable_string
+      body_molt: *nullable_string # @see packages/shared/fields.md#field-body-molt
+      ff_molt: *nullable_string # @see packages/shared/fields.md#field-flight-feather-molt
       ff_wear: *nullable_string
       juv_body_plumage: *nullable_string
       molt_limits_p_covs: *nullable_string
