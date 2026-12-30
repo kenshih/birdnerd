@@ -39,9 +39,9 @@ The workbook gives no format version for this sheet.
 - **M, WRP** — The [WRP lookup table](#wrp) lists molt cycle codes.
 - **R–U, Skull, Cloacal Protuberance, Brood Patch, Fat** — All four cells
   are blank on every lost or destroyed band row in both CSV snapshots.
-- **AE, SS** — Column 31 records molt limits for secondaries. The sheet
-  provides no validation list for this column. The [MAPS protocol](MAPSManual25.pdf#page=66)
-  describes the observation under `SECONDS` on printed pages 60–63.
+- **AB–AI, Molt Limits & Plumage** — Seven [feather fields and one
+  non-feather field](#molt-limits-and-plumage) follow the order in
+  [MAPS, printed p. 60](MAPSManual25.pdf#page=66).
 - **AM–AO, Month, Day, Year** — Both CSV snapshots give a complete calendar
   date on every row. Months and days have one or two digits without leading
   zeros. Years have four digits. The [MAPS paper form](MAPSManual25.pdf#page=70)
@@ -117,6 +117,12 @@ December 2024, have `1` / `AHY`.
 `LOOKUPS!A185` lists `FCF` without a prefix. Each snapshot contains
 nine captures with this code, all aged `2` / `HY`. One was in August
 2025 and eight were in October 2025.
+
+Every capture in both snapshots has at least one recorded observation
+in `Body Molt IBP`, `FF Molt IBP`, `Juv. Body Plumage` or the seven
+[feather fields](#molt-limits-and-plumage). For example, one June
+capture with `AFCF` has only `Body Molt IBP` = `0` and `FF Molt IBP` = `N`
+among those ten columns.
 
 ### Sex and How Sexed
 
@@ -320,6 +326,47 @@ age `HY` and a second aging criterion of `L` (molt limit).
 Of the ten June captures with positive juvenile body plumage scores,
 nine have age `HY` and one has age `U`. All six with partial juvenile
 plumage scored `1`. Two have a Body Molt score of `3` and four have `4`.
+
+### Molt Limits and Plumage
+
+`MASTER!AB:AI` contains recorded values without formulas or validation
+lists. Column AC (`S covs`) has no note defining which coverts it includes.
+There is no separate alula column. Column AE (`SS`) corresponds to
+`SECONDS` in [MAPS, printed p. 60](MAPSManual25.pdf#page=66).
+
+Of 330 captures in `MASTER-BANDING-DATA.csv`, 247 have a value in
+`S covs`. In the June snapshot, 376 of 465 do. In each snapshot, three
+distinct captures have values outside the [MAPS feather codes](MAPSManual25.pdf#page=67).
+One has `P` in `P covs`, one has `JF` in `P covs` and one has `L?` in
+`Body Plum`. Neither snapshot contains `X` in any of the seven feather
+fields. The June snapshot has 23 captures with `M` in at least one of
+those fields and 12 with `U`, all in `Body Plum`.
+
+Six June captures have `A` in `Tert`. Four have WRP `FPA` (first
+prealternate molt), one has `FCA` (first cycle alternate plumage) and
+one has `DCA` (definitive cycle alternate plumage).
+
+In each snapshot, six captures have a value in `MASTER!AI` (`Non-Feath`).
+Three have `J` and three have `N`. One of the three `J` captures and all
+three `N` captures have a blank `Note`. The remaining 459 June captures
+have a blank `Non-Feath`. All eight fields are blank on every lost or
+destroyed band row in both snapshots.
+
+In the June snapshot, 434 captures have `L` or `P` in either IBP aging
+criterion. One of them has all seven feather fields blank (age `SY`,
+primary criterion `P`). Another has only `JF` in `P covs`. In
+`MASTER-BANDING-DATA.csv`, all 299 captures citing `L` or `P` have at
+least one populated feather field, including the capture with `JF`.
+
+Of 230 June captures aged `SY`, `ASY`, `TY` or `ATY`, only the `SY`
+capture with primary criterion `P` described above has all eight fields
+blank. In `MASTER-BANDING-DATA.csv`, all 112 captures in those age
+classes have at least one entry.
+
+Three June captures aged `SY` cite `L` (molt limit) as the primary
+aging criterion. Two also cite `P` in `How Aged IBP 2`. The third has
+no second criterion. In `MASTER-BANDING-DATA.csv`, the only `SY`
+capture citing `L` also cites `P`.
 
 ### Blank capture times
 

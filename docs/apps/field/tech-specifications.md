@@ -169,7 +169,7 @@ reconsider it before any shared contract is frozen.
 - [**ff_molt**](../../../packages/shared/fields.md#field-flight-feather-molt) (optional string, IBP flight feather molt category)
 - [**ff_wear**](../../../packages/shared/fields.md#field-flight-feather-wear) (optional string, IBP flight feather wear score)
 - [**juv_body_plumage**](../../../packages/shared/fields.md#field-juvenile-body-plumage) (optional string, IBP juvenile body plumage score)
-- **Molt Limits fields** — p_covs, s_covs, alula, pp, [ss](../../../packages/shared/fields.md#field-molt-limits-secondaries), tert, rec, body_plum, non_feather (optional string codes per tract)
+- **Molt Limits fields** — [p_covs](../../../packages/shared/fields.md#field-molt-limits-primary-coverts), [s_covs](../../../packages/shared/fields.md#field-molt-limits-secondary-coverts), alula, [pp](../../../packages/shared/fields.md#field-molt-limits-primaries), [ss](../../../packages/shared/fields.md#field-molt-limits-secondaries), [tert](../../../packages/shared/fields.md#field-molt-limits-tertials), [rec](../../../packages/shared/fields.md#field-molt-limits-rectrices), [body_plum](../../../packages/shared/fields.md#field-molt-limits-body-plumage), [non_feather](../../../packages/shared/fields.md#field-molt-limits-non-feather) (optional string codes per tract)
 - **Morphometrics:** wing, tail (mm, whole), tarsus (mm, ##.##), exposed_culmen (mm, ##.##), other_measurement (mm, ##.##), body_mass (g, ##.#)
 - **status** (string, composite code: 300, 318, 500, 700, etc.)
 - **disposition** (enum: M, O, I, S, E, T, W, B, L, P, D)

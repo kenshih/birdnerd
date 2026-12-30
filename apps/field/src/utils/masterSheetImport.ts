@@ -299,15 +299,22 @@ export function buildImportPlan(parsed: ParsedSheet): ImportPlan {
       ffWear: blankIfEmpty(get('Flight Feather Wear')),
       // @see packages/shared/fields.md#field-juvenile-body-plumage
       juvBodyPlumage: blankIfEmpty(get('Juv. Body Plumage')),
+      // @see packages/shared/fields.md#field-molt-limits-primary-coverts
       moltLimitsPCovs: blankIfEmpty(get('P covs')),
+      // @see packages/shared/fields.md#field-molt-limits-secondary-coverts
       moltLimitsSCovs: blankIfEmpty(get('S covs')),
+      // @see packages/shared/fields.md#field-molt-limits-primaries
       moltLimitsPP: blankIfEmpty(get('PP')),
       // SS names the tract. Preserve the cell's code, including an explicit U.
       // @see packages/shared/fields.md#field-molt-limits-secondaries
       moltLimitsSS: blankIfEmpty(get('SS')),
+      // @see packages/shared/fields.md#field-molt-limits-tertials
       moltLimitsTert: blankIfEmpty(get('Tert')),
+      // @see packages/shared/fields.md#field-molt-limits-rectrices
       moltLimitsRec: blankIfEmpty(get('Rec')),
+      // @see packages/shared/fields.md#field-molt-limits-body-plumage
       moltLimitsBodyPlum: blankIfEmpty(get('Body Plum')),
+      // @see packages/shared/fields.md#field-molt-limits-non-feather
       moltLimitsNonFeather: blankIfEmpty(get('Non-Feath')),
       wing: num(get('Wing')),
       bodyMass: num(get('Body Mass')),

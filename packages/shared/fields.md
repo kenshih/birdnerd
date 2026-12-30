@@ -312,6 +312,55 @@ question is still open, say so.
   - Field labels `3` as “Heavy” and [`term-juvenile-body-plumage`](src/lexicon.ts) describes “heavy retention.” MAPS defines `3` as “Full.” A bird that has begun replacing its juvenile body plumage can still retain more than half (`2`).
   - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) copies any nonblank `Juv. Body Plumage` value without validating the score.
 
+### field-molt-limits-body-plumage
+
+**Molt Limits – Body Plumage** records the feather generations on the head, upperparts and underparts, including the underwing coverts. [Juvenile Body Plumage](#field-juvenile-body-plumage) records the proportion of juvenile plumage remaining.
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 60–63](../../docs/resources/MAPSManual25.pdf#page=66), Molt Limits & Plumage, `BODY PLUM.`.
+- **Entity Field** — [`banding-record.*.fields.molt_limits_body_plum`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — The feather generation or combination of generations present in the tract. Blank means unexamined. Unknown (`U`) means examined but uncertain. See [`codes-molt-limits`](src/bandingCodes.ts) (`MOLT_LIMITS_CODES`).
+- **Open Issues**
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) copies [`L?` in Body Plum](../../docs/resources/master-banding-data-workbook.md#molt-limits-and-plumage) unchanged. [Import v1](../../docs/apps/field/master-sheet-import.md#feather-tract-codes) flags it as a row error.
+
+### field-molt-limits-non-feather
+
+**Molt Limits – Non-feather Parts** records whether features of the bill, mouth, eyes, legs, feet or other non-feathered parts suggest a juvenile bird.
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 60–63](../../docs/resources/MAPSManual25.pdf#page=66), Molt Limits & Plumage, `NON-FEATH`.
+- **Entity Field** — [`banding-record.*.fields.molt_limits_non_feather`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — Juvenile characteristics (`J`), non-juvenile characteristics (`N`) or examined but uncertain (`U`). Blank means unexamined.
+- **Decisions**
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#non-feather-parts) accepts the three codes MAPS describes for non-feathered parts. The [station CSVs](../../docs/resources/master-banding-data-workbook.md#molt-limits-and-plumage) contain only `J`, `N` and blanks.
+  - `master-import` — [Warn about a missing note](../../docs/apps/field/master-sheet-import.md#non-feather-observation-without-a-note) and preserve the observation. [MAPS, printed p. 90](../../docs/resources/MAPSManual25.pdf#page=96) requires a note for electronic submission.
+- **Open Issues**
+  - [Field's selector](../../apps/field/src/pages/OperationalWorkspacePage.tsx) offers all ten [`codes-molt-limits`](src/bandingCodes.ts) choices for this field, including seven that describe feather generations. The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) copies any nonblank value without validation.
+
+### field-molt-limits-primaries
+
+**Molt Limits – Primaries** records plumage in the primary flight feathers, excluding their coverts.
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 60–63](../../docs/resources/MAPSManual25.pdf#page=66), Molt Limits & Plumage, `PRIMARIES`.
+- **Entity Field** — [`banding-record.*.fields.molt_limits_pp`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — The feather generation or combination of generations present in the tract. Blank means unexamined. Unknown (`U`) means examined but uncertain. See [`codes-molt-limits`](src/bandingCodes.ts) (`MOLT_LIMITS_CODES`).
+
+### field-molt-limits-primary-coverts
+
+**Molt Limits – Primary Coverts** records plumage in the feathers covering the bases of the primaries.
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 60–63](../../docs/resources/MAPSManual25.pdf#page=66), Molt Limits & Plumage, `PRI. COVS`.
+- **Entity Field** — [`banding-record.*.fields.molt_limits_p_covs`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — The feather generation or combination of generations present in the tract. Blank means unexamined. Unknown (`U`) means examined but uncertain. See [`codes-molt-limits`](src/bandingCodes.ts) (`MOLT_LIMITS_CODES`).
+- **Open Issues**
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) copies [`P` and `JF` in P covs](../../docs/resources/master-banding-data-workbook.md#molt-limits-and-plumage) unchanged. [Import v1](../../docs/apps/field/master-sheet-import.md#feather-tract-codes) flags both as row errors.
+
+### field-molt-limits-rectrices
+
+**Molt Limits – Rectrices** records plumage in the tail feathers.
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 60–63](../../docs/resources/MAPSManual25.pdf#page=66), Molt Limits & Plumage, `RECTRICES`.
+- **Entity Field** — [`banding-record.*.fields.molt_limits_rec`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — The feather generation or combination of generations present in the tract. Blank means unexamined. Unknown (`U`) means examined but uncertain. See [`codes-molt-limits`](src/bandingCodes.ts) (`MOLT_LIMITS_CODES`).
+
 ### field-molt-limits-secondaries
 
 **Molt Limits – Secondaries** records plumage in the secondary flight feathers, excluding tertials and secondary coverts.
@@ -319,10 +368,33 @@ question is still open, say so.
 - **Citation Source** — [MAPS Manual 2025, printed pp. 60–63](../../docs/resources/MAPSManual25.pdf#page=66), Molt Limits & Plumage, `SECONDS`.
 - **Entity Field** — [`banding-record.*.fields.molt_limits_ss`](../../schemas/workspace/banding-record-created.v2.yaml)
 - **Value Domain** — The feather generation or combination of generations present in the tract. Blank means unexamined. Unknown (`U`) means examined but uncertain. See [`codes-molt-limits`](src/bandingCodes.ts) (`MOLT_LIMITS_CODES`).
+- **Decisions**
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#feather-tract-codes) accepts the full MAPS set for all seven feather fields. [Auxiliary preformative feathers](../../docs/apps/field/master-sheet-import.md#auxiliary-preformative-feathers) (`X`) with an adult age trigger a warning.
 - **Open Issues**
-  - `master-import` — Does the master sheet allow the full MAPS set, including `X`? The [2026 summary](../../docs/resources/research-banding-codes-reconciliation.md#4-molt-limits--plumage) omits `X` from Molt Limits & Plumage.
   - `ibp-export` — The `SS` mapping uses the MAPS paper protocol. Confirm whether the electronic submission format imposes additional restrictions.
   - [BirdNerd labels](../../docs/resources/research-banding-codes-reconciliation.md#real-inconsistencies-need-attention) `M` as “Molt” and `X` as “Mixed Formative & Alternate”. MAPS defines them as “Mixed” and “Auxiliary preformative” (p. 62).
+
+### field-molt-limits-secondary-coverts
+
+**Molt Limits – Secondary Coverts** records plumage across the greater, median, lesser, carpal and alula coverts and the alula itself.
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 60–63](../../docs/resources/MAPSManual25.pdf#page=66), Molt Limits & Plumage, `SEC. COVS`.
+- **Entity Field** — [`banding-record.*.fields.molt_limits_s_covs`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — The feather generation or combination of generations present in the tract. Blank means unexamined. Unknown (`U`) means examined but uncertain. See [`codes-molt-limits`](src/bandingCodes.ts) (`MOLT_LIMITS_CODES`).
+- **Decisions**
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#secondary-coverts) preserves the single MAPS observation. The [master sheet](../../docs/resources/master-banding-data-workbook.md#molt-limits-and-plumage) supplies no separate alula observation.
+- **Open Issues**
+  - How should Field reconcile the MAPS grouping with [separate G Covs and Alula controls](../../apps/field/src/pages/OperationalWorkspacePage.tsx) and existing records? [`term-secondary-coverts`](src/lexicon.ts) treats S Covs and G Covs as synonyms, but greater coverts are only part of the MAPS group.
+
+### field-molt-limits-tertials
+
+**Molt Limits – Tertials** records plumage in the innermost secondaries, assessed separately from the [other secondaries](#field-molt-limits-secondaries).
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 60–63](../../docs/resources/MAPSManual25.pdf#page=66), Molt Limits & Plumage, `TERTIALS`.
+- **Entity Field** — [`banding-record.*.fields.molt_limits_tert`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — The feather generation or combination of generations present in the tract. Blank means unexamined. Unknown (`U`) means examined but uncertain. See [`codes-molt-limits`](src/bandingCodes.ts) (`MOLT_LIMITS_CODES`).
+- **Decisions**
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#feather-tract-codes) accepts `A` (alternate) in `Tert` without warning. When assessing molt, banders often treat tertials more like body feathers than other flight feathers. The [June snapshot](../../docs/resources/master-banding-data-workbook.md#molt-limits-and-plumage) includes six examples.
 
 ### field-sex
 
@@ -374,6 +446,7 @@ question is still open, say so.
 - **Decisions**
   - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#wrp-field-wrp) keeps WRP separate from [calendar age](#field-age). [MAPS, printed p. 46](../../docs/resources/MAPSManual25.pdf#page=52) explains why neither determines the other.
   - `master-import` — To preserve historical observations, the [WRP mapping](field-mappings.csv) includes the full [workbook lookup list](../../docs/resources/master-banding-data-workbook.md#wrp) independently of the choices offered for new entries.
+  - `master-import` — [Warn when supporting observations are missing](../../docs/apps/field/master-sheet-import.md#wrp-without-supporting-observations). The check covers their presence only. Assessing whether they justify the WRP determination remains a scientific judgment.
 - **Open Issues**
   - [Field bug #41](https://github.com/kenshih/birdnerd/issues/41) — The [WRP selector](../../apps/field/src/pages/OperationalWorkspacePage.tsx) omits `DCA` (definitive cycle alternate plumage) and `UCU` (unknown cycle, unknown plumage). [MAPS, printed pp. 47–48](../../docs/resources/MAPSManual25.pdf#page=53) defines both. Both occur in the [station CSVs](../../docs/resources/master-banding-data-workbook.md#wrp).
   - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) copies any nonblank WRP value without validation. [Import v1](../../docs/apps/field/master-sheet-import.md#wrp-field-wrp) normalizes adjunct spellings such as `H-FCF` to `HFCF` and treats unrecognized codes, including `OT`, as row errors.

@@ -215,14 +215,21 @@ function recordToIBPRow(rec: AgencyRecord, idx: IndexedContext): string[] {
     ffMoltToBBL(rec.ffMolt),                                         // FF Molt BBL
     rec.ffWear ?? '',                                                // Flight Feather Wear
     rec.juvBodyPlumage ?? '',                                        // Juv. Body Plumage
+    // @see packages/shared/fields.md#field-molt-limits-primary-coverts
     rec.moltLimitsPCovs ?? '',                                       // P covs
+    // @see packages/shared/fields.md#field-molt-limits-secondary-coverts
     rec.moltLimitsSCovs ?? '',                                       // S covs
+    // @see packages/shared/fields.md#field-molt-limits-primaries
     rec.moltLimitsPP ?? '',                                          // PP
     // @see packages/shared/fields.md#field-molt-limits-secondaries
     rec.moltLimitsSS ?? '',                                          // SS
+    // @see packages/shared/fields.md#field-molt-limits-tertials
     rec.moltLimitsTert ?? '',                                        // Tert
+    // @see packages/shared/fields.md#field-molt-limits-rectrices
     rec.moltLimitsRec ?? '',                                         // Rec
+    // @see packages/shared/fields.md#field-molt-limits-body-plumage
     rec.moltLimitsBodyPlum ?? '',                                    // Body Plum
+    // @see packages/shared/fields.md#field-molt-limits-non-feather
     rec.moltLimitsNonFeather ?? '',                                  // Non-Feath
     num(rec.wing),                                                   // Wing
     num(rec.bodyMass),                                               // Body Mass

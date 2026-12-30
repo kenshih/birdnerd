@@ -117,13 +117,18 @@ the blank cells.
 
 ### Condition fields on lost or destroyed bands
 
-On a lost or destroyed band row, leave blank `Skull`, `Cloacal Protuberance`,
-`Brood Patch`, `Fat`, `Flight Feather Wear` and `Juv. Body Plumage` cells
-unset without warning.
+On a lost or destroyed band row, leave blank cells in the following
+columns unset without warning.
+
+- `Skull`, `Cloacal Protuberance`, `Brood Patch`, `Fat`, `Flight Feather Wear`
+  and `Juv. Body Plumage`
+- All seven [feather tracts](#feather-tract-codes) (`P covs`, `S covs`,
+  `PP`, `SS`, `Tert`, `Rec`, `Body Plum`) and [`Non-Feath`](#non-feather-parts)
 
 **Review required** — Any nonblank value in these columns conflicts
-with the reported band fate. This includes a score of `0` or a `Skull`
-score of `8`. Show each recorded value alongside the fate. The operator
+with the reported band fate. This includes a score of `0`, a `Skull`
+score of `8` and `U` in any Molt Limits & Plumage field. Even `U` records
+that a bird was examined. Show each value alongside the fate. The operator
 must resolve the conflict or exclude the row. Never clear the observations
 or reclassify the row automatically.
 
@@ -323,6 +328,9 @@ The [workbook formula](../../resources/master-banding-data-workbook.md#age-and-h
 can produce `U` from a blank number. Do not infer from `U` alone whether
 the bander attempted to age the bird.
 
+For adults aged more specifically than `AHY`, check for a recorded
+[Molt Limits & Plumage observation](#adults-aged-more-specifically-than-ahy).
+
 ### Age and aging criteria on lost or destroyed bands
 
 Once the [band's fate](#capture-code-and-band-fate-field-capture-code)
@@ -377,6 +385,9 @@ Preserve the distinction between juvenile body plumage (`J`) and other
 plumage (`P`) in either position. The [workbook](../../resources/master-banding-data-workbook.md#age-and-how-aged)
 translates both to `PL`. A primary pair of `J` / `PL` or `P` / `PL`
 therefore agrees. The BBL code alone cannot distinguish them.
+When either resolved criterion is `L` or `P`, check for a
+[recorded feather observation](#molt-limit-or-plumage-cited-for-aging).
+For `SY` aged by `L`, also check for a [second distinct criterion](#second-year-birds-aged-by-molt-limit).
 
 **Review required** — Both primary codes are recognized but indicate
 different criteria. Show both interpretations and propose the IBP
@@ -500,6 +511,22 @@ disagree, resolve that review first and recheck the pairing.
 Only these pairings trigger this warning. [MAPS, printed p. 46](../../resources/MAPSManual25.pdf#page=52)
 describes the prefixes during the MAPS season. Apply the same check
 outside that season, as in the [December 2024 captures](../../resources/master-banding-data-workbook.md#wrp).
+
+### WRP without supporting observations
+
+**Warning** — A capture has a recognized `WRP` code but all ten of
+the following observations are unset after resolving the row.
+
+- [Body Molt](#body-molt-field-body-molt)
+- [Flight Feather Molt](#flight-feather-molt-field-flight-feather-molt)
+- [Juvenile Body Plumage](#juvenile-body-plumage-field-juvenile-body-plumage)
+- The seven [feather tract fields](#feather-tract-codes)
+
+[MAPS, printed p. 49](../../resources/MAPSManual25.pdf#page=55) requires
+support for the WRP determination. Check only whether an observation
+was recorded. A score of `0`, Flight Feather Molt `N` or a feather tract
+code of `U` counts. A BBL flag alone or `Non-Feath` alone does not.
+Preserve WRP and leave missing observations unset.
 
 ### WRP on lost or destroyed bands
 
@@ -1056,6 +1083,119 @@ resolved [Body Molt](#body-molt-field-body-molt) score is blank or `0`.
 [MAPS, printed p. 60](../../resources/MAPSManual25.pdf#page=66) states
 that birds in partial juvenile plumage must be in molt. Preserve both
 observations. Leave a missing Body Molt score unset.
+
+## Molt Limits & Plumage ([field-molt-limits-primary-coverts](../../../packages/shared/fields.md#field-molt-limits-primary-coverts), [field-molt-limits-secondary-coverts](../../../packages/shared/fields.md#field-molt-limits-secondary-coverts), [field-molt-limits-primaries](../../../packages/shared/fields.md#field-molt-limits-primaries), [field-molt-limits-secondaries](../../../packages/shared/fields.md#field-molt-limits-secondaries), [field-molt-limits-tertials](../../../packages/shared/fields.md#field-molt-limits-tertials), [field-molt-limits-rectrices](../../../packages/shared/fields.md#field-molt-limits-rectrices), [field-molt-limits-body-plumage](../../../packages/shared/fields.md#field-molt-limits-body-plumage), [field-molt-limits-non-feather](../../../packages/shared/fields.md#field-molt-limits-non-feather))
+
+On [lost or destroyed bands](#condition-fields-on-lost-or-destroyed-bands),
+any entry in these eight columns requires review. Also report a row
+error for each invalid code.
+
+### Feather tract codes
+
+For each of `P covs`, `S covs`, `PP`, `SS`, `Tert`, `Rec` and `Body Plum`,
+accept one [MAPS code](../../resources/MAPSManual25.pdf#page=66) from
+`J`, `L`, `F`, `B`, `R`, `M`, `A`, `N`, `X` or `U`. Preserve the code
+in the corresponding tract. Leave a blank (unexamined) unset. Preserve
+`U` (examined but uncertain) as an observation.
+
+[`R` (Retained)](../../resources/MAPSManual25.pdf#page=67) means juvenile
+and basic feathers occur together in the same tract.
+[`M` (Mixed)](../../resources/MAPSManual25.pdf#page=68) means multiple
+generations of basic feathers occur in the same tract. Preserve both
+codes without a species-based warning. MAPS describes typical use in
+woodpeckers, and other species can also show these patterns.
+
+On a capture, accept `A` (alternate) in [`Tert`](../../../packages/shared/fields.md#field-molt-limits-tertials)
+without warning. Keep the observation in `Tert` independently of `Body Plum`.
+
+**Row error** — Flag any nonblank value outside the ten accepted codes
+for correction or exclusion. [MAPS, printed p. 92](../../resources/MAPSManual25.pdf#page=98)
+specifies one character per tract. Do not split `JF`, strip the question
+mark from `L?` or interpret `P` as a tract code. All three occur in the
+[station CSVs](../../resources/master-banding-data-workbook.md#molt-limits-and-plumage).
+
+### Auxiliary preformative feathers
+
+Accept `X` (auxiliary preformative) in any of the seven feather fields
+for any species, even though the [2026 summary](../../resources/research-banding-codes-reconciliation.md#4-molt-limits--plumage)
+omits it. Species and feather tract alone trigger no warning.
+
+**Warning** — On a capture, at least one feather field contains `X` and
+the resolved [age](#age-field-age) is `AHY`, `SY`, `ASY`, `TY` or `ATY`.
+[MAPS, printed p. 62](../../resources/MAPSManual25.pdf#page=68) describes
+`X` for hatch-year birds. Preserve the age and every recorded tract code.
+
+### Secondary coverts
+
+Copy the accepted `S covs` code unchanged into `molt_limits_s_covs`.
+[MAPS, printed p. 60](../../resources/MAPSManual25.pdf#page=66) includes
+the alula in this group. The [master sheet](../../resources/master-banding-data-workbook.md#molt-limits-and-plumage)
+has no separate alula column. Leave `molt_limits_alula` unset even when
+`S covs` is populated.
+
+### Non-feather parts
+
+In `Non-Feath`, preserve `J` (juvenile characteristics), `N` (non-juvenile
+characteristics) or `U` (examined but uncertain). Leave a blank unset.
+[MAPS, printed pp. 60–62](../../resources/MAPSManual25.pdf#page=66)
+describes `J` and `N` as the usual codes for non-feathered parts and
+[printed p. 63](../../resources/MAPSManual25.pdf#page=69) explicitly
+allows `U`.
+
+**Row error** — Any other nonblank value requires correction or exclusion,
+including `L`, `F`, `B`, `R`, `M`, `A` and `X` from the feather fields.
+
+### Non-feather observation without a note
+
+**Warning** — On a capture, `Non-Feath` is `J`, `N` or `U` and `Note`
+is empty or contains only whitespace. Preserve the observation. Check
+only for the presence of a note. [MAPS, printed p. 90](../../resources/MAPSManual25.pdf#page=96)
+requires a note whenever the electronic `NF` field is used.
+
+### Molt limit or plumage cited for aging
+
+**Warning** — On a capture, either resolved [How Aged](#how-aged-field-how-aged)
+criterion is `L` (molt limit) or `P` (other plumage) and all seven
+[feather tract fields](#feather-tract-codes) are blank. Preserve the age
+and both criteria. Leave missing observations unset.
+
+[MAPS, printed pp. 49–50](../../resources/MAPSManual25.pdf#page=55)
+requires an entry in at least one of the seven fields. `Non-Feath` alone
+cannot satisfy this check. A feather code of `U` counts as an examination.
+An invalid code remains a row error. Recheck after correction.
+
+A bird aged by molt limit need not have `L` in a feather field. For
+example, `J` in `P covs` and `F` in `S covs` can indicate a limit
+[between tracts](../../resources/MAPSManual25.pdf#page=69).
+
+### Adults aged more specifically than AHY
+
+**Warning** — On a capture, the resolved [age](#age-field-age) is
+`SY`, `ASY`, `TY` or `ATY` and all eight Molt Limits & Plumage fields
+are blank. Preserve the age and leave the observations unset.
+
+[MAPS, printed p. 50](../../resources/MAPSManual25.pdf#page=56) requires
+at least one entry for these ages. A valid `Non-Feath` code alone
+satisfies this age check, as does `U` in any of the eight fields.
+
+If the [`L` or `P` check](#molt-limit-or-plumage-cited-for-aging) also
+finds missing observations, show one warning explaining both reasons.
+For example, a bird aged `SY` by `P` needs a recorded observation for its
+age, and the plumage criterion requires that observation in one of the
+seven feather fields.
+
+### Second-year birds aged by molt limit
+
+**Warning** — On a capture with resolved [age](#age-field-age) `SY`,
+`L` (molt limit) is the only distinct [How Aged](#how-aged-field-how-aged)
+criterion. Preserve the age and the recorded criteria in their original
+order. [MAPS, printed p. 50](../../resources/MAPSManual25.pdf#page=56)
+requires another criterion to explain how the bander ruled out `HY`.
+
+Check after resolving both criteria. Accept a different criterion in
+either position. For example, `L` with `P` and `P` with `L` both qualify.
+If the operator [retains duplicate criteria](#duplicate-aging-criteria),
+two entries of `L` still count as only one criterion.
 
 ## Session date ([field-session-date](../../../packages/shared/fields.md#field-session-date))
 

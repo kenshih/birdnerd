@@ -19,6 +19,7 @@ export interface LexiconEntry {
 
 export const LEXICON: LexiconEntry[] = [
   // ── Feather tracts ──────────────────────────────────────────────────────────
+  // term-primary-coverts
   {
     term: 'Primary Coverts',
     abbreviation: 'P Covs',
@@ -26,6 +27,8 @@ export const LEXICON: LexiconEntry[] = [
     category: 'feather_tract',
     seeAlso: ['Primaries', 'Molt limits'],
   },
+  // MAPS groups more than G Covs. @see packages/shared/fields.md#field-molt-limits-secondary-coverts
+  // term-secondary-coverts
   {
     term: 'Secondary Coverts',
     abbreviation: 'S Covs',
@@ -34,12 +37,14 @@ export const LEXICON: LexiconEntry[] = [
     category: 'feather_tract',
     seeAlso: ['Secondaries', 'Molt limits'],
   },
+  // term-alula
   {
     term: 'Alula',
     definition: 'Small group of feathers attached to the first digit (thumb) of the wing. An accessory wing tract examined for molt limits, especially in species that replace it independently.',
     category: 'feather_tract',
     seeAlso: ['Molt limits'],
   },
+  // term-primaries
   {
     term: 'Primaries',
     abbreviation: 'PP',
@@ -55,6 +60,7 @@ export const LEXICON: LexiconEntry[] = [
     category: 'feather_tract',
     seeAlso: ['Secondary Coverts', 'FF Molt'],
   },
+  // term-tertials
   {
     term: 'Tertials',
     abbreviation: 'Tert',
@@ -62,6 +68,7 @@ export const LEXICON: LexiconEntry[] = [
     category: 'feather_tract',
     seeAlso: ['Secondaries', 'Molt limits'],
   },
+  // term-rectrices
   {
     term: 'Rectrices',
     abbreviation: 'Rec',

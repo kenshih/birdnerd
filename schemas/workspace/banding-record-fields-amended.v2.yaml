@@ -28,15 +28,15 @@ properties:
       ff_molt: *nullable_string # @see packages/shared/fields.md#field-flight-feather-molt
       ff_wear: *nullable_string # @see packages/shared/fields.md#field-flight-feather-wear
       juv_body_plumage: *nullable_string # @see packages/shared/fields.md#field-juvenile-body-plumage
-      molt_limits_p_covs: *nullable_string
-      molt_limits_s_covs: *nullable_string
+      molt_limits_p_covs: *nullable_string # @see packages/shared/fields.md#field-molt-limits-primary-coverts
+      molt_limits_s_covs: *nullable_string # @see packages/shared/fields.md#field-molt-limits-secondary-coverts
       molt_limits_alula: *nullable_string
-      molt_limits_pp: *nullable_string
+      molt_limits_pp: *nullable_string # @see packages/shared/fields.md#field-molt-limits-primaries
       molt_limits_ss: *nullable_string # @see packages/shared/fields.md#field-molt-limits-secondaries
-      molt_limits_tert: *nullable_string
-      molt_limits_rec: *nullable_string
-      molt_limits_body_plum: *nullable_string
-      molt_limits_non_feather: *nullable_string
+      molt_limits_tert: *nullable_string # @see packages/shared/fields.md#field-molt-limits-tertials
+      molt_limits_rec: *nullable_string # @see packages/shared/fields.md#field-molt-limits-rectrices
+      molt_limits_body_plum: *nullable_string # @see packages/shared/fields.md#field-molt-limits-body-plumage
+      molt_limits_non_feather: *nullable_string # @see packages/shared/fields.md#field-molt-limits-non-feather
       wing: &nullable_number { oneOf: [{ type: number }, { const: null }] }
       tail: *nullable_number
       tarsus: *nullable_number

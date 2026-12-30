@@ -301,7 +301,14 @@ export const DISPOSITION_CODES: CodeOption[] = [
 /**
  * codes-molt-limits — Molt Limits & Plumage choices shared across tracts.
  * See the secondaries example for the known M and X label discrepancies.
+ * @see packages/shared/fields.md#field-molt-limits-primary-coverts
+ * @see packages/shared/fields.md#field-molt-limits-secondary-coverts
+ * @see packages/shared/fields.md#field-molt-limits-primaries
  * @see packages/shared/fields.md#field-molt-limits-secondaries
+ * @see packages/shared/fields.md#field-molt-limits-tertials
+ * @see packages/shared/fields.md#field-molt-limits-rectrices
+ * @see packages/shared/fields.md#field-molt-limits-body-plumage
+ * @see packages/shared/fields.md#field-molt-limits-non-feather for the J, N, U subset.
  */
 export const MOLT_LIMITS_CODES: CodeOption[] = [
   { code: 'J', label: 'Juvenal' },
