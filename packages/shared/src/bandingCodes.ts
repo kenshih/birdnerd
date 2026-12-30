@@ -22,6 +22,10 @@ export const AGE_CODES: CodeOption[] = [
   { code: 'U', label: 'Unknown' },
 ]
 
+/**
+ * codes-sex — Current Field choices for sex determination.
+ * @see packages/shared/fields.md#field-sex
+ */
 export const SEX_CODES: CodeOption[] = [
   { code: 'M', label: 'Male' },
   { code: 'F', label: 'Female' },
@@ -54,6 +58,10 @@ export const HOW_AGED_CODES: CodeOption[] = [
   { code: 'OT', label: 'Other' },
 ]
 
+/**
+ * codes-how-sexed — Current Field choices for both sexing criteria.
+ * @see packages/shared/fields.md#field-how-sexed
+ */
 export const HOW_SEXED_CODES: CodeOption[] = [
   { code: 'BP', label: 'Brood Patch' },
   { code: 'CC', label: 'Cloacal Characters' },

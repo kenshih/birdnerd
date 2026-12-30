@@ -490,6 +490,188 @@ value alongside the fate. The operator must resolve the discrepancy
 or exclude the row. Never clear WRP or reclassify the row automatically.
 If the code is also unrecognized, report the row error as well.
 
+## Sex ([field-sex](../../../packages/shared/fields.md#field-sex))
+
+For bird captures, keep the letter code or convert its [MAPS numeric
+equivalent](../../resources/MAPSManual25.pdf#page=57) to the same letter
+without warning. This includes [the station's `X` values](../../resources/master-banding-data-workbook.md#sex-and-how-sexed)
+even though Field's selector omits that code.
+
+| Sex in CSV | Import as | Meaning |
+| --- | --- | --- |
+| `M` or `4` | `M` | Male |
+| `F` or `5` | `F` | Female |
+| `U` or `0` | `U` | Attempted but indeterminable |
+| `X` or `9` | `X` | Not attempted |
+
+**Row error** — Any other nonblank `Sex` value requires correction or
+exclusion of the row.
+
+**Warning** — A bird capture has a blank `Sex`. Leave it unset and
+preserve any valid [sexing criteria](#how-sexed-field-how-sexed) in
+their recorded order. Never infer sex from a criterion. For example,
+keep `C` (cloacal protuberance) without filling in `M`. This combination
+triggers only the missing-Sex warning. Other validation rules still apply.
+
+### Sex and sexing criteria on lost or destroyed bands
+
+Once the [band's fate](#capture-code-and-band-fate-field-capture-code)
+is established, leave sex and both sexing criteria unset without warning
+when all four cells are blank or when they match this [workbook pattern](../../resources/master-banding-data-workbook.md#sex-and-how-sexed).
+
+| Sex | How Sexed IBP | How Sexed BBL | How Sexed IBP 2 |
+| --- | --- | --- | --- |
+| blank | blank | `NA` | blank |
+
+**Review required** — Any other combination may indicate a misclassified
+capture. Show the reported fate and all four cells together. The operator
+must resolve the discrepancy or exclude the row. Never discard the
+sexing data or reclassify the row automatically.
+
+## How Sexed ([field-how-sexed](../../../packages/shared/fields.md#field-how-sexed))
+
+For bird captures, use `How Sexed IBP` as the authoritative primary
+criterion when supplied. Use `How Sexed BBL` to cross-check that same
+criterion. If the BBL cell is blank, keep a valid primary IBP criterion
+without warning, as in the [June captures](../../resources/master-banding-data-workbook.md#sex-and-how-sexed).
+Keep `How Sexed IBP 2` as the secondary criterion.
+
+Accept the nine [MAPS How Sexed codes](../../resources/MAPSManual25.pdf#page=57)
+in both `How Sexed IBP` and `How Sexed IBP 2`. The [field mappings](../../../packages/shared/field-mappings.csv)
+include `J` (juvenile plumage) even though the [workbook formula](../../resources/master-banding-data-workbook.md#sex-and-how-sexed)
+has no BBL conversion for it.
+
+**Row error** — Any other nonblank code in either IBP column requires
+correction or exclusion of the row. Identify the offending column and
+value. Never discard an invalid second criterion to import the first.
+
+MAPS explicitly excludes `S` (skull), `L` (molt limit), `M` (molt) and
+`F` (feather wear). The workbook's conversion of `F` to `FF` does not
+make `F` valid. Likewise, `U` is a valid [Sex](#sex-field-sex) code
+but is invalid in either IBP criterion column.
+
+### How Sexed BBL
+
+Accept the 11 codes in the [`master-import` mapping](../../../packages/shared/field-mappings.csv)
+for `How Sexed BBL`. Preserve `CC` as recorded. Its [meaning remains
+unresolved](../../../packages/shared/fields.md#field-how-sexed), so do not
+translate it to `CL` or infer an IBP criterion from it.
+
+**Row error** — Report `BO`, `DN`, `FF`, `FS`, `IC`, `LL` and `RC` as
+unsupported How Sexed BBL codes. The [workbook lookup table](../../resources/master-banding-data-workbook.md#sex-and-how-sexed)
+includes these seven codes, but v1 rejects the row even if both IBP
+criteria are valid. Require correction or exclusion. Never drop or
+substitute the unsupported code to import the row.
+
+**Row error** — Report any other nonblank value outside the 11 mapped
+codes as unrecognized, including [`FALSE` from the workbook formula](../../resources/master-banding-data-workbook.md#sex-and-how-sexed).
+Require correction or exclusion. Never clear the value automatically.
+For example, when `How Sexed IBP` is `U` and `How Sexed BBL` is `FALSE`,
+flag both cells on the same row.
+
+### Blank How Sexed IBP
+
+When `How Sexed IBP` is blank and a supported `How Sexed BBL` code
+identifies exactly one equivalent IBP criterion, use that criterion
+without warning. Examples include `BP` → `B` (brood patch), `EY` → `E`
+(eye color) and `WL` → `W` (wing length).
+
+Keep [`CC` unchanged](#how-sexed-bbl). For `NA` or a blank BBL cell,
+apply the [missing sexing criteria rules](#missing-sexing-criteria).
+
+**Review required** — For any other supported BBL code with multiple
+possible IBP equivalents or none, the operator must explicitly retain
+the BBL code, supply an IBP criterion supported by the source or exclude
+the row. For example, `PL` alone cannot establish whether the bander
+used juvenile plumage (`J`) or other plumage (`P`).
+
+### Missing sexing criteria
+
+When `How Sexed IBP` is blank and `How Sexed BBL` is blank or `NA`,
+leave the primary criterion unset. The [workbook formula](../../resources/master-banding-data-workbook.md#sex-and-how-sexed)
+can generate `NA` from a blank IBP cell. Preserve [Sex](#sex-field-sex)
+independently. For example, keep `U` even when the BBL cell says `NA`.
+
+If `How Sexed IBP 2` is also blank, leave both criteria unset. Missing
+criteria alone do not block import. For bird captures, use the
+[normalized Sex](#sex-field-sex) to determine the preview outcome.
+
+| Sex | Preview outcome when both criteria are missing |
+| --- | --- |
+| `M` or `F` | **Warning** — Keep the recorded sex and report the missing sexing criterion. |
+| `U` or `X` | Keep the code without a missing-criterion warning. |
+| Blank | Report only the missing-Sex warning. |
+
+### Other sexing criterion without a note
+
+**Warning** — Either resolved sexing criterion is `O` (Other) and
+`Note` is empty or contains only whitespace. Keep the criterion and
+flag the missing explanation. [MAPS, printed p. 51](../../resources/MAPSManual25.pdf#page=57)
+requires an explanatory note. Import checks only that text is present.
+
+### Sex conflicts with a sexing criterion
+
+[MAPS, printed p. 51](../../resources/MAPSManual25.pdf#page=57) associates
+cloacal protuberance with adult males and brood patch with adult females.
+
+**Warning** — Flag the following conflicts when the criterion appears
+in either position. Apply this check after resolving the criteria.
+
+| Normalized Sex | Conflicting criterion |
+| --- | --- |
+| `F` | `C` (cloacal protuberance) |
+| `M` | `B` (brood patch) |
+
+Show the conflict and preserve both the recorded sex and the criteria.
+Never change either automatically.
+
+### Unknown sex with recorded criteria
+
+When [Sex](#sex-field-sex) resolves to `U` (attempted but indeterminable),
+keep `U` and any valid sexing criteria in their recorded order. The
+combination alone requires no warning. For example, keep `U` and the
+primary criterion `C` for the [captures with `C` / `CL`](../../resources/master-banding-data-workbook.md#sex-and-how-sexed).
+
+### Recorded criteria when sex determination was not attempted
+
+**Review required** — [Sex](#sex-field-sex) resolves to `X` (source
+`X` or `9`) and the row includes a primary or secondary sexing criterion.
+Show all four source cells. The operator must resolve the conflict or
+exclude the row. Never change `X` to `U` or discard a criterion automatically.
+
+With both IBP cells blank, a blank or `NA` in `How Sexed BBL` counts as
+[missing criteria](#missing-sexing-criteria). Keep `X` without warning
+or review in that case.
+
+### Secondary sexing criterion without a primary
+
+**Review required** — `How Sexed IBP 2` contains a valid criterion,
+`How Sexed IBP` is blank and `How Sexed BBL` is blank or `NA`.
+The operator must supply the missing primary criterion, explicitly
+move the secondary criterion to the first position or exclude the row.
+Never reorder the criteria automatically.
+
+### Duplicate sexing criteria
+
+**Review required** — The resolved primary criterion and `How Sexed IBP 2`
+identify the same criterion. The operator may correct or remove the
+duplicate, explicitly retain both entries or exclude the row.
+
+For example, `C` and `CL` in the primary columns describe one assessment.
+A second `C` in `How Sexed IBP 2` triggers review.
+
+### Conflicting primary sexing criteria
+
+**Review required** — Both primary codes are recognized but indicate
+different criteria. Show both codes and their meanings. Propose the
+`How Sexed IBP` criterion. The operator must explicitly confirm it,
+correct the conflict or exclude the row.
+
+For example, `C` (cloacal protuberance) corresponds to [`CL` in the
+workbook](../../resources/master-banding-data-workbook.md#sex-and-how-sexed).
+If `How Sexed BBL` contains `PL` (plumage) instead, propose `C` and
+require review.
+
 ## Session date ([field-session-date](../../../packages/shared/fields.md#field-session-date))
 
 Read `Month`, `Day` and `Year` together on every row, including lost and

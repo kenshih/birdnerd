@@ -24,6 +24,8 @@ const HOW_AGED_IBP_TO_BBL: Record<string, string> = {
   C: 'CL', S: 'SK', P: 'PL', F: 'FF', L: 'LP', I: 'MB', M: 'MR', O: 'OT', J: 'PL',
   BP: 'BP', CC: 'CC', EG: 'EG', EY: 'EY', FB: 'FB', IC: 'IC', NA: 'NA', NF: 'NF', NL: 'NL', NN: 'NN', RC: 'RC',
 }
+// The legacy importer only uses this table for the secondary criterion.
+// @see packages/shared/fields.md#field-how-sexed
 const HOW_SEXED_IBP_TO_BBL: Record<string, string> = {
   B: 'BP', C: 'CL', P: 'PL', E: 'EY', O: 'OT',
   CC: 'CC', EG: 'EG', MB: 'MB', NA: 'NA', TL: 'TL', WL: 'WL',
@@ -272,6 +274,7 @@ export function buildImportPlan(parsed: ParsedSheet): ImportPlan {
       bandNumber: bn?.formatted,
       speciesCode,
       age: mapAge(get('Age NUMBER'), get('Age')),
+      // @see packages/shared/fields.md#field-sex
       sex: blankIfEmpty(get('Sex')),
       howAged,
       howAged2,

@@ -17,7 +17,8 @@ const HOW_AGED_BBL_TO_IBP: Record<string, string> = {
   'NF': 'NF', 'NL': 'NL', 'NN': 'NN', 'RC': 'RC',
 }
 
-// How Sexed: app stores BBL 2-letter → IBP single-letter for MASTER export
+// IBP export passes through several two-letter BBL codes unchanged.
+// @see packages/shared/fields.md#field-how-sexed
 const HOW_SEXED_BBL_TO_IBP: Record<string, string> = {
   'BP': 'B', 'CL': 'C', 'PL': 'P', 'EY': 'E', 'CC': 'CC',
   'EG': 'EG', 'MB': 'MB', 'NA': 'NA', 'TL': 'TL', 'WL': 'WL', 'OT': 'OT',

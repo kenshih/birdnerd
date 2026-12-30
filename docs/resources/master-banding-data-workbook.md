@@ -116,6 +116,83 @@ December 2024, have `1` / `AHY`.
 nine captures with this code, all aged `2` / `HY`. One was in August
 2025 and eight were in October 2025.
 
+### Sex and How Sexed
+
+`LOOKUPS!B15:B17` lists `M`, `F` and `U`. The `Sex` column also contains
+`X` at `MASTER!N27`. [MAPS, printed pp. 50–51](MAPSManual25.pdf#page=56)
+distinguishes `X` (not attempted) from `U` (attempted but indeterminable).
+
+| CSV snapshot | Bird captures | M | F | U | X | Blank |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `MASTER-BANDING-DATA.csv` | 330 | 86 | 48 | 191 | 1 | 4 |
+| June 11, 2026 | 465 | 144 | 69 | 247 | 1 | 4 |
+
+Neither snapshot contains numeric sex codes. All lost and destroyed
+bands have a blank `Sex` in both snapshots.
+
+The formula in `MASTER!P2` can produce `NA` from a blank `How Sexed IBP`
+without consulting `Sex`. In both snapshots, every capture with a blank
+primary IBP criterion also has a blank secondary criterion. The June 11,
+2026 snapshot contains 253 such captures.
+
+| Sex | How Sexed BBL is `NA` | How Sexed BBL is blank |
+| --- | ---: | ---: |
+| `M` | 1 | 0 |
+| `F` | 2 | 0 |
+| `U` | 243 | 2 |
+| `X` | 1 | 0 |
+| Blank | 4 | 0 |
+
+Each snapshot also contains two captures with `Sex` = `U`, primary
+criteria `C` / `CL` and a blank `How Sexed IBP 2`. The one capture with
+`Sex` = `X` in each snapshot has both IBP criteria blank and `NA` in
+`How Sexed BBL`.
+
+In each snapshot, two lost bands have `NA` in `How Sexed BBL` with
+`Sex` and both IBP criteria blank. All other lost and destroyed bands
+have all four cells blank.
+
+The note on `MASTER!P1` and formula in `P2` map `F` to `FF` and omit
+`J`. [MAPS, printed p. 51](MAPSManual25.pdf#page=57) excludes `F`
+(feather wear) from How Sexed and includes `J` (juvenile plumage).
+At `MASTER!O185`, the primary IBP criterion is `U`. The conversion
+formula in `P185` has no match for `U` and its last `IF` omits the
+fallback value. Excel returns the Boolean `FALSE`, which appears as
+the text `FALSE` in the CSV's `How Sexed BBL` column. The separate
+`Sex` cell contains `F` (female).
+
+Each CSV snapshot contains three captures outside the MAPS How Sexed
+code list. One has `U` / `FALSE` in the primary IBP / BBL columns. The
+other two have `C` / `CL` with `F` or `L` in `How Sexed IBP 2`.
+
+Three captures in the June 11, 2026 snapshot have a valid `How Sexed IBP`
+criterion and a blank `How Sexed BBL`. The IBP codes are `C`, `P` and `O`,
+each occurring once. The earlier snapshot has no such captures.
+
+Six June captures use `O` (Other) for How Sexed. Two of the four with
+primary `O` and one of the two with secondary `O` have a blank `Note`.
+
+The [new-band upload template](#new-bandings) lists 18 How Sexed codes
+in `LOOKUPS!B64:B81`. Seven are absent from [Field's choices](../../packages/shared/src/bandingCodes.ts)
+(`HOW_SEXED_CODES`). Neither CSV snapshot uses any of these seven in
+`How Sexed BBL`.
+
+| Code | Workbook meaning |
+| --- | --- |
+| `BO` | Behavioral observation |
+| `DN` | DNA/chromosome analysis |
+| `FF` | Flight feathers (remiges), condition or color |
+| `FS` | Feather shape (primaries or tail) |
+| `IC` | Inconclusive, conflicting |
+| `LL` | Laparotomy/laparoscopy |
+| `RC` | Sexed upon recapture |
+
+`LOOKUPS!B66:D66` defines `CC` as “Combination of characteristics/measurements.”
+The comment says to describe in Remarks the characteristics or measurements
+that would be insufficient individually. The next row lists `CL` (Cloaca).
+The note on `MASTER!P1` and the formula in `P2` translate MAPS `C` to
+`CL`. Neither CSV snapshot contains `CC` in `How Sexed BBL`.
+
 ### Blank capture times
 
 | CSV snapshot | Bird captures with blank time | Lost or destroyed bands with blank time |
@@ -152,6 +229,13 @@ Both Age dropdowns allow an empty cell in Excel. Whether the BBL portal
 accepts an upload with an empty Age remains unverified.
 
 ### New bandings
+
+`READ ME!A2:A6` identifies the 2023-07-20 USGS Bird Banding Lab upload
+template and gives the Bander Portal address. `READ ME!B17` directs
+readers to the lookup worksheets for code definitions. The note on
+`BBL UPLOAD!J1` (How Sexed) points to those definitions, and the dropdown
+for `J2:J2993` uses `LOOKUPS!B64:B81`. This copy gives no separate
+citation for the definition of `CC`.
 
 `BBL UPLOAD` has 58 columns. The note on G1 requests an alphabetic age code.
 The validation list for G2:G2993 points to `LOOKUPS!B3:B10`, which contains

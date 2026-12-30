@@ -202,6 +202,26 @@ question is still open, say so.
   - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) ignores the primary IBP code and copies the BBL code without validating it. The [legacy tests](../../apps/field/src/utils/masterSheetImport.test.ts) show that an unrecognized second criterion such as `Z` triggers a warning and is discarded.
   - `ibp-export` — Field currently offers only `PL` for plumage. The [legacy round trip](../../docs/resources/round-trip-findings.md#minor-differences-from-translating-between-the-ibp-and-bbl-code-systems) changed five `J` values to `P`. How should IBP export handle existing `PL` records when the original criterion is unknown?
 
+### field-how-sexed
+
+**How Sexed** records the criteria the bander used to determine the bird's sex at capture.
+
+- **Citation Source** — [MAPS Manual 2025, printed p. 51](../../docs/resources/MAPSManual25.pdf#page=57), HOW SEXED.
+- **Entity Field** — [`banding-record.*.fields.how_sexed` and `how_sexed_2`](../../schemas/workspace/banding-record-created.v2.yaml), primary and secondary criteria.
+- **Value Domain** — Up to two criteria in order of importance. MAPS distinguishes juvenile plumage from other plumage and requires an explanatory note for Other. See [`codes-how-sexed`](src/bandingCodes.ts) (`HOW_SEXED_CODES`) for Field's current choices.
+- **Decisions**
+  - [Storage strategy](../../docs/apps/field/tech-specifications.md#ibp-vs-bbl-storage-strategy) — Prefer IBP codes for both criteria when they preserve the observation. Keep supported BBL codes without a lossless equivalent and continue to read historical BBL-coded records. Derive agency codes at export.
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#how-sexed-field-how-sexed) uses the nine MAPS criteria in both IBP columns, including juvenile plumage (`J`) and excluding feather wear (`F`) despite the [workbook conversion](../../docs/resources/master-banding-data-workbook.md#sex-and-how-sexed).
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#how-sexed-bbl) accepts the 11 [mapped BBL codes](field-mappings.csv), preserving `CC` unchanged. Any other nonblank value is a row error, including the seven unsupported workbook codes and `FALSE`.
+- **Open Issues**
+  - [Issue #42](https://github.com/kenshih/birdnerd/issues/42) tracks code reconciliation and the transition to IBP storage across entry, import, validation, historical records and exports.
+  - `master-import` — Which of the [workbook codes](../../docs/resources/master-banding-data-workbook.md#sex-and-how-sexed) missing from Field (`BO`, `DN`, `FF`, `FS`, `IC`, `LL`, `RC`) should BirdNerd support, and how should it represent them? The legacy importer passes all seven through without validation.
+  - What does `CC` mean in BBL How Sexed? The [station's copy of the BBL upload template](../../docs/resources/master-banding-data-workbook.md#sex-and-how-sexed) says “Combination of characteristics/measurements.” [Field](src/bandingCodes.ts) labels it “Cloacal Characters.” [MAPS, printed p. 51](../../docs/resources/MAPSManual25.pdf#page=57) defines `C` (cloacal protuberance), which the workbook converts to `CL`. MAPS gives no definition for BBL `CC`. Verify the meaning against an official BBL source before assigning an IBP equivalent or reinterpreting existing records.
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) reads the primary criterion only from BBL. When BBL is blank, it leaves the criterion unset even if IBP supplies a valid code, as in [three June captures](../../docs/resources/master-banding-data-workbook.md#sex-and-how-sexed). It warns and drops secondary codes missing from its conversion table, including valid `J`, `I`, `W` and `T`.
+  - `master-import` — The [legacy test for `FALSE`](../../apps/field/src/utils/masterSheetImport.test.ts) expects a warning and a blank BBL criterion. The importer passes other unrecognized BBL values through unchanged.
+  - [Field validation](../../apps/field/src/utils/validation.ts) checks for a missing note with BBL `OT` in either position. It does not recognize IBP `O` for the [same check](../../docs/apps/field/master-sheet-import.md#other-sexing-criterion-without-a-note).
+  - `ibp-export` — [IBP export](../../apps/field/src/utils/agencyExport.ts) writes some two-letter codes directly into the IBP columns, including `MB`, `WL`, `TL` and `OT`.
+
 ### field-molt-limits-secondaries
 
 **Molt Limits – Secondaries** records plumage in the secondary flight feathers, excluding tertials and secondary coverts.
@@ -213,6 +233,19 @@ question is still open, say so.
   - `master-import` — Does the master sheet allow the full MAPS set, including `X`? The [2026 summary](../../docs/resources/research-banding-codes-reconciliation.md#4-molt-limits--plumage) omits `X` from Molt Limits & Plumage.
   - `ibp-export` — The `SS` mapping uses the MAPS paper protocol. Confirm whether the electronic submission format imposes additional restrictions.
   - [BirdNerd labels](../../docs/resources/research-banding-codes-reconciliation.md#real-inconsistencies-need-attention) `M` as “Molt” and `X` as “Mixed Formative & Alternate”. MAPS defines them as “Mixed” and “Auxiliary preformative” (p. 62).
+
+### field-sex
+
+**Sex** records the result of sex determination at capture.
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 50–51](../../docs/resources/MAPSManual25.pdf#page=56), SEX.
+- **Entity Field** — [`banding-record.*.fields.sex`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — Male, female, indeterminable after an attempt, or determination not attempted. A blank means no result was recorded. See [`codes-sex`](src/bandingCodes.ts) (`SEX_CODES`) for Field's current choices.
+- **Decisions**
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#sex-field-sex) preserves the distinction between `U` (indeterminable), `X` (not attempted) and blank.
+- **Open Issues**
+  - [Field bug #43](https://github.com/kenshih/birdnerd/issues/43) — The [Sex selector](../../apps/field/src/pages/OperationalWorkspacePage.tsx) omits `X` (not attempted). Both [station CSVs](../../docs/resources/master-banding-data-workbook.md#sex-and-how-sexed) contain it and the [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) preserves it.
+  - `master-import` — The legacy importer copies any nonblank `Sex` value unchanged and gives no warning for a blank on a capture. V1 converts numeric equivalents to letters, flags unrecognized values as row errors and warns about missing sex on captures.
 
 ### field-species
 

@@ -158,9 +158,9 @@ reconsider it before any shared contract is frozen.
 - [**how_aged**](../../../packages/shared/fields.md#field-how-aged) (optional string, primary aging criterion)
 - [**how_aged_2**](../../../packages/shared/fields.md#field-how-aged) (optional string, secondary aging criterion)
 - [**wrp**](../../../packages/shared/fields.md#field-wrp) (optional string, molt cycle code)
-- **sex** (enum: M, F, U)
-- **how_sexed** (string, 18-code set)
-- **how_sexed2** (string, nullable)
+- [**sex**](../../../packages/shared/fields.md#field-sex) (optional string, sex determination at capture)
+- [**how_sexed**](../../../packages/shared/fields.md#field-how-sexed) (optional string, primary sexing criterion)
+- [**how_sexed_2**](../../../packages/shared/fields.md#field-how-sexed) (optional string, secondary sexing criterion)
 - **Condition fields:** skull, brood_patch, cloacal_protuberance, fat, body_molt, ff_molt, ff_wear, juv_body_plumage (all enums)
 - **Molt Limits fields** — p_covs, s_covs, alula, pp, [ss](../../../packages/shared/fields.md#field-molt-limits-secondaries), tert, rec, body_plum, non_feather (optional string codes per tract)
 - **Morphometrics:** wing, tail (mm, whole), tarsus (mm, ##.##), exposed_culmen (mm, ##.##), other_measurement (mm, ##.##), body_mass (g, ##.#)
@@ -248,8 +248,19 @@ the recorded meaning. Continue to read existing BBL-coded records. An
 existing `PL` means plumage without a known subtype. Never infer `J` or
 `P` from `PL` alone.
 
+For [How Sexed](../../../packages/shared/fields.md#field-how-sexed), preserve
+criterion order in `how_sexed` and `how_sexed_2`. Prefer IBP when the code
+preserves the recorded meaning, including the distinction between juvenile
+plumage (`J`) and other plumage (`P`). Retain supported BBL codes without
+a lossless equivalent, including `CC` while its meaning remains unresolved.
+Continue to read historical BBL-coded records. Derive agency-specific
+values at export without guessing the subtype of an existing `PL`.
+
 Current Field choices and exports still use BBL codes internally for
-both aging criteria. The export table below describes that implementation.
+both aging and sexing criteria. The export table below describes that
+implementation. [Issue #40](https://github.com/kenshih/birdnerd/issues/40)
+tracks the How Aged transition and [issue #42](https://github.com/kenshih/birdnerd/issues/42)
+tracks How Sexed.
 
 ### Agency Export Formats
 
@@ -328,10 +339,10 @@ rules.
 All imported from MASTER BANDING DATA.xlsx → LOOKUPS sheet:
 
 - [**Age codes**](../../../packages/shared/fields.md#field-age) (`AGE_CODES`)
-- **Sex codes** (3 codes)
+- [**Sex codes**](../../../packages/shared/fields.md#field-sex) (`SEX_CODES`, currently missing MAPS `X`)
 - [**Capture Code**](../../../packages/shared/fields.md#field-capture-code) (`CAPTURE_STATUS_CODES`)
 - [**How Aged**](../../../packages/shared/fields.md#field-how-aged) (`HOW_AGED_CODES`)
-- **How Sexed** (11 codes: BP, CC, CL, EG, EY, MB, NA, PL, TL, WL, OT)
+- [**How Sexed**](../../../packages/shared/fields.md#field-how-sexed) (`HOW_SEXED_CODES`)
 - **Bird Status** (300, 301, 318, 319, 333, 334, 380, 500, 700, "---", Other)
 - **How Captured** (25 methods)
 - [**WRP Molt Cycle**](../../../packages/shared/fields.md#field-wrp) (`WRP_CODES`, a subset of the [workbook codes](../../resources/master-banding-data-workbook.md#wrp) plus Other)
