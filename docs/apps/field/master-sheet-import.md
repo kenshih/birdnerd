@@ -13,8 +13,8 @@ The rules below specify when each outcome applies.
 | Outcome | Effect on import |
 | --- | --- |
 | **File error** | Reject the entire file before importing any rows. Identify the problem in preview. |
-| **Row error** | The operator must correct the data or exclude the row. The corrected row must pass validation before approval. |
-| **Review required** | The operator must explicitly resolve an ambiguity or conflict before approving the affected rows, or exclude them. |
+| **Row error** | Correct the source sheet or Workspace data outside import and preview again, or exclude the row. The operator cannot override the error. |
+| **Review required** | The data may be valid. The operator must choose among valid matches or interpretations without editing the data, or exclude the affected rows. |
 | **Warning** | The operator may approve the row without changing the flagged value. |
 | **Already recorded** | [Report the matching Records](#repeat-import-outcomes) and skip the matching rows without appending Events. |
 
@@ -26,6 +26,11 @@ or exclude the row.”
 Number logical CSV rows starting with the header as row 1. A
 [quoted cell](#csv-quoting) can span several lines. For example, if the
 first capture has a two-line note, the next capture is still row 3.
+
+Preview shows problems and accepts choices and exclusions. It cannot
+edit CSV cells or merge changes into existing Banding Records. For
+example, correct conflicting age codes in the spreadsheet. If two
+Banders share the supplied initials, select the matching Bander in preview.
 
 Revalidate corrections. A warning never overrides a row error or
 pending review. Blocked or excluded rows cannot create or amend
@@ -163,8 +168,8 @@ following the [Event evolution guidance](../../agents/event-evolution.md).
 **V1 import can create Banding Records but never modifies existing ones.**
 Even with operator approval, import cannot amend, deactivate or reactivate
 a Record. A row missing from a later file has no effect on the Record.
-Separate rules govern [Band inventory amendments](#filling-a-missing-inventory-size)
-and [Session crew additions](#session-crew-and-leadership).
+Import leaves [existing Band sizes](#existing-band-with-no-recorded-size)
+unchanged. Separate rules govern [Session crew additions](#session-crew-and-leadership).
 
 The [v1 header](#required-header) has no persistent row identifier.
 Use the filename and logical CSV row number only to locate a row in
@@ -184,6 +189,10 @@ the import would supply, including the resolved Station and Session date.
 When several columns describe one field, compare the resulting value
 once. For example, two rows with `Age NUMBER` = `2` agree on age when
 one has `Age` = `HY` and the other leaves `Age` blank. Both yield `2` (HY).
+
+Validate [Band Size](#band-size-and-number-field-band-size-field-band-number)
+against inventory before matching. Size belongs to the Band, so a size
+warning alone does not prevent an exact Banding Record match.
 
 If the field rules leave a supported field unset, it matches only an
 unset value. Ignore fields outside the v1 format, extra CSV columns and
@@ -460,19 +469,21 @@ even when [`HD` appears on a row](../../resources/master-banding-data-workbook.m
 
 Read `Code IBP`, `Code BBL`, `Species Name` and `ALPHA Code` together.
 
-**Review required** — The values indicate conflicting capture types or
-band fates. Show the conflicting values together so the operator can
-resolve the conflict.
+**Row error** — The values indicate conflicting capture types or
+band fates. Show the conflicting values together. Require the source
+to identify one encounter type or band fate.
 
 - `R` in `Code IBP` indicates a recapture, while `1` in `Code BBL` indicates
   a new banding. Neither code takes precedence.
 - `N` in `Code IBP` indicates a new banding, while `BAND LOST` in
   `Species Name` together with `8` in `Code BBL` indicates a lost band.
-  This conflict requires review even when `ALPHA Code` is blank.
+  This conflict blocks the row even when `ALPHA Code` is blank.
 
-**Review required** — If `Code BBL` is `4` or `8` and `Code IBP`, `Species Name`
-and `ALPHA Code` are all blank, the operator must determine whether the
-row records a bird capture or a lost or destroyed band.
+**Row error** — `Code BBL` is `4` or `8` and `Code IBP`, `Species Name`
+and `ALPHA Code` are all blank. The [workbook](../../resources/master-banding-data-workbook.md#master)
+uses these numbers for destroyed and lost bands, while BirdNerd also
+uses them for [recaptures](research-destroyed-bands.md#the-collision-that-makes-this-a-real-design-decision).
+The source must distinguish a capture from a band fate before inventory matching.
 
 When the row has no conflicting indicators, `D` or `L` in `Code IBP` is
 sufficient to establish the band's fate. A marker in `Species Name` is also
@@ -499,32 +510,40 @@ columns unset without warning.
 - `Status` and `Disposition`
 - [`Feather Pull`](#feather-pull-field-feather-pull)
 
-**Review required** — Any nonblank value in these columns conflicts
+**Row error** — Any nonblank value in these columns conflicts
 with the reported band fate. This includes a score of `0`, a `Skull`
 score of `8` and `U` in any Molt Limits & Plumage field. Even `U` records
 that a bird was examined. Both `000` and `---` in `Status` describe a bird
-and require review on a band-fate row. Show each value alongside the fate.
-The operator must resolve the conflict or exclude the row. Never clear the
-observations or reclassify the row automatically.
+and conflict with a band fate. Show each value alongside the fate.
+Never clear the observations or reclassify the row automatically.
 
 **Row error** — Also flag each value that is invalid for its column.
-For example, `Skull` = `7` or `Status` = `00` on a lost band requires both
-review of the conflict and correction of the invalid value or exclusion
-of the row.
+For example, `Skull` = `7` on a lost band triggers two errors. Report
+the invalid score and the conflict with the band fate.
 
-For [Body Molt](#body-molt-on-lost-or-destroyed-bands) and
-[Flight Feather Molt](#flight-feather-molt-on-lost-or-destroyed-bands),
-check each IBP and BBL pair together. The workbook can generate a BBL
-value even when the IBP cell is blank.
+Apply the separate rules for [age](#age-and-aging-criteria-on-lost-or-destroyed-bands),
+[sex](#sex-and-sexing-criteria-on-lost-or-destroyed-bands),
+[Body Molt](#body-molt-on-lost-or-destroyed-bands) and
+[Flight Feather Molt](#flight-feather-molt-on-lost-or-destroyed-bands).
+Workbook formulas can populate these columns when no bird was examined.
+Also check [WRP](#wrp-on-lost-or-destroyed-bands) and [Net](#net-field-net).
+A valid [Capture Time](#capture-time-field-capture-time) is allowed.
 
 ### Missing capture code
 
-For a bird capture with both `Code IBP` and `Code BBL` blank, preserve the
-blank capture code.
+For a bird capture with both `Code IBP` and `Code BBL` blank, never infer
+a new banding, a recapture or a change in deployment status from the
+Band number alone.
 
-- **Warning** — A band number is present. The number alone cannot establish
-  a new banding, a recapture or a change in deployment status.
-- **Review required** — The [band number is also blank](#missing-band-number).
+- **Warning** — [Inventory matching](#matching-an-existing-band) identifies
+  a managed Band. Associate the Record with that Band and preserve the
+  blank capture code. Report any inventory warnings separately.
+- **Row error** — No Band matches the supplied number. Show the number
+  and ask the operator to correct the spreadsheet or resolve the Band
+  in Field Data → Inventory, then preview again. Otherwise, exclude the
+  row. Never infer that the Band is foreign or offer to receive it for
+  this row.
+- **Row error** — The [band number is also blank](#missing-band-number).
 
 ### New bandings
 
@@ -540,7 +559,7 @@ the other column identifies a new banding.
 
 ### New banding with an unbanded release or mortality
 
-**Review required** — For any of the three [new banding combinations](#new-bandings),
+**Row error** — For any of the three [new banding combinations](#new-bandings),
 flag the row if either condition holds.
 
 - `Status` is `000` or `---`.
@@ -548,15 +567,14 @@ flag the row if either condition holds.
   and bird released bandless).
 
 Show the capture codes, band number, Status and Disposition together.
-The operator must resolve the conflict or exclude the row. Never infer
-death from `000` alone, split the row automatically, mark the Band as
+Never infer death from `000` alone, split the row automatically, mark the Band as
 destroyed or change its deployment status based on these indicators.
 
 For example, `Code IBP` = `N`, `Code BBL` = `1`, `Status` = `300` and
-`Disposition` = `R` require review because the new banding implies
+`Disposition` = `R` block the row because the new banding implies
 deployment while `R` records removal. Also show the independent
-[release Status warning](#release-status-with-a-band-removed). Resolving
-the inventory conflict is required regardless of Status.
+[release Status warning](#release-status-with-a-band-removed). The row
+error applies regardless of Status.
 
 [MAPS, printed pp. 39–40](../../resources/MAPSManual25.pdf#page=45)
 records a death immediately after banding as an unbanded capture and a
@@ -575,8 +593,8 @@ the fourth digit. Check the original cell before matching against inventory.
 Use all nine digits for comparison, including leading zeros. Display the
 number with the hyphen.
 
-**Review required** — For any other nonblank format, the operator must
-review the original value before matching. Never discard other characters,
+**Row error** — Any other nonblank format blocks inventory matching.
+Show the original value. Never discard other characters,
 guess a missing zero or borrow digits from a preceding row. The
 [MAPS paper convention](../../resources/MAPSManual25.pdf#page=46) of writing
 only the last three digits relies on page context that the CSV lacks.
@@ -585,9 +603,9 @@ only the last three digits relies on page context that the CSV lacks.
 | --- | --- |
 | `097212345` | Display `0972-12345` and compare using `097212345`. |
 | `0972-12345` | Use the same nine digits as above. |
-| `97212345` | **Review required** — The eight digits may reflect a lost leading zero. |
-| `097-212345` | **Review required** — The hyphen follows the third digit. |
-| `A097212345` | **Review required** — Preserve the letter. |
+| `97212345` | **Row error** — The eight digits may reflect a lost leading zero. |
+| `097-212345` | **Row error** — The hyphen follows the third digit. |
+| `A097212345` | **Row error** — The letter is outside the supported format. Never strip it. |
 
 ### Missing band number
 
@@ -600,13 +618,47 @@ code columns are blank.
 | --- | --- |
 | Explicitly unbanded bird | Leave the number blank without a missing-number warning. |
 | New banding, recapture, lost band or destroyed band | **Row error** — Supply the correct band number or exclude the row. |
-| Bird capture with no capture code | **Review required** — Never infer that the bird was unbanded. |
+| Bird capture with no capture code | **Row error** — Supply the missing number or identify the bird as unbanded in the source. Never infer an unbanded capture from blanks. |
 
 ### Band number on an unbanded bird
 
-**Review required** — If a row explicitly identifies an unbanded bird
+**Row error** — If a row explicitly identifies an unbanded bird
 and `Band Number` is nonblank, show both values as a conflict. Neither
 takes precedence, even if the number matches a Band in inventory.
+
+### Matching an existing Band
+
+After validating the CSV number, compare all nine digits against
+[normalized Band numbers](../../../packages/banding/src/bandInventory.ts)
+in the target Workspace. Include both active and inactive Bands.
+Use the selected Band's ID and number for the
+[managed selection](../../adr/0018-operational-event-catalog.md#inventory-and-band-selection).
+If the only match is active, use it without a matching warning.
+
+**Row error** — Two or more active Bands match the same normalized
+number. Show the conflicting inventory entries and their Band IDs.
+Resolve the [Band-Number Conflict](../../../CONTEXT.md#band-number-conflict)
+in Field Data → Inventory by correcting or deactivating the incorrect
+entry, then preview again. Otherwise, exclude the affected rows.
+Preview cannot select among the competing IDs or offer to receive
+another Band with that number.
+
+**Warning** — Exactly one active Band and one or more inactive Bands
+match. Use the active Band. Show the selected Band and identify each
+inactive match in preview. Leave the inactive Bands unchanged. Compare
+the CSV size only with the selected Band's size.
+
+**Row error** — One or more inactive Bands match and no active Band
+matches. Show the inactive entries. Verify the number in the source and
+check Field Data → Inventory. If a Band was deactivated by mistake,
+reactivate the correct entry there and preview again. Otherwise, correct
+the source or exclude the row. Import cannot select an inactive Band,
+reactivate it or offer a replacement through bulk receipt.
+
+Check [size conflicts](#conflicting-band-sizes), [capture and band-fate
+conflicts](#capture-and-band-fate-conflicts) and [competing new bandings](#competing-new-bandings)
+independently. Apply the [missing inventory rules](#receiving-missing-managed-bands)
+only when neither active nor inactive Bands match.
 
 ### Missing band size
 
@@ -623,29 +675,101 @@ whether to warn. Never infer a size from the species.
 
 **Row error** — A nonblank `Band Size` is absent from
 [`BAND_SIZE_CODES`](../../../apps/field/src/data/codes.ts). Require a recognized
-code before comparing sizes or proposing an inventory amendment. Never
-clear the code automatically or substitute the inventory size.
+code before comparing sizes. Never clear the code automatically or
+substitute the inventory size.
 
 ### Conflicting band sizes
 
-**Review required** — Nonblank sizes for the same Band differ across
-CSV rows or from the matched inventory entry. Show each size and its
-source. The operator decides which size to keep. Neither inventory nor
-CSV row order takes precedence.
+**Row error** — Nonblank sizes for the same Band differ across CSV
+rows or from the matched inventory entry. Show each size with its CSV
+row number or inventory source. Neither inventory nor CSV row order
+takes precedence. Preview cannot override a recorded size.
+
+Verify the Band's size. Correct the spreadsheet or use **Correct** on
+the Band in Field Data → Inventory, then preview again. Otherwise,
+exclude the affected rows.
 
 For example, sizes `0` and `0A` conflict even if one row uses `097212345`
 and the other uses `0972-12345`. A blank adds no conflicting value.
 Apply the [missing size rule](#missing-band-size) to that row.
 
-### Filling a missing inventory size
+### Existing Band with no recorded size
 
-If an existing managed Band has no recorded size and the CSV supplies
-a recognized size, propose a [Band amendment](../../../schemas/workspace/band-fields-amended.v1.yaml)
-in preview. Show the Band number, proposed size and source rows. Propose
-one amendment per Band after resolving any [size conflicts](#conflicting-band-sizes).
+**Warning** — The CSV supplies a recognized size for an existing managed
+Band whose inventory size is blank. Show the Band number and supplied
+size. Import leaves the inventory size unset and stores no copy of the
+size on the Banding Record. [Conflicting CSV sizes](#conflicting-band-sizes)
+still block the affected rows.
 
-The amendment sets only `band_size` and requires explicit operator
-approval. Approving the CSV row alone leaves the inventory size unset.
+For example, “Row 42, Band Size — the CSV reports `1B` for Band
+`0972-12345`. Import will leave its inventory size blank. To record
+`1B`, select **Correct** in Field Data → Inventory, then preview again.”
+
+## Receiving missing managed Bands
+
+When a Band number has no match in Workspace inventory, use the row's
+capture type or band fate to determine the next step. Never infer whether a Band is
+[managed or foreign](../../adr/0018-operational-event-catalog.md#inventory-and-band-selection)
+from its absence in inventory.
+
+### Eligibility for bulk receipt
+
+| [Row classification](#capture-code-and-band-fate-field-capture-code) | Preview outcome when no Band matches |
+| --- | --- |
+| New banding | **Review required** — Eligible for bulk receipt. |
+| Lost or destroyed band | **Review required** — Eligible for bulk receipt. |
+| Recapture | **Row error** — [Resolve outside import](#recapture-with-no-inventory-match). |
+| [Missing capture code](#missing-capture-code) with a Band number | **Row error** — Correct the source or resolve the Band in Inventory before retrying. |
+| Explicitly unbanded bird | N/A. No Band to receive. |
+
+**Receive all** applies only to eligible proposals. It cannot resolve a
+recapture or a row with a missing capture code in the same preview, even
+when another row proposes the same Band number.
+
+### Recapture with no inventory match
+
+**Row error** — Reject the recapture. Show the number and explain how
+to resolve it in Field. Preview cannot receive a Band for this row or
+classify it as foreign.
+
+For example, “Row 42, Band Number — no inventory match for `0972-12345`.
+Verify the number and sync the Workspace. If your Workspace manages this
+Band and it is still missing, receive it in **Field Data → Inventory**,
+then preview the CSV again. If the Band is foreign, exclude this row.
+If the encounter is missing from **Field Data → Records**, enter it there
+using **Foreign recapture**.”
+
+Field stores a foreign number on the [individual Banding Record](../../../schemas/workspace/banding-record-created.v2.yaml).
+Entering a foreign encounter creates no inventory entry for a later import
+to match. Never receive a foreign Band into managed inventory.
+
+### Approving bulk receipt
+
+An [active Contributor or Admin](../../adr/0017-operational-workspace-authority.md)
+can explicitly choose to receive the proposed Bands in bulk.
+
+Show the number of distinct Bands proposed for receipt. Before choosing
+**Receive all**, the operator can inspect each normalized Band number,
+the [size](#missing-band-size) supplied by the CSV and the contributing
+row numbers. Leave the choice unselected by default. A row that depends
+on a proposed bulk receipt cannot proceed without that choice.
+
+Include only rows that could create Records once the operator confirms
+receipt. Rows blocked for other reasons, excluded rows and **Already
+recorded** rows contribute neither a Band nor a size. Recalculate the
+list after exclusions. For example, excluding the last row that needs a
+Band removes its proposed receipt. [Recheck the plan](#rechecking-the-plan)
+if inventory changes before approval.
+
+Selecting **Receive all** changes only the preview. On [atomic approval](#concurrent-approvals),
+append one [`band.received` Event](../../../schemas/workspace/band-received.v1.yaml)
+per new managed Band with its number and recognized size when supplied.
+All approved Records for that Band reference the same new Band ID.
+
+The [v1 header](#required-header) has no Band Type column. Omit
+`band_type` from each receipt without warning. Never infer the type
+from the size or apply the [legacy importer's](../../../apps/field/src/utils/applyMasterImport.ts)
+`Standard` default.
 
 ## Species identification ([field-species](../../../packages/shared/fields.md#field-species))
 
@@ -704,14 +828,11 @@ For example, `9` paired with `U` is a row error. MAPS defines `9` as
 [open question about `9`](../../../packages/shared/fields.md#field-age)
 is resolved, do not convert it to `0`, `U` or blank.
 
-**Review required** — Both codes are recognized but indicate different
-ages. Show both interpretations and propose the age from `Age NUMBER`.
-The operator must explicitly confirm the number, correct it or exclude
-the row.
-
-For example, if `Age NUMBER` is `6` (ASY) and `Age` is `SY` (5), propose
-`6`. If the operator verifies that the bird was SY, correct the number
-to `5` and revalidate the row.
+**Row error** — Both codes are recognized but indicate different ages.
+Show both interpretations and the abbreviation expected for `Age NUMBER`.
+For example, `6` requires `ASY` when the abbreviation is supplied. If the
+source says `6` / `SY`, verify the age and correct the spreadsheet before
+import. If the bird was SY, the correct number is `5`.
 
 When `Age NUMBER` is blank and `Age` contains a recognized abbreviation,
 use the [age key](../../resources/master-banding-data-workbook.md#master)
@@ -747,12 +868,11 @@ when all five cells are blank or when they match this workbook pattern.
 The [workbook formulas](../../resources/master-banding-data-workbook.md#age-and-how-aged)
 can supply `U` (unknown) and `NA` (not attempted) even when no bird was captured.
 
-**Review required** — Any other combination of the five cells on a lost
+**Row error** — Any other combination of the five cells on a lost
 or destroyed band conflicts with the reported fate. For example, a lost
 band with age `6` / `ASY` and primary criterion `P` / `PL` may be a
-misclassified capture. Show the fate and all five cells together. The
-operator must resolve the discrepancy or exclude the row. Never discard
-the aging data or reclassify the row automatically.
+misclassified capture. Show the fate and all five cells together. Never
+discard the aging data or reclassify the row automatically.
 
 ## How Aged ([field-how-aged](../../../packages/shared/fields.md#field-how-aged))
 
@@ -792,13 +912,10 @@ When either resolved criterion is `L` or `P`, check for a
 [recorded feather observation](#molt-limit-or-plumage-cited-for-aging).
 For `SY` aged by `L`, also check for a [second distinct criterion](#second-year-birds-aged-by-molt-limit).
 
-**Review required** — Both primary codes are recognized but indicate
-different criteria. Show both interpretations and propose the IBP
-criterion. The operator must explicitly confirm the IBP code, correct
-the conflict or exclude the row.
-
-For example, `S` (skull) corresponds to `SK` in BBL. If the row pairs
-`S` with `PL` (plumage), propose `S` and require review.
+**Row error** — Both primary codes are recognized but indicate
+different criteria. Show both interpretations and the expected BBL
+code when one exists. For example, if `S` (skull) is paired with `PL`
+(plumage), show that `S` corresponds to `SK`.
 
 ### Missing primary IBP code
 
@@ -807,38 +924,39 @@ identifies exactly one IBP criterion with the same meaning, use that
 criterion without warning. For example, `SK` gives `S` (skull).
 Never guess between [multiple possible source codes](../../resources/master-banding-data-workbook.md#age-and-how-aged).
 
-**Review required** — `How Aged IBP` is blank and the recognized BBL
-criterion has multiple possible IBP sources or no IBP equivalent.
-The operator must choose one of the actions below or exclude the row.
-For `NA`, apply the [missing criterion rules](#missing-aging-criteria)
-instead.
+For `NA`, apply the [missing criterion rules](#missing-aging-criteria).
+For an ambiguous BBL criterion or one without an IBP equivalent, apply
+the following rule according to the [storage used for new Records](tech-specifications.md#ibp-vs-bbl-storage-strategy).
 
-| How Aged BBL | Operator choices |
+| Storage for this criterion | Preview outcome |
 | --- | --- |
-| `PL` | Supply `J` or `P` if the source supports it, or explicitly retain `PL` as plumage of unspecified type. |
-| `OT` | Confirm `O` (Other) or explicitly retain `OT`. Never infer `W`. |
-| No IBP equivalent, e.g. `AM` (auxiliary marker) | Explicitly retain the BBL code or supply an IBP criterion supported by the source. Never discard the BBL observation or invent an equivalent. |
+| BBL | **Warning** — Keep the BBL code unchanged if Field can preserve its meaning. Otherwise report a **Row error**. |
+| IBP | **Row error** — Require a source-supported IBP criterion or exclude the row. Never substitute a BBL code in an IBP field. |
+
+For example, `PL` alone records plumage of unspecified type. With BBL
+storage keep `PL` and warn. After the move to IBP, the source must
+distinguish `J` from `P`. Never infer `W` from `OT` or invent an IBP
+equivalent for `AM` (auxiliary marker).
 
 ### Secondary criterion without a primary
 
-**Review required** — `How Aged IBP 2` contains a recognized criterion
+**Row error** — `How Aged IBP 2` contains a recognized criterion
 but neither primary column supplies one. This includes a blank
 `How Aged IBP` paired with a blank or `NA` in `How Aged BBL`.
 [MAPS](../../resources/MAPSManual25.pdf#page=55) places a single criterion
 in the first position.
 
-The operator must move the secondary criterion to the first position,
-supply the missing primary criterion or exclude the row. Never reorder
-criteria automatically.
+Correct the position or supply the missing primary criterion in the
+spreadsheet. Never reorder criteria automatically.
 
 ### Duplicate aging criteria
 
-**Review required** — The resolved primary criterion and `How Aged IBP 2`
-identify the same criterion. The operator may correct or remove the
-duplicate, explicitly retain both entries or exclude the row.
+**Warning** — The resolved primary criterion and `How Aged IBP 2`
+identify the same criterion. Preserve both entries in order and count
+them as one distinct criterion for validation.
 
 For example, `S` and `SK` in the two primary columns describe one skull
-assessment. A second `S` in `How Aged IBP 2` triggers review. The same
+assessment. A second `S` in `How Aged IBP 2` triggers the warning. The same
 rule applies when the primary `S` comes from `SK` alone.
 
 ### Unknown age with recorded criteria
@@ -912,7 +1030,7 @@ year-round. For example, keep `FCF` with age `2` (HY) without adding `H`.
 
 **Warning** — The [resolved age](#age-field-age) contradicts the WRP
 prefix. Show the conflict and keep both observations. If the age columns
-disagree, resolve that review first and recheck the pairing.
+disagree, recheck the pairing after the [age error](#age-field-age) is corrected.
 
 | Normalized WRP | Prefix meaning | Resolved ages that trigger the warning |
 | --- | --- | --- |
@@ -943,10 +1061,9 @@ Preserve WRP and leave missing observations unset.
 
 Leave a blank `WRP` unset without warning on a [lost or destroyed band](#capture-code-and-band-fate-field-capture-code).
 
-**Review required** — Any nonblank `WRP` conflicts with the reported
+**Row error** — Any nonblank `WRP` conflicts with the reported
 band fate, even an explicit unknown such as `UUU`. Show the original
-value alongside the fate. The operator must resolve the discrepancy
-or exclude the row. Never clear WRP or reclassify the row automatically.
+value alongside the fate. Never clear WRP or reclassify the row automatically.
 If the code is also unrecognized, report the row error as well.
 
 ## Sex ([field-sex](../../../packages/shared/fields.md#field-sex))
@@ -982,9 +1099,8 @@ when all four cells are blank or when they match this [workbook pattern](../../r
 | --- | --- | --- | --- |
 | blank | blank | `NA` | blank |
 
-**Review required** — Any other combination may indicate a misclassified
-capture. Show the reported fate and all four cells together. The operator
-must resolve the discrepancy or exclude the row. Never discard the
+**Row error** — Any other combination may indicate a misclassified
+capture. Show the reported fate and all four cells together. Never discard the
 sexing data or reclassify the row automatically.
 
 ## How Sexed ([field-how-sexed](../../../packages/shared/fields.md#field-how-sexed))
@@ -1038,11 +1154,11 @@ without warning. Examples include `BP` → `B` (brood patch), `EY` → `E`
 Keep [`CC` unchanged](#how-sexed-bbl). For `NA` or a blank BBL cell,
 apply the [missing sexing criteria rules](#missing-sexing-criteria).
 
-**Review required** — For any other supported BBL code with multiple
-possible IBP equivalents or none, the operator must explicitly retain
-the BBL code, supply an IBP criterion supported by the source or exclude
-the row. For example, `PL` alone cannot establish whether the bander
-used juvenile plumage (`J`) or other plumage (`P`).
+For any other supported BBL code with multiple possible IBP equivalents
+or none, apply the [same storage rule as How Aged](#missing-primary-ibp-code).
+For example, `PL` alone cannot establish whether the bander used juvenile
+plumage (`J`) or other plumage (`P`). With BBL storage, keep `PL` and
+warn. After the move to IBP, report a **Row error**.
 
 ### Missing sexing criteria
 
@@ -1093,43 +1209,40 @@ primary criterion `C` for the [captures with `C` / `CL`](../../resources/master-
 
 ### Recorded criteria when sex determination was not attempted
 
-**Review required** — [Sex](#sex-field-sex) resolves to `X` (source
+**Row error** — [Sex](#sex-field-sex) resolves to `X` (source
 `X` or `9`) and the row includes a primary or secondary sexing criterion.
-Show all four source cells. The operator must resolve the conflict or
-exclude the row. Never change `X` to `U` or discard a criterion automatically.
+Show all four source cells. Never change `X` to `U` or discard a criterion
+automatically.
 
 With both IBP cells blank, a blank or `NA` in `How Sexed BBL` counts as
 [missing criteria](#missing-sexing-criteria). Keep `X` without warning
-or review in that case.
+in that case.
 
 ### Secondary sexing criterion without a primary
 
-**Review required** — `How Sexed IBP 2` contains a valid criterion,
+**Row error** — `How Sexed IBP 2` contains a valid criterion,
 `How Sexed IBP` is blank and `How Sexed BBL` is blank or `NA`.
-The operator must supply the missing primary criterion, explicitly
-move the secondary criterion to the first position or exclude the row.
+Supply the missing primary criterion or correct the position in the spreadsheet.
 Never reorder the criteria automatically.
 
 ### Duplicate sexing criteria
 
-**Review required** — The resolved primary criterion and `How Sexed IBP 2`
-identify the same criterion. The operator may correct or remove the
-duplicate, explicitly retain both entries or exclude the row.
+**Warning** — The resolved primary criterion and `How Sexed IBP 2`
+identify the same criterion. Preserve both entries in order and count
+them as one distinct criterion for validation.
 
 For example, `C` and `CL` in the primary columns describe one assessment.
-A second `C` in `How Sexed IBP 2` triggers review.
+A second `C` in `How Sexed IBP 2` triggers the warning.
 
 ### Conflicting primary sexing criteria
 
-**Review required** — Both primary codes are recognized but indicate
-different criteria. Show both codes and their meanings. Propose the
-`How Sexed IBP` criterion. The operator must explicitly confirm it,
-correct the conflict or exclude the row.
+**Row error** — Both primary codes are recognized but indicate
+different criteria. Show both meanings and the expected BBL code
+when one exists.
 
 For example, `C` (cloacal protuberance) corresponds to [`CL` in the
 workbook](../../resources/master-banding-data-workbook.md#sex-and-how-sexed).
-If `How Sexed BBL` contains `PL` (plumage) instead, propose `C` and
-require review.
+If `How Sexed BBL` contains `PL` (plumage) instead, flag the mismatch.
 
 ## Skull ([field-skull](../../../packages/shared/fields.md#field-skull))
 
@@ -1289,7 +1402,7 @@ Accept only the single-digit [MAPS scores](../../resources/MAPSManual25.pdf#page
 `0` through `7`. Preserve `0` (no visible fat). Leave a blank unset without
 warning. On a bird capture, no other field changes how the score is
 interpreted. For [lost or destroyed bands](#condition-fields-on-lost-or-destroyed-bands),
-any recorded score requires review.
+any recorded score is a row error.
 
 **Row error** — Any other nonblank value requires correction or exclusion.
 This includes the MAPS letter codes `N`, `T`, `L`, `H`, `F`, `B`, `G` and
@@ -1317,10 +1430,10 @@ can produce `N` from a blank cell. Never infer a score of `0` from `N` alone.
 
 ### Body Molt on lost or destroyed bands
 
-**Review required** — A nonblank IBP cell or a BBL value other than
+**Row error** — A nonblank IBP cell or a BBL value other than
 blank or `N` conflicts with the band fate.
 Even an explicit IBP `0` records an examination. Show both cells alongside
-the fate. The operator must resolve the conflict or exclude the row.
+the fate.
 Also report a **Row error** for each invalid code.
 
 ### Body Molt on captures
@@ -1328,15 +1441,13 @@ Also report a **Row error** for each invalid code.
 Keep a valid IBP score without warning when BBL agrees (`0/N` or `1–4/Y`)
 or is blank.
 
-**Review required** — `Body Molt IBP` is blank and `Body Molt BBL` is `Y`.
+**Row error** — `Body Molt IBP` is blank and `Body Molt BBL` is `Y`.
 The flag indicates active molt but gives no intensity. Never infer a score.
-The operator must supply the missing score (`1–4`), explicitly clear the
-observation or exclude the row.
+If the flag is correct, supply the missing score (`1–4`) in the source.
 
-**Review required** — The two codes disagree (`0` with `Y`, or `1–4`
-with `N`). Show both values and propose the IBP score because it records
-the intensity. The operator must confirm the proposed score, correct the
-conflict or exclude the row. Never resolve the conflict automatically.
+**Row error** — The two codes disagree (`0` with `Y`, or `1–4`
+with `N`). Show both values and the BBL flag expected for the IBP
+score (`N` for `0`, `Y` for `1–4`). Never overwrite either value.
 
 ## Flight Feather Molt ([field-flight-feather-molt](../../../packages/shared/fields.md#field-flight-feather-molt))
 
@@ -1361,11 +1472,10 @@ On any row, leave Flight Feather Molt unset without warning when
 
 ### Flight Feather Molt on lost or destroyed bands
 
-**Review required** — A nonblank IBP cell or a BBL value other than
+**Row error** — A nonblank IBP cell or a BBL value other than
 blank or `NA` conflicts with the band fate. This includes an explicit
-`N` in either cell. Show both cells alongside the fate. The operator
-must resolve the conflict or exclude the row. Also report a **Row error**
-for each invalid code.
+`N` in either cell. Show both cells alongside the fate. Also report a
+**Row error** for each invalid code.
 
 ### Flight Feather Molt on captures
 
@@ -1376,15 +1486,14 @@ keep the valid IBP category. The pair itself needs no warning.
 is `N`. Show both cells and leave Flight Feather Molt unset. Do not infer
 an IBP code from the BBL flag.
 
-**Review required** — `FF Molt IBP` is blank and
+**Row error** — `FF Molt IBP` is blank and
 `FF Molt BBL` is `Y`. The flag cannot distinguish `A`, `S` and `J`.
-The operator must supply the missing category, explicitly clear the
-observation or exclude the row. Never infer the category.
+If the flag is correct, supply the missing category in the source.
+Never infer the category.
 
-**Review required** — The two codes disagree (`N/Y`,
-`A/N`, `S/N` or `J/N`). Show both cells and propose the IBP category
-because it preserves the more specific observation. The operator must
-confirm the proposed category, correct the conflict or exclude the row.
+**Row error** — The two codes disagree (`N/Y`, `A/N`, `S/N` or `J/N`).
+Show both values and the BBL flag expected for the IBP category
+(`N` for `N`, `Y` for `A`, `S` or `J`). Never overwrite either value.
 
 ### Flight feather molt without a note
 
@@ -1433,7 +1542,7 @@ independently.
 Accept only the single-digit [MAPS scores](../../resources/MAPSManual25.pdf#page=65)
 `0` through `5`. Preserve `0` (no wear). Leave a blank unset without
 warning by default. On [lost or destroyed bands](#condition-fields-on-lost-or-destroyed-bands),
-any recorded score requires review.
+any recorded score is a row error.
 
 **Row error** — Any other nonblank value requires correction or exclusion.
 This includes the MAPS letter codes `N`, `S`, `L`, `M`, `H` and `X`.
@@ -1464,7 +1573,7 @@ In `Juv. Body Plumage`, accept only the single-digit [MAPS scores](../../resourc
 `0` through `3`. Preserve `0` (no juvenile body plumage remaining).
 Leave a blank unset without warning by default. On
 [lost or destroyed bands](#condition-fields-on-lost-or-destroyed-bands),
-any recorded score requires review.
+any recorded score is a row error.
 
 **Row error** — Any other nonblank value requires correction or exclusion.
 This includes the MAPS letter codes `N`, `L`, `G` and `F` and the
@@ -1498,7 +1607,7 @@ observations. Leave a missing Body Molt score unset.
 ## Molt Limits & Plumage ([field-molt-limits-primary-coverts](../../../packages/shared/fields.md#field-molt-limits-primary-coverts), [field-molt-limits-secondary-coverts](../../../packages/shared/fields.md#field-molt-limits-secondary-coverts), [field-molt-limits-primaries](../../../packages/shared/fields.md#field-molt-limits-primaries), [field-molt-limits-secondaries](../../../packages/shared/fields.md#field-molt-limits-secondaries), [field-molt-limits-tertials](../../../packages/shared/fields.md#field-molt-limits-tertials), [field-molt-limits-rectrices](../../../packages/shared/fields.md#field-molt-limits-rectrices), [field-molt-limits-body-plumage](../../../packages/shared/fields.md#field-molt-limits-body-plumage), [field-molt-limits-non-feather](../../../packages/shared/fields.md#field-molt-limits-non-feather))
 
 On [lost or destroyed bands](#condition-fields-on-lost-or-destroyed-bands),
-any entry in these eight columns requires review. Also report a row
+any entry in these eight columns is a row error. Also report a row
 error for each invalid code.
 
 ### Feather tract codes
@@ -1605,8 +1714,7 @@ requires another criterion to explain how the bander ruled out `HY`.
 
 Check after resolving both criteria. Accept a different criterion in
 either position. For example, `L` with `P` and `P` with `L` both qualify.
-If the operator [retains duplicate criteria](#duplicate-aging-criteria),
-two entries of `L` still count as only one criterion.
+Two entries of `L` [count as one criterion](#duplicate-aging-criteria).
 
 ## Wing and Body Mass ([field-wing-chord](../../../packages/shared/fields.md#field-wing-chord), [field-body-mass](../../../packages/shared/fields.md#field-body-mass))
 
@@ -1616,7 +1724,7 @@ unset. A missing measurement alone needs no warning. Preserve the other
 measurement if present.
 
 On [lost or destroyed bands](#condition-fields-on-lost-or-destroyed-bands),
-any nonblank value in either column requires review.
+any nonblank value in either column is a row error.
 
 ### Measurement values
 
@@ -1672,7 +1780,7 @@ wing chord as the measurement used for `W`.
 **Warning** — On a capture, [Sex](#sex-field-sex) resolves to `M` or
 `F` and `W` is the only distinct [How Sexed](#how-sexed-field-how-sexed)
 criterion. A primary `W` and its BBL equivalent `WL` count as one
-criterion, as do [retained duplicates](#duplicate-sexing-criteria).
+criterion, as do [duplicate entries of `W`](#duplicate-sexing-criteria).
 Preserve the determination and the criteria.
 
 Remind the operator that [MAPS, printed p. 64](../../resources/MAPSManual25.pdf#page=70)
@@ -1753,6 +1861,7 @@ roll an impossible date into the next month.
 
 **Warning** — A bird capture has a blank `Capture Time`. Leave the time
 unset. Lost and destroyed bands need no capture time or missing-time warning.
+Accept a valid time on these rows and apply the same interval check.
 
 Read a supplied time as a 24-hour time in `HMM` or `HHMM` form. The last
 two digits are minutes. For a valid clock time (hours 0–23 and minutes
@@ -1770,8 +1879,8 @@ original time without rounding on import.
 | `1340` | `13:40` | No interval warning. |
 
 **Row error** — A nonblank value has the wrong format or falls outside
-the clock range. For example, `2580` is invalid. The operator must
-correct the time, explicitly clear it or exclude the row.
+the clock range. For example, `2580` is invalid. Correct or clear the
+time in the source sheet or exclude the row.
 
 Check a correction against the same time and interval rules. Clearing
 the value leaves the time unset and triggers the missing-time warning
@@ -1825,7 +1934,7 @@ Trim surrounding whitespace. If `Net` is blank, leave `net_id` unset.
 [`700` (rehabilitated)](../../resources/bbl-bird-status-codes.md).
 Lost and destroyed bands need no Net or missing-Net warning.
 
-**Review required** — A lost or destroyed band row has a nonblank `Net`,
+**Row error** — A lost or destroyed band row has a nonblank `Net`,
 including `?`. Show the value alongside the band fate. Never clear the
 value or change the fate automatically. Apply the Net checks below as
 well. An unmatched label also produces a **Row error**.
@@ -1925,7 +2034,7 @@ MAPS calls for `D` or `P` when a bird dies before release.
 | `D` or `P` | Keep both codes. The mortality is classified. |
 | Blank | **Warning** — Missing mortality classification. Keep `---` and leave Disposition unset. |
 | `B`, `E`, `F`, `I`, `L`, `M`, `O`, `S`, `T`, `W` or `X` | **Warning** — The condition can coexist with death but leaves the mortality unclassified. Keep both codes. |
-| `R` | **Review required** — A live release after band removal conflicts with death. Show and preserve both values until the operator resolves the conflict or excludes the row. |
+| `R` | **Row error** — A live release after band removal conflicts with death. Show both values together. |
 
 Never infer `D` or `P`. Apply the
 [missing note warning](#bird-status-or-disposition-without-a-note) separately.
@@ -1934,10 +2043,10 @@ a live unbanded release. In particular, `000` with `R` is consistent.
 
 ### Release Status with a mortality Disposition
 
-**Review required** — On a bird capture, `Status` = `300`, `301`, `318`,
+**Row error** — On a bird capture, `Status` = `300`, `301`, `318`,
 `319`, `500` or `700` indicates release, while a normalized `Disposition`
 of `D` or `P` indicates death. Show both values together. Neither takes
-precedence. The operator must resolve the conflict or exclude the row.
+precedence.
 
 ### Release Status with a band removed
 
@@ -2010,12 +2119,12 @@ were pulled at this capture.
 
 **Row error** — Any other nonblank `Feather Pull` value requires correction
 or exclusion. This includes `N` and `n`. If the operator confirms that
-no feathers were pulled, clear the cell and revalidate. Never convert
+no feathers were pulled, clear the source cell and revalidate. Never convert
 these values to blank automatically.
 
 On [lost or destroyed bands](#condition-fields-on-lost-or-destroyed-bands),
 leave a blank `Feather Pull` unset without warning. Any nonblank value
-requires review. Also report a row error if the code is invalid.
+is a row error. Also report any invalid code.
 
 Require the `Feather Pull BBL` header but ignore its values on every row.
 Never validate the flag, use it to fill a blank or report a discrepancy.

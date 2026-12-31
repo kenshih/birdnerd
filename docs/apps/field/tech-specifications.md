@@ -249,19 +249,16 @@ The master spreadsheet reveals that many fields have **IBP** and **BBL** code va
 
 **Decision:** Store data in richer IBP format internally. Derive BBL format at export via mapping tables. Mappings documented in LOOKUPS sheet and spreadsheet formulas.
 
-For [How Aged](master-sheet-import.md#how-aged-field-how-aged), store each
-criterion in `how_aged` or `how_aged_2` using the IBP code when it preserves
-the recorded meaning. Continue to read existing BBL-coded records. An
-existing `PL` means plumage without a known subtype. Never infer `J` or
-`P` from `PL` alone.
-
-For [How Sexed](../../../packages/shared/fields.md#field-how-sexed), preserve
-criterion order in `how_sexed` and `how_sexed_2`. Prefer IBP when the code
-preserves the recorded meaning, including the distinction between juvenile
-plumage (`J`) and other plumage (`P`). Retain supported BBL codes without
-a lossless equivalent, including `CC` while its meaning remains unresolved.
-Continue to read historical BBL-coded records. Derive agency-specific
-values at export without guessing the subtype of an existing `PL`.
+Preserve criterion order in `how_aged` and `how_aged_2` and in `how_sexed`
+and `how_sexed_2`. For [How Aged](master-sheet-import.md#missing-primary-ibp-code)
+and [How Sexed](master-sheet-import.md#blank-how-sexed-ibp), the import
+rule depends on the storage used for new Records. For example, when only
+BBL `PL` is supplied, keep it with a warning while the field uses BBL.
+After that field moves to IBP, require the source to distinguish juvenile
+plumage (`J`) from other plumage (`P`). Never store `PL` as an IBP fallback.
+Continue to read historical `PL` as plumage of unspecified type and
+never guess its subtype on export. The meaning of How Sexed
+[`CC`](../../../packages/shared/fields.md#field-how-sexed) remains unresolved.
 
 Current Field choices and exports still use BBL codes internally for
 both aging and sexing criteria. The export table below describes that

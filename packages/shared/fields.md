@@ -120,9 +120,14 @@ question is still open, say so.
 - **Value Domain** — The identifier issued for a band, including any leading zeros. MAPS specifies nine characters and leaves the number blank for an unbanded bird.
 - **Decisions**
   - [ADR 0018](../../docs/adr/0018-operational-event-catalog.md#inventory-and-band-selection) pairs a managed Band ID with a snapshot of the number. A foreign selection carries the number alone. An unbanded selection carries no number.
-  - `master-import` — The [v1 number rule](../../docs/apps/field/master-sheet-import.md#band-size-and-number-field-band-size-field-band-number) accepts nine digits with an optional hyphen after the fourth digit. Other nonblank formats require review before matching to avoid conflating distinct Bands.
-  - `master-import` — A [blank number](../../docs/apps/field/master-sheet-import.md#missing-band-number) alone cannot establish that a bird was unbanded. A [number on an explicitly unbanded bird](../../docs/apps/field/master-sheet-import.md#band-number-on-an-unbanded-bird) requires operator resolution or row exclusion.
+  - `master-import` — The [v1 number rule](../../docs/apps/field/master-sheet-import.md#band-size-and-number-field-band-size-field-band-number) accepts nine digits with an optional hyphen after the fourth digit. Other nonblank formats are row errors before inventory matching.
+  - `master-import` — [Inventory matching](../../docs/apps/field/master-sheet-import.md#matching-an-existing-band) includes inactive Bands. If every match is inactive, block the row. Import cannot reactivate a Band or receive another with that number.
+  - `master-import` — If exactly one active Band matches alongside inactive Bands, use the active Band and warn about the inactive matches. Leave them unchanged.
+  - `master-import` — Multiple active matches are a [Band-Number Conflict](../../CONTEXT.md#band-number-conflict). Block the affected rows until the conflict is resolved in Inventory or the rows are excluded.
+  - `master-import` — A [blank number](../../docs/apps/field/master-sheet-import.md#missing-band-number) is valid only for an explicitly unbanded bird. A [number on an explicitly unbanded bird](../../docs/apps/field/master-sheet-import.md#band-number-on-an-unbanded-bird) is a row error.
 - **Open Issues**
+  - [Issue #53](https://github.com/kenshih/birdnerd/issues/53) — How should Inventory maintain one active Band per normalized number while preserving encounter history? Deactivating a duplicate clears the number conflict, but a deployment on that ID can leave the surviving Band appearing available.
+  - [Issue #52](https://github.com/kenshih/birdnerd/issues/52) — Should a foreign Band have its own Inventory entry and a foreign flag so later encounters can reference the same Band ID? Today a [foreign recapture](../../docs/apps/field/master-sheet-import.md#recapture-with-no-inventory-match) stores the number only on the Banding Record.
   - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) (`formatBandNumber`) strips all nondigits, so `A097212345` and `097212345` identify the same Band. [Inventory matching](../banding/src/bandInventory.ts) (`normalizeBandNumber`) retains letters but strips misplaced hyphens.
   - `master-import` — The legacy importer (`buildImportPlan`) accepts blank numbers without review even for new bandings, recaptures and lost or destroyed bands.
   - `master-import` — With `Code IBP` = `U`, `Code BBL` blank and a valid band number, the legacy importer leaves the capture code blank and proposes a deployed Band without warning.
@@ -138,14 +143,14 @@ question is still open, say so.
 - **Decisions**
   - `master-import` — A [blank size](../../docs/apps/field/master-sheet-import.md#missing-band-size) preserves any known inventory size. Never infer the size of a physical band from the bird's species.
   - `master-import` — [Unrecognized sizes](../../docs/apps/field/master-sheet-import.md#unrecognized-band-size) block the row. Preview identifies the supplied code so the operator can correct it or exclude the row.
-  - `master-import` — A physical band has one size. The operator must resolve [conflicting sizes](../../docs/apps/field/master-sheet-import.md#conflicting-band-sizes) across CSV rows or between the CSV and inventory.
-  - `master-import` — [Filling a missing inventory size](../../docs/apps/field/master-sheet-import.md#filling-a-missing-inventory-size) requires explicit approval of the Band amendment.
+  - `master-import` — A physical band has one size. [Conflicting nonblank sizes](../../docs/apps/field/master-sheet-import.md#conflicting-band-sizes) across CSV rows or between the CSV and inventory are row errors. Correct the source or inventory outside import, or exclude the affected rows.
+  - `master-import` — If the CSV supplies a recognized size for an [existing Band with no recorded size](../../docs/apps/field/master-sheet-import.md#existing-band-with-no-recorded-size), warn and leave the size unset. Record the size through Inventory.
 - **Open Issues**
   - `master-import` — The [source snapshots](../../docs/resources/master-banding-data-workbook.md#master) show only the sizes used. The full set of permitted codes remains unverified.
   - `master-import` — For a new Band, the [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) (`buildImportPlan`) silently accepts an unrecognized size such as `0Z`. V1 requires a blocking error.
   - `master-import` — The legacy importer warns about a blank size before checking inventory. The [preview](../../apps/field/src/utils/applyMasterImport.ts) retains that warning even when the matched Band has a known size.
   - `master-import` — If two rows give different sizes for the same number, the legacy importer silently keeps the first size. If the CSV size differs from an existing Band's size, it silently keeps the inventory size.
-  - `master-import` — [`applyImportPlan`](../../apps/field/src/utils/applyMasterImport.ts) skips existing Bands even when the CSV supplies a missing size. It proposes no amendment.
+  - `master-import` — The legacy importer [skips existing Bands](../../apps/field/src/utils/applyMasterImport.ts) without warning when the CSV supplies a size missing from inventory.
 
 ## Banding Record Fields
 
@@ -264,12 +269,12 @@ question is still open, say so.
   - BirdNerd [uses the IBP letters](../../docs/apps/field/research-destroyed-bands.md#the-collision-that-makes-this-a-real-design-decision) `D` and `L` for destroyed and lost bands because it counts `4` and `8` as recaptures.
 - **Open Issues**
   - `master-import` — With `Species Name` blank, the [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) (`buildImportPlan`) silently marks a band as deployed even when `Code IBP` is `D` or `L`. This occurs with a matching or blank `Code BBL`. The [v1 rule](../../docs/apps/field/master-sheet-import.md#capture-code-and-band-fate-field-capture-code) requires destroyed or lost status, respectively, when the indicators agree.
-  - `master-import` — When `Code BBL` is the only indicator, the legacy importer treats `4` and `8` as recaptures and marks the band as deployed. The [v1 preview](../../docs/apps/field/master-sheet-import.md#capture-code-and-band-fate-field-capture-code) requires the operator to resolve the ambiguity or exclude the row.
+  - `master-import` — When `Code BBL` is the only indicator, the legacy importer treats `4` and `8` as recaptures and marks the band as deployed. The [v1 preview](../../docs/apps/field/master-sheet-import.md#capture-code-and-band-fate-field-capture-code) reports a row error.
   - `master-import` — When `Code IBP` is `N` and `Code BBL` is blank, the legacy importer leaves the capture code blank. The [v1 new-banding rule](../../docs/apps/field/master-sheet-import.md#new-bandings) assigns `1` when the row has no conflicting indicators.
-  - `master-import` — The legacy importer can mark a newly imported Band as deployed without checking Status or Disposition. [Import v1](../../docs/apps/field/master-sheet-import.md#new-banding-with-an-unbanded-release-or-mortality) requires review when a new banding also indicates an unbanded release or mortality.
-  - `master-import` — Given `Code IBP` = `R` and `Code BBL` = `1`, the legacy importer silently records a new banding. The [v1 conflict rule](../../docs/apps/field/master-sheet-import.md#capture-code-and-band-fate-field-capture-code) requires operator resolution or row exclusion.
+  - `master-import` — The legacy importer can mark a newly imported Band as deployed without checking Status or Disposition. [Import v1](../../docs/apps/field/master-sheet-import.md#new-banding-with-an-unbanded-release-or-mortality) blocks a new banding that also indicates an unbanded release or mortality.
+  - `master-import` — Given `Code IBP` = `R` and `Code BBL` = `1`, the legacy importer silently records a new banding. The [v1 conflict rule](../../docs/apps/field/master-sheet-import.md#capture-code-and-band-fate-field-capture-code) makes this a row error.
   - `master-import` — Do the station's [recapture and unbanded records](../../docs/resources/master-banding-data-workbook.md#recaptures-and-unbanded-birds) use the [v1 CSV layout](../../docs/apps/field/master-sheet-import.md#required-header)? Check the headers and the meanings of both code columns against a sample of each.
-  - `master-import` — With both code columns blank on a bird capture, the legacy importer leaves the code blank but silently marks a newly imported band as deployed. The [v1 rule](../../docs/apps/field/master-sheet-import.md#missing-capture-code) requires a warning and leaves deployment status to other evidence.
+  - `master-import` — With both code columns blank on a bird capture, the legacy importer leaves the code blank but silently marks a newly imported band as deployed. The [v1 rule](../../docs/apps/field/master-sheet-import.md#missing-capture-code) warns and preserves the blank code when inventory matching identifies a Band. A missing or unmatched Band number blocks the row.
 
 ### field-capture-time
 
@@ -281,7 +286,7 @@ question is still open, say so.
 - **Decisions**
   - `master-import` — To preserve historical observations, the [v1 time rule](../../docs/apps/field/master-sheet-import.md#capture-time-field-capture-time) keeps valid times between ten-minute marks and warns without rounding.
   - `master-import` — Warn about a blank time only on bird captures. [Blank times](../../docs/resources/master-banding-data-workbook.md#blank-capture-times) are rare on captures and expected for lost or destroyed bands.
-  - `master-import` — An invalid time requires an explicit operator choice to correct it, clear it or exclude the row. Clearing it follows the blank-time rule.
+  - `master-import` — An invalid time is a row error. Correct or clear it in the source sheet or exclude the row. Clearing it follows the blank-time rule.
 - **Open Issues**
   - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) gives no warning when a bird capture has a blank time or a time between ten-minute marks. It also accepts impossible times such as `2580` (`25:80`).
 
@@ -388,7 +393,7 @@ question is still open, say so.
 - **Entity Field** — [`banding-record.*.fields.how_sexed` and `how_sexed_2`](../../schemas/workspace/banding-record-created.v2.yaml), primary and secondary criteria.
 - **Value Domain** — Up to two criteria in order of importance. MAPS distinguishes juvenile plumage from other plumage and requires an explanatory note for Other. See [`codes-how-sexed`](src/bandingCodes.ts) (`HOW_SEXED_CODES`) for Field's current choices.
 - **Decisions**
-  - [Storage strategy](../../docs/apps/field/tech-specifications.md#ibp-vs-bbl-storage-strategy) — Prefer IBP codes for both criteria when they preserve the observation. Keep supported BBL codes without a lossless equivalent and continue to read historical BBL-coded records. Derive agency codes at export.
+  - [Storage strategy](../../docs/apps/field/tech-specifications.md#ibp-vs-bbl-storage-strategy) — Preserve criterion order and read historical BBL-coded records after the move to IBP. Derive agency codes at export.
   - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#how-sexed-field-how-sexed) uses the nine MAPS criteria in both IBP columns, including juvenile plumage (`J`) and excluding feather wear (`F`) despite the [workbook conversion](../../docs/resources/master-banding-data-workbook.md#sex-and-how-sexed).
   - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#how-sexed-bbl) accepts the 11 [mapped BBL codes](field-mappings.csv), preserving `CC` unchanged. Any other nonblank value is a row error, including the seven unsupported workbook codes and `FALSE`.
 - **Open Issues**
@@ -510,7 +515,7 @@ question is still open, say so.
   - `master-import` — A historical capture may reference a Net that is no longer in use. Accept a unique match to an inactive Net with a warning and leave it inactive.
   - `master-import` — An unmatched Net label is a row error even if a Net at another Station has the same label. Only an [Admin](../../docs/adr/0018-operational-event-catalog.md) can configure Nets.
   - `master-import` — Warn about a blank Net only on bird captures other than [rehabilitated birds](../../docs/resources/master-banding-data-workbook.md#net) (`Status` = `700`).
-  - `master-import` — Any nonblank Net, including `?`, requires review on a lost or destroyed band row. [MAPS, printed p. 38](../../docs/resources/MAPSManual25.pdf#page=44) omits Net from the fields for these rows.
+  - `master-import` — Any nonblank Net, including `?`, is a row error on a lost or destroyed band row. [MAPS, printed p. 38](../../docs/resources/MAPSManual25.pdf#page=44) omits Net from the fields for these rows.
   - `master-import` — Accept `?` with a warning. Both `?` and blank leave `net_id` unset, so the saved Record loses the distinction.
 
 ### field-notes
@@ -606,7 +611,7 @@ question is still open, say so.
 - **Decisions**
   - `master-import` — The [v1 date rule](../../docs/apps/field/master-sheet-import.md#session-date-field-session-date) requires a valid date to assign a row to a Session. The operator must correct an incomplete or invalid date or exclude the row.
 - **Open Issues**
-  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) (`toISODate`) checks month and day separately. It accepts impossible dates such as February 31 and numeric prefixes such as `6x`. It [rejects missing dates](../../apps/field/src/utils/masterSheetImport.test.ts) without offering correction in preview.
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) (`toISODate`) checks month and day separately. It accepts impossible dates such as February 31 and numeric prefixes such as `6x`. It [rejects missing dates](../../apps/field/src/utils/masterSheetImport.test.ts).
 
 ### field-station
 
