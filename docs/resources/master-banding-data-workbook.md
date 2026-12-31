@@ -53,6 +53,18 @@ The workbook gives no format version for this sheet.
   preprints. [MAPS instructions for lost and destroyed bands](MAPSManual25.pdf#page=44)
   omit capture time. Each snapshot includes one lost band with a time.
 
+### Overlap between CSV snapshots
+
+Each of the 342 data rows in `MASTER-BANDING-DATA.csv` has a counterpart
+with the same band number and date among the 480 rows in the June 11,
+2026 snapshot. All 50 cells match for 341 rows. The only difference in
+the remaining pair is `Note` (column AT, logical CSV row 250 in both
+files), which was blank in the earlier snapshot and populated in June.
+
+The [legacy importer](../../apps/field/src/utils/applyMasterImport.ts)
+skips an existing band number and date pair without comparing notes.
+See [Record matching and repeat imports](../apps/field/master-sheet-import.md#record-matching-and-repeat-imports).
+
 ### Bander
 
 Every populated `Bander` cell (`MASTER!A`) in both snapshots contains two

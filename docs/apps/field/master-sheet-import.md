@@ -8,7 +8,7 @@ define the constraints for individual columns.
 
 ## Preview outcomes
 
-The header and field rules below specify when each outcome applies.
+The rules below specify when each outcome applies.
 
 | Outcome | Effect on import |
 | --- | --- |
@@ -16,6 +16,7 @@ The header and field rules below specify when each outcome applies.
 | **Row error** | The operator must correct the data or exclude the row. The corrected row must pass validation before approval. |
 | **Review required** | The operator must explicitly resolve an ambiguity or conflict before approving the affected rows, or exclude them. |
 | **Warning** | The operator may approve the row without changing the flagged value. |
+| **Already recorded** | [Report the matching Records](#repeat-import-outcomes) and skip the matching rows without appending Events. |
 
 For each row issue, show the CSV row number, column names, original
 values and required action, if any. Report every affected cell. For
@@ -30,6 +31,298 @@ Revalidate corrections. A warning never overrides a row error or
 pending review. Blocked or excluded rows cannot create or amend
 inventory or produce Banding Records. Other valid rows remain eligible
 for import.
+
+## Revalidation at approval
+
+Preview works offline using the Workspace data on the device. Approval
+requires connectivity. On each approval attempt, run a fresh Workspace
+sync immediately before revalidation. If the device is offline or sync
+fails, explain why approval is blocked and append no import Events.
+The operator can retry after reconnecting or resolving the sync problem.
+
+### Successful Workspace sync
+
+Before revalidation, confirm all four conditions for the target Workspace
+on the approving device.
+
+- All pending local Events have been exchanged across all outbound batches.
+- The device has received and applied all available remote Events.
+- No [deferred Events](../../adr/0018-operational-event-catalog.md#event-admission) remain.
+- No Event was rejected in any batch during this approval attempt.
+
+Earlier rejections retained for diagnostics do not by themselves block
+approval. The [sync coordinator](../../../packages/sync-state/src/index.ts)
+can report `idle` between outbound batches, so that status alone cannot
+establish that sync is complete.
+
+### Rechecking the plan
+
+After a successful sync, recheck the plan against the updated Workspace
+before appending any import Events. Proceed if matching, validation,
+reference resolution and proposed changes are unchanged. Unrelated
+Workspace edits do not require another preview.
+
+If any result changes, stop the entire approval before writing any Events.
+Refresh the affected rows, explain what changed and require approval of
+the updated plan. Within the current import, ask the operator to revisit
+only choices the change invalidated. Never carry review decisions over
+to a later import.
+
+For example, if a single proposed capture now has one active
+[exact match](#exact-matches) after sync, mark it **Already recorded**
+and remove any proposed changes needed only by that row. Revalidation
+cannot detect Events the approving device has yet to receive.
+
+### Concurrent approvals
+
+Submit the approved plan with the revision of the target Workspace's
+Event Log used for revalidation. The revision identifies the state of
+that Workspace at the end of sync. Activity in another Workspace has
+no effect on it.
+
+The server must check the revision and append the entire import in
+[one atomic operation](../../adr/0014-liveness-first-command-groups.md).
+No other write to that Workspace may intervene between the check and
+the append. Apply the usual [Event admission rules](../../adr/0018-operational-event-catalog.md#event-admission)
+to every Event. If the revision has changed or any Event fails admission,
+append none of the import Events, including prerequisite changes.
+
+If the revision has changed, sync and [recheck the plan](#rechecking-the-plan)
+before retrying. For example, if two operators approve the same new
+capture against the same revision, only the first approval can add it.
+After sync, the second operator sees **Already recorded**.
+
+The current [Event append operation](../../../supabase/migrations/20260821013452_phase_31_operational_catalog.sql)
+returns individual receipts for batches of up to 100 Events. V1 requires
+server support for atomic approval even when an import exceeds that
+batch size.
+
+### Interrupted approval
+
+If the device loses confirmation after submitting an import, report
+**Approval unconfirmed**. The server may have committed the import.
+Before retrying, [sync the Workspace](#successful-workspace-sync) and
+check the server's Event Log for every original Event ID, including
+prerequisite Events. Verify that the accepted Events match the submitted
+content.
+
+| Result | Action |
+| --- | --- |
+| All Events match | Report success without appending anything, even if the Workspace revision has since changed. |
+| No Events found | The request may still be in progress. Revalidate before retrying the same plan with the original Event IDs and content. |
+| Only some Events match, or an ID has different content | Stop and report the inconsistency. Never submit the remaining Events separately. |
+| Verification unavailable | Keep approval unconfirmed until verification succeeds. |
+
+Retries must use the [atomic approval check](#concurrent-approvals).
+Never generate fresh Event IDs to retry an unconfirmed submission.
+
+### Recovery after an app restart
+
+Before sending an approval request, save the complete request in
+[IndexedDB](tech-specifications.md#local-storage-indexeddb) on the
+approving device. Include the target Workspace, the revision used for
+validation and the original Events with their IDs and content. If the
+save fails, stop before submission and explain why.
+
+Keep the pending request separate from the ordinary outbound Event
+queue so background sync cannot submit parts of the import independently.
+After a restart, resume [verification](#interrupted-approval) for the
+original operator in the target Workspace before attempting a retry.
+Verify the saved request against the server's Event Log without asking
+for the CSV. If revalidation requires a fresh preview, ask the operator
+to select the CSV again. Retry the pending request only if the
+revalidated plan still matches it.
+
+Remove the saved request only after confirming that the server accepted
+the entire import or definitively rejected it. Retain no separate import
+history or copy of the source CSV.
+
+## Banding Record provenance
+
+The planned `banding-record.created` Event carries an optional
+`payload.source` alongside `record_id`, `session_id` and `fields`.
+It records how the Record originated for audit purposes. The Event
+actor identifies who created it.
+
+| `payload.source` | Meaning |
+| --- | --- |
+| `field-entry` | An operator entered the Record directly in BirdNerd. |
+| `master-sheet-import` | An approved master-sheet import created the Record. |
+| Absent | Origin unspecified. Preserve this when replaying historical Events. |
+
+The creation Event's `payload.source` annotation is immutable. Later
+edits leave it unchanged. Ignore this annotation when [matching
+Records](#exact-matches) or deciding whether to import a row.
+
+The [current creation schema](../../../schemas/workspace/banding-record-created.v2.yaml)
+does not yet support `source`. Add it during import implementation
+following the [Event evolution guidance](../../agents/event-evolution.md).
+
+## Record matching and repeat imports
+
+**V1 import can create Banding Records but never modifies existing ones.**
+Even with operator approval, import cannot amend, deactivate or reactivate
+a Record. A row missing from a later file has no effect on the Record.
+Separate rules govern [Band inventory amendments](#filling-a-missing-inventory-size)
+and [Session crew additions](#session-crew-and-leadership).
+
+The [v1 header](#required-header) has no persistent row identifier.
+Use the filename and logical CSV row number only to locate a row in
+the current file. Renaming the file, sorting it or inserting or deleting
+other rows must leave the match for an unchanged row intact.
+
+### Exact matches
+
+Validate each incoming row independently and resolve its references
+before matching. A match cannot bypass a row error or pending review.
+Use the same comparison for other rows in the CSV and current Banding
+Records in the Workspace, regardless of how those Records were created.
+Each preview is independent of earlier CSV snapshots and review decisions.
+
+An exact match requires agreement on every normalized BirdNerd value
+the import would supply, including the resolved Station and Session date.
+When several columns describe one field, compare the resulting value
+once. For example, two rows with `Age NUMBER` = `2` agree on age when
+one has `Age` = `HY` and the other leaves `Age` blank. Both yield `2` (HY).
+
+If the field rules leave a supported field unset, it matches only an
+unset value. Ignore fields outside the v1 format, extra CSV columns and
+the values of `Feather Pull BBL`, `Blood Sample BBL` and `BBL submit?`.
+
+| Incoming CSV | Current BirdNerd value | Effect on comparison |
+| --- | --- | --- |
+| [`Age NUMBER` = `2`, `Age` = `HY`](#age-field-age) | Age `2` (HY) | Match |
+| [`Capture Time` = `810`](#capture-time-field-capture-time) | `08:10` | Match |
+| Blank [`Note`](#note-field-notes) | Populated note | Prevents an exact match |
+| No Tail column in v1 | Populated Tail | Ignored |
+
+### Repeat import outcomes
+
+Group incoming rows by [exact match](#exact-matches). For each group,
+compare its row count with the number of distinct **active** Banding
+Records that match in the Workspace. Count each Record once, regardless
+of how many Events contributed to it.
+
+| Incoming rows | Active exact matches | Preview outcome |
+| --- | --- | --- |
+| One | None | Check for [deactivated Records](#deactivated-records) and [possible matches](#checking-for-possible-matches). Eligible if all checks pass. |
+| Two or more | None | **Review required** — Check for [deactivated Records](#deactivated-records) and confirm whether the rows represent distinct observations. |
+| One or more | Same count | **Already recorded** — Skip the whole group without appending Events. |
+| One or more | Different, nonzero count | **Review required** — Show both counts and review the whole group. |
+
+Show the logical CSV row numbers and matching Records together. For
+example, two unbanded birds can have identical observations. Two such
+rows and two active matches are already recorded. Two rows and one
+Record, or one row and two Records, require review. Never automatically
+create Records to make up a difference or remove existing Records.
+
+### Deactivated Records
+
+**Review required** — If there are no active exact matches but one or
+more [deactivated Records](../../adr/0005-removal-is-not-physical-deletion.md)
+match exactly, show those Records and their inactive status. The operator
+may confirm a distinct observation, exclude the incoming row or reactivate
+the existing Record outside import and preview again. Import never
+reactivates a Record.
+
+If one incoming row matches both an active and a deactivated Record,
+count only the active match. Report **Already recorded** and skip the row.
+
+### Corrections on reimport
+
+If the row describes an existing observation, never create a second
+Record to apply a correction. Correct the source sheet or edit the
+Record through normal BirdNerd entry, then preview again. The operator
+may also exclude the row. An unresolved difference will appear again
+on the next import.
+
+### Checking for possible matches
+
+For each row without an exact Record match, apply the rules below to
+both existing Records and nonidentical rows in the same CSV. Show all
+matches together with the logical row numbers of the incoming rows.
+Show differing values side by side.
+An **Already recorded** row remains skipped even when shown for
+comparison.
+
+The operator may confirm separate encounters, correct the data or exclude
+rows. Check [capture and band-fate conflicts](#capture-and-band-fate-conflicts)
+and [competing new bandings](#competing-new-bandings) independently.
+
+### Possible matches for banded birds
+
+For a banded capture, look for other incoming captures and existing
+Banding Records with the same normalized
+[`Band Number`](#band-size-and-number-field-band-size-field-band-number)
+and [Session date](#session-date-field-session-date).
+
+**Review required** — Show all matches, even if the Station or capture
+time differs. Create a Record only for a confirmed separate encounter.
+Never skip a row on band number and date alone.
+
+For example, a [later CSV snapshot](../../resources/master-banding-data-workbook.md#overlap-between-csv-snapshots)
+adds a `Note` to a capture with the same band number and date. If the
+current Record has a blank note, show both values and follow the
+[correction rules](#corrections-on-reimport).
+
+The same band on a different date may represent a separate encounter.
+Check for [competing new bandings](#competing-new-bandings)
+independently, regardless of the date.
+
+### Possible matches for unbanded birds
+
+For an explicitly unbanded capture, look for other explicitly unbanded
+rows and existing explicitly unbanded Records at the same
+[resolved Station](#station-field-station) on the same
+[Session date](#session-date-field-session-date). A
+[blank band number](#missing-band-number) alone does not establish
+that a bird was unbanded.
+
+**Review required** — If any candidates exist, show them all. Display
+species, capture time and Net side by side for the incoming row
+and each candidate. Include candidates even when these values differ
+or are blank. Create a Record only for a confirmed distinct observation.
+
+### Possible matches for lost or destroyed bands
+
+**Review required** — For a lost or destroyed band, show all other
+incoming rows and existing Records reporting a lost or destroyed band with
+the same normalized [band number](#band-size-and-number-field-band-size-field-band-number),
+regardless of date or Station. Compare the reported fates, dates,
+Stations and notes side by side.
+
+For example, review a lost band reported again on a different date,
+a lost band later reported as destroyed, or a destroyed band with a
+revised note. Import cannot replace the earlier fate.
+
+### Capture and band-fate conflicts
+
+**Review required** — A capture and a lost or destroyed band share the
+same normalized [band number](#band-size-and-number-field-band-size-field-band-number),
+regardless of date or Station. Check incoming rows against one another
+and against existing Banding Records in the Workspace. Apply this check
+whether the incoming row reports the capture or the band fate.
+
+Show the capture and fate together with their dates and Stations. The
+operator must resolve the conflict or exclude the affected incoming rows.
+An older encounter imported later can change the Band's current status
+because [inventory status](../../adr/0018-operational-event-catalog.md#inventory-and-band-selection)
+depends on Event ordering.
+
+### Competing new bandings
+
+**Review required** — Two distinct Records would each identify a
+[new banding](#new-bandings) with the same managed Band, regardless of
+date or Station. After resolving the Band ID, compare proposed new
+bandings with one another and with active Records in the Workspace.
+Show the competing claims together. The operator must resolve the
+[Band-Allocation Conflict](../../../CONTEXT.md#band-allocation-conflict)
+or exclude the affected incoming rows before approval.
+
+A row [already recorded](#repeat-import-outcomes) adds no
+deployment claim. A [recapture](../../adr/0018-operational-event-catalog.md#inventory-and-band-selection)
+also adds no deployment claim, even on the day of banding. Check for
+[possible matches](#possible-matches-for-banded-birds) separately.
 
 ## CSV quoting
 
