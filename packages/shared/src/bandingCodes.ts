@@ -264,11 +264,12 @@ export const JUV_BODY_PLUMAGE_CODES: CodeOption[] = [
   { code: '3', label: 'Heavy' },
 ]
 
-// Status codes for the "Banding Status" field on the Banding Sheet, which records the outcome of a banding attempt. These are a mix of MAPS IBP capture-code letters and USGS BBL status codes, as documented in the MAPS Manual and USGS BBL website. See docs/apps/field/research-destroyed-bands.md for details.
-// - USGS BBL Status and Information Codes ([website](https://www.pwrc.usgs.gov/BBL/Bander_Portal/login/birdstatus.php))
-// - [MAPS Banding Codes Summary 2026](https://github.com/kenshih/birdnerd/blob/a48305487337241bffb3585393e20cd866d3ed0b/docs/resources/MAPS-Materials-MAPS-Banding-Codes-Summary-2026.pdf)
-// - [gh issue #1](https://github.com/kenshih/birdnerd/issues/1)
-// Labels carry only the description; the code prefix (e.g. "300 — ") is added by the view.
+/**
+ * codes-bird-status — Field choices for Bird Status, including the station's
+ * mortality code (---). The view adds the code prefix to each label.
+ * @see packages/shared/fields.md#field-bird-status
+ * @see https://github.com/kenshih/birdnerd/issues/1
+ */
 export const BIRD_STATUS_CODES: CodeOption[] = [
   { code: '300', label: 'healthy, released w/metal band' },
   { code: '301', label: 'healthy, released w/metal band and color band' },
@@ -282,7 +283,10 @@ export const BIRD_STATUS_CODES: CodeOption[] = [
 /** Set of the predefined status codes — used to detect a write-in (custom) value. */
 export const BIRD_STATUS_CODE_VALUES = new Set(BIRD_STATUS_CODES.map(c => c.code))
 
-// Disposition codes (from Hallie's doc)
+/**
+ * codes-disposition — Field choices for Disposition. MAPS defines M as Malformed.
+ * @see packages/shared/fields.md#field-disposition
+ */
 export const DISPOSITION_CODES: CodeOption[] = [
   { code: 'M', label: 'Mortality' },
   { code: 'O', label: 'Old/heal?TBA injury' },

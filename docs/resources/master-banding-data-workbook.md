@@ -389,6 +389,32 @@ One June capture cites wing length as its only sexing criterion
 Its `Wing` cell is populated. No capture in `MASTER-BANDING-DATA.csv`
 cites wing length for sexing.
 
+### Bird Status
+
+The note on `MASTER!AL1` distinguishes `000` (released unbanded) from
+`---` (mortality). It also lists `300` (normal banded bird), `500`
+(stressed or injured) and `318` (banded and bled). The note is a local
+key. [MAPS, printed p. 64](MAPSManual25.pdf#page=70) also uses `000`
+for birds that died before release.
+
+| CSV snapshot | Captures with `300` | `318` | `700` | Blank Status |
+| --- | ---: | ---: | ---: | ---: |
+| `MASTER-BANDING-DATA.csv` | 326 | 4 | 0 | 12 |
+| June 11, 2026 | 458 | 5 | 2 | 15 |
+
+All captures have a Status. Both `Status` and `Disposition` are blank on
+every lost or destroyed band row in both snapshots. Neither snapshot
+contains `000` or `---` in `Status`.
+
+The June snapshot contains one capture with `Status` = `318`, blank
+`Disposition` and a blank `Note`.
+
+### Disposition
+
+In each snapshot, five captures have a value in `Disposition` (`MASTER!AS`).
+All five have `Status` = `300`. Two record `S` with a blank `Note`. The other
+three record `L`, lowercase `w` and `O`, each with a note.
+
 ### Blank capture times
 
 | CSV snapshot | Bird captures with blank time | Lost or destroyed bands with blank time |

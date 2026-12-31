@@ -7,6 +7,7 @@ field-age,bbl-new-export,2023-07-20,Age,enum,"U,AHY,HY,L,SY,ASY,TY,ATY",TBD,docs
 field-age,bbl-recapture-export,2023-07-20,Age,type,alphabetic code,TBD,docs/resources/master-banding-data-workbook.md#recaptures,apps/field/src/utils/agencyExport.ts#recordToBBLRecapRow
 field-band-size,master-import,TBD,Band Size,type,band size code,TBD,docs/resources/master-banding-data-workbook.md#master,apps/field/src/utils/masterSheetImport.ts#buildImportPlan
 field-band-number,master-import,TBD,Band Number,rule,Nine digits for a band. Blank for an explicitly unbanded bird.,true,docs/resources/master-banding-data-workbook.md#master,apps/field/src/utils/masterSheetImport.ts#formatBandNumber
+field-bird-status,master-import,TBD,Status,enum,"000,300,301,318,319,500,700,---",true,docs/apps/field/master-sheet-import.md#supported-status-codes,apps/field/src/utils/masterSheetImport.ts#buildImportPlan
 field-body-mass,master-import,TBD,Body Mass,rule,Positive finite number in grams,true,docs/apps/field/master-sheet-import.md#measurement-values,apps/field/src/utils/masterSheetImport.ts#num
 field-body-molt,master-import,TBD,Body Molt IBP,enum,"0,1,2,3,4",TBD,docs/apps/field/master-sheet-import.md#body-molt-field-body-molt,apps/field/src/utils/masterSheetImport.ts#buildImportPlan
 field-body-molt,master-import,TBD,Body Molt BBL,enum,"Y,N",TBD,docs/apps/field/master-sheet-import.md#body-molt-field-body-molt,apps/field/src/utils/masterSheetImport.ts#buildImportPlan
@@ -16,6 +17,7 @@ field-capture-code,master-import,TBD,Code BBL,rule,"1 for new bandings, 4 for de
 field-capture-code,master-import,TBD,Species Name,enum,"BAND DESTROYED,BAND LOST",TBD,docs/resources/master-banding-data-workbook.md#species,apps/field/src/utils/masterSheetImport.ts#BAND_EVENT_STATUS
 field-capture-time,master-import,TBD,Capture Time,rule,24-hour HMM or HHMM to the nearest ten minutes under MAPS. Blank allowed for lost or destroyed bands.,true,docs/resources/master-banding-data-workbook.md#master,apps/field/src/utils/masterSheetImport.ts#parseCaptureTime
 field-cloacal-protuberance,master-import,TBD,Cloacal Protuberance,enum,"0,1,2,3",TBD,docs/apps/field/master-sheet-import.md#cloacal-protuberance-field-cloacal-protuberance,apps/field/src/utils/masterSheetImport.ts#buildImportPlan
+field-disposition,master-import,TBD,Disposition,enum,"B,D,E,F,I,L,M,O,P,R,S,T,W,X",true,docs/apps/field/master-sheet-import.md#disposition-field-disposition,apps/field/src/utils/masterSheetImport.ts#buildImportPlan
 field-fat,master-import,TBD,Fat,enum,"0,1,2,3,4,5,6,7",TBD,docs/apps/field/master-sheet-import.md#fat-field-fat,apps/field/src/utils/masterSheetImport.ts#buildImportPlan
 field-flight-feather-molt,master-import,TBD,FF Molt IBP,enum,"N,A,S,J",TBD,docs/apps/field/master-sheet-import.md#flight-feather-molt-field-flight-feather-molt,apps/field/src/utils/masterSheetImport.ts#buildImportPlan
 field-flight-feather-molt,master-import,TBD,FF Molt BBL,rule,Y or N. Accept NA only when FF Molt IBP is blank.,TBD,docs/apps/field/master-sheet-import.md#flight-feather-molt-field-flight-feather-molt,apps/field/src/utils/masterSheetImport.ts#buildImportPlan

@@ -265,6 +265,7 @@ export function buildImportPlan(parsed: ParsedSheet): ImportPlan {
     const howAged2 = mapSecondCriterion(get('How Aged IBP 2'), HOW_AGED_IBP_TO_BBL, row, 'How Aged IBP 2', warnings)
     const howSexed2 = mapSecondCriterion(get('How Sexed IBP 2'), HOW_SEXED_IBP_TO_BBL, row, 'How Sexed IBP 2', warnings)
 
+    // @see packages/shared/fields.md#field-bird-status
     const status = blankIfEmpty(get('Status'))
     if (status && !STATUS_CODE_SET.has(status)) {
       warnings.push({ row, field: 'Status', message: `BBL status "${status}" is not in BIRD_STATUS_CODES — imported as-is` })
@@ -321,6 +322,7 @@ export function buildImportPlan(parsed: ParsedSheet): ImportPlan {
       // @see packages/shared/fields.md#field-body-mass
       bodyMass: num(get('Body Mass')),
       status,
+      // @see packages/shared/fields.md#field-disposition
       disposition: blankIfEmpty(get('Disposition')),
       captureTime: parseCaptureTime(get('Capture Time')),
       date,

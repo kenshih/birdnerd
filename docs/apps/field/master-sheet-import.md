@@ -125,17 +125,20 @@ columns unset without warning.
 - All seven [feather tracts](#feather-tract-codes) (`P covs`, `S covs`,
   `PP`, `SS`, `Tert`, `Rec`, `Body Plum`) and [`Non-Feath`](#non-feather-parts)
 - `Wing` and `Body Mass`
+- `Status` and `Disposition`
 
 **Review required** — Any nonblank value in these columns conflicts
 with the reported band fate. This includes a score of `0`, a `Skull`
 score of `8` and `U` in any Molt Limits & Plumage field. Even `U` records
-that a bird was examined. Show each value alongside the fate. The operator
-must resolve the conflict or exclude the row. Never clear the observations
-or reclassify the row automatically.
+that a bird was examined. Both `000` and `---` in `Status` describe a bird
+and require review on a band-fate row. Show each value alongside the fate.
+The operator must resolve the conflict or exclude the row. Never clear the
+observations or reclassify the row automatically.
 
 **Row error** — Also flag each value that is invalid for its column.
-For example, `Skull` = `7` on a lost band requires both review of the
-conflict and correction of the invalid score or exclusion of the row.
+For example, `Skull` = `7` or `Status` = `00` on a lost band requires both
+review of the conflict and correction of the invalid value or exclusion
+of the row.
 
 For [Body Molt](#body-molt-on-lost-or-destroyed-bands) and
 [Flight Feather Molt](#flight-feather-molt-on-lost-or-destroyed-bands),
@@ -162,6 +165,33 @@ the other column identifies a new banding.
 | `N` | `1` | `1` |
 | `N` | blank | `1` |
 | blank | `1` | `1` |
+
+### New banding with an unbanded release or mortality
+
+**Review required** — For any of the three [new banding combinations](#new-bandings),
+flag the row if either condition holds.
+
+- `Status` is `000` or `---`.
+- The normalized `Disposition` is `D` or `P` (death) or `R` (band removed
+  and bird released bandless).
+
+Show the capture codes, band number, Status and Disposition together.
+The operator must resolve the conflict or exclude the row. Never infer
+death from `000` alone, split the row automatically, mark the Band as
+destroyed or change its deployment status based on these indicators.
+
+For example, `Code IBP` = `N`, `Code BBL` = `1`, `Status` = `300` and
+`Disposition` = `R` require review because the new banding implies
+deployment while `R` records removal. Also show the independent
+[release Status warning](#release-status-with-a-band-removed). Resolving
+the inventory conflict is required regardless of Status.
+
+[MAPS, printed pp. 39–40](../../resources/MAPSManual25.pdf#page=45)
+records a death immediately after banding as an unbanded capture and a
+separate destroyed band. The bird's `Disposition` describes the death.
+The separate row uses `Code IBP` = `D` for the destroyed band. A recapture
+mortality retains the band number on the encounter record and falls
+outside this new-banding check.
 
 ## Band size and number ([field-band-size](../../../packages/shared/fields.md#field-band-size), [field-band-number](../../../packages/shared/fields.md#field-band-number))
 
@@ -1271,6 +1301,53 @@ or when population-specific wing chord data support the determination.
 The CSV cannot establish what evidence the bander used. Warn even if
 the measurement falls within the expected range for the recorded sex.
 
+## Bird Status ([field-bird-status](../../../packages/shared/fields.md#field-bird-status))
+
+For lost or destroyed bands, apply the [condition field rules](#condition-fields-on-lost-or-destroyed-bands)
+to both `Status` and `Disposition`.
+
+### Supported Status codes
+
+Read `Status` as text. V1 accepts `000`, `300`, `301`, `318`, `319`, `500`,
+`700` and `---`. Preserve `000` and `---` as distinct codes, including all
+three zeros. Neither code means blank.
+
+**Row error** — Flag any other nonblank value. This includes codes
+recognized by MAPS or BBL but unsupported in v1, such as `325`, `333`,
+`334` and `380`. Show the original code and identify it as unsupported.
+Never pad `0` or `00` to `000`. For example, “Row 12, Status — incomplete
+code ‘00’. Verify and correct the code or exclude the row.”
+
+The [station key](../../resources/master-banding-data-workbook.md#bird-status)
+uses `000` for a live unbanded release and `---` for mortality.
+[MAPS, printed pp. 64–65](../../resources/MAPSManual25.pdf#page=70) also
+uses `000` for death before release. Never infer mortality from `000`
+alone. A `Disposition` of `D` (death from a cause other than predation)
+or `P` (predator-caused death) identifies mortality. Preserve `000` or
+`---` with either code. Check separately for a
+[conflicting new banding](#new-banding-with-an-unbanded-release-or-mortality)
+or a [release Status paired with mortality](#release-status-with-a-mortality-disposition).
+
+### Blank Status on captures
+
+Leave a blank `Status` unset. Never infer `300` or `000` from the capture code.
+
+- **Warning** — A banded bird has no recorded Status.
+- For an explicitly unbanded bird, a blank Status alone needs no warning.
+  This follows the [station's entry guidance](../../resources/research-banding-codes-reconciliation.md#reconciliation-table).
+
+### Bird Status or Disposition without a note
+
+**Warning** — On a bird capture, flag an empty or whitespace-only `Note`
+when either condition applies.
+
+- `Status` is populated and differs from `300`.
+- `Disposition` is populated.
+
+If both apply, show one warning with both reasons. Preserve the recorded
+values. As in [Field validation](../../../apps/field/src/utils/validation.ts)
+(`validateRecord`), check only whether the note contains text.
+
 ## Session date ([field-session-date](../../../packages/shared/fields.md#field-session-date))
 
 Read `Month`, `Day` and `Year` together on every row, including lost and
@@ -1318,6 +1395,107 @@ Check a correction against the same time and interval rules. Clearing
 the value leaves the time unset and triggers the missing-time warning
 only for a bird capture.
 
+## Disposition ([field-disposition](../../../packages/shared/fields.md#field-disposition))
+
+Trim surrounding whitespace. Leave a blank unset. Convert lowercase
+letters to uppercase before validation and store the uppercase code.
+For example, import [the station's `w`](../../resources/master-banding-data-workbook.md#disposition)
+as `W` without a warning for capitalization.
+
+**Row error** — After normalization, any nonblank value outside the
+14 supported codes requires correction or exclusion.
+
+Accept and preserve these codes as defined in the
+[MAPS Manual 2025, printed p. 65](../../resources/MAPSManual25.pdf#page=71).
+
+| Disposition | Meaning |
+| --- | --- |
+| `B` | Body injury. |
+| `D` | Death from a cause other than predation. |
+| `E` | Eye injury. |
+| `F` | Fouled feathers, typically from oil. |
+| `I` | Ill or diseased. |
+| `L` | Leg injury. |
+| `M` | Malformed, for example crossed mandibles. |
+| `O` | Old (healed) injury. |
+| `P` | Predator-caused death. |
+| `R` | Band removed and bird released bandless. MAPS reserves this for a leg injury when the other leg cannot be banded. |
+| `S` | Stress or shock. |
+| `T` | Tongue injury. |
+| `W` | Wing injury preventing flight. |
+
+Also accept `X` (Ectoparasite) from the
+[2026 MAPS summary, p. 1](../../resources/MAPS-Materials-MAPS-Banding-Codes-Summary-2026.pdf#page=1).
+Preserve `X` without a warning for the code itself. The missing note and
+band-fate rules below still apply.
+
+Read `R` in `Disposition` independently of `R` in `Code IBP` (recapture).
+Check for a [conflicting new banding](#new-banding-with-an-unbanded-release-or-mortality)
+even when Status is blank.
+
+Preserve `M` as recorded. Never infer mortality from it or recode it as
+`D` or `P` based on [Field's incorrect label](https://github.com/kenshih/birdnerd/issues/47).
+Apply the [missing note warning](#bird-status-or-disposition-without-a-note)
+on captures and the [condition field rules](#condition-fields-on-lost-or-destroyed-bands)
+on lost or destroyed band rows.
+
+### Status 500 without a Disposition
+
+**Warning** — On a bird capture with `Status` = `500` and a blank
+`Disposition`, keep `500` and leave `Disposition` unset. If `Note` is also
+blank, show the [missing note warning](#bird-status-or-disposition-without-a-note)
+separately. A note cannot supply the missing disposition code.
+
+### Disposition for a reported mortality
+
+On a bird capture with `Status` = `---`, check the normalized `Disposition`
+against [MAPS, printed pp. 64–65](../../resources/MAPSManual25.pdf#page=70).
+MAPS calls for `D` or `P` when a bird dies before release.
+
+| Disposition | Preview for Status `---` |
+| --- | --- |
+| `D` or `P` | Keep both codes. The mortality is classified. |
+| Blank | **Warning** — Missing mortality classification. Keep `---` and leave Disposition unset. |
+| `B`, `E`, `F`, `I`, `L`, `M`, `O`, `S`, `T`, `W` or `X` | **Warning** — The condition can coexist with death but leaves the mortality unclassified. Keep both codes. |
+| `R` | **Review required** — A live release after band removal conflicts with death. Show and preserve both values until the operator resolves the conflict or excludes the row. |
+
+Never infer `D` or `P`. Apply the
+[missing note warning](#bird-status-or-disposition-without-a-note) separately.
+These checks do not apply to `000` alone because it can also describe
+a live unbanded release. In particular, `000` with `R` is consistent.
+
+### Release Status with a mortality Disposition
+
+**Review required** — On a bird capture, `Status` = `300`, `301`, `318`,
+`319`, `500` or `700` indicates release, while a normalized `Disposition`
+of `D` or `P` indicates death. Show both values together. Neither takes
+precedence. The operator must resolve the conflict or exclude the row.
+
+### Release Status with a band removed
+
+**Warning** — On a bird capture, flag a normalized `Disposition` of `R`
+with `Status` = `300`, `301`, `318`, `319`, `500` or `700`. Keep both codes.
+Never infer a change to Band inventory from this combination.
+
+[Field's labels](../../../packages/shared/src/bandingCodes.ts) describe
+release with a metal band, while `R` records release without one.
+[BBL Note 2](../../resources/bbl-bird-status-codes.md#raw-cnp-page-dump-of-source)
+explains that the presence of a federal leg band does not determine
+the status or additional information code.
+
+### Healthy Status with an injury, illness, deformity or stress
+
+**Warning** — On a bird capture, flag the combination when both conditions hold.
+
+- `Status` is `300`, `301`, `318` or `319`.
+- After normalization, `Disposition` is `B`, `E`, `I`, `L`, `M`, `O`, `S`, `T` or `W`.
+
+[MAPS, printed p. 65](../../resources/MAPSManual25.pdf#page=71) recommends
+`500` for injured birds. The [BBL definition of status 5](../../resources/bbl-bird-status-codes.md#raw-cnp-page-dump-of-source)
+includes old injuries as well as new ones. Show both codes and keep both
+values. Never substitute `500` automatically. Apply the
+[missing note warning](#bird-status-or-disposition-without-a-note) independently.
+
 ## Example file
 
 The [example master CSV](../../../apps/field/src/utils/fixtures/master-sheet-import-v1.csv)
@@ -1334,6 +1512,10 @@ warning. All four retain their original minutes.
 The `OATI` capture has `Sex` = `U` and a synthetic `Wing` of `76` mm.
 It exceeds both [reference ranges](#species-specific-measurement-ranges).
 Warn and keep the measurement.
+
+The capture with `Status` = `300` and `Disposition` = `L` triggers the
+[healthy Status warning](#healthy-status-with-an-injury-illness-deformity-or-stress).
+Keep both codes.
 
 Use these rows to check column coverage. The [field mappings](../../../packages/shared/field-mappings.csv)
 record which values the format permits and which constraints remain open.

@@ -156,6 +156,20 @@ question is still open, say so.
   - `ibp-export` — Confirm the required age columns and whether [unknown age](../../docs/resources/round-trip-findings.md#by-design-app-stores-a-normalized-subset) should be blank, `0`, or `U` in `Age NUMBER`.
   - `bbl-new-export` and `bbl-recapture-export` — Both [upload templates](../../docs/resources/master-banding-data-workbook.md#bbl-upload-templates) request an alphabetic age code. [BirdNerd](../../apps/field/src/utils/agencyExport.ts) writes the stored code directly, so `6` stays `6` instead of `ASY`. Confirm the recapture code list and whether either upload permits blank age.
 
+### field-bird-status
+
+**Bird Status** describes the bird's condition at release or death before release and any associated markers or procedures.
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 64–65](../../docs/resources/MAPSManual25.pdf#page=70), STATUS and DISP, and the [BBL status and additional information codes](../../docs/resources/bbl-bird-status-codes.md).
+- **Entity Field** — [`banding-record.*.fields.status`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — BBL combines a one-digit status with a two-digit additional information code. MAPS also uses `000` for an unbanded bird or a bird that died before release. Blank means no status was recorded. See [`codes-bird-status`](src/bandingCodes.ts) (`BIRD_STATUS_CODES`) for Field's choices.
+- **Decisions**
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#bird-status-field-bird-status) preserves `000` and the [station's mortality code](../../docs/resources/master-banding-data-workbook.md#bird-status) `---` separately. Disposition `D` or `P` identifies mortality when Status alone is ambiguous.
+- **Open Issues**
+  - Field omits `000` from the selector. The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) preserves it with an unrecognized-code warning. See [bug #46](https://github.com/kenshih/birdnerd/issues/46).
+  - `master-import` — The legacy importer warns and retains unsupported codes. [Import v1](../../docs/apps/field/master-sheet-import.md#supported-status-codes) blocks the row for incomplete codes such as `00` and for valid agency codes outside the supported set.
+  - `master-import` — The legacy importer silently leaves a blank Status unset for all captures. [Import v1](../../docs/apps/field/master-sheet-import.md#blank-status-on-captures) also warns for banded birds.
+
 ### field-body-mass
 
 **Body Mass** records the bird's mass at capture.
@@ -208,6 +222,7 @@ question is still open, say so.
   - `master-import` — With `Species Name` blank, the [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) (`buildImportPlan`) silently marks a band as deployed even when `Code IBP` is `D` or `L`. This occurs with a matching or blank `Code BBL`. The [v1 rule](../../docs/apps/field/master-sheet-import.md#capture-code-and-band-fate-field-capture-code) requires destroyed or lost status, respectively, when the indicators agree.
   - `master-import` — When `Code BBL` is the only indicator, the legacy importer treats `4` and `8` as recaptures and marks the band as deployed. The [v1 preview](../../docs/apps/field/master-sheet-import.md#capture-code-and-band-fate-field-capture-code) requires the operator to resolve the ambiguity or exclude the row.
   - `master-import` — When `Code IBP` is `N` and `Code BBL` is blank, the legacy importer leaves the capture code blank. The [v1 new-banding rule](../../docs/apps/field/master-sheet-import.md#new-bandings) assigns `1` when the row has no conflicting indicators.
+  - `master-import` — The legacy importer can mark a newly imported Band as deployed without checking Status or Disposition. [Import v1](../../docs/apps/field/master-sheet-import.md#new-banding-with-an-unbanded-release-or-mortality) requires review when a new banding also indicates an unbanded release or mortality.
   - `master-import` — Given `Code IBP` = `R` and `Code BBL` = `1`, the legacy importer silently records a new banding. The [v1 conflict rule](../../docs/apps/field/master-sheet-import.md#capture-code-and-band-fate-field-capture-code) requires operator resolution or row exclusion.
   - `master-import` — Do the station's [recapture and unbanded records](../../docs/resources/master-banding-data-workbook.md#recaptures-and-unbanded-birds) use the [v1 CSV layout](../../docs/apps/field/master-sheet-import.md#required-header)? Check the headers and the meanings of both code columns against a sample of each.
   - `master-import` — With both code columns blank on a bird capture, the legacy importer leaves the code blank but silently marks a newly imported band as deployed. The [v1 rule](../../docs/apps/field/master-sheet-import.md#missing-capture-code) requires a warning and leaves deployment status to other evidence.
@@ -238,6 +253,22 @@ question is still open, say so.
 - **Open Issues**
   - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) copies any nonblank CP value without validating the score.
   - [Field validation](../../apps/field/src/utils/validation.ts) warns for every female with CP `1–3`, including [Wrentits](../../docs/apps/field/master-sheet-import.md#female-with-a-positive-cp-score). MAPS describes CP development in females of this species.
+
+### field-disposition
+
+**Disposition** records the nature of a bird's injury, illness or deformity, or the outcome of the encounter for an injured or dead bird.
+
+- **Citation Source** — [MAPS Manual 2025, printed p. 65](../../docs/resources/MAPSManual25.pdf#page=71), DISP, and [MAPS Banding Codes 2026, p. 1](../../docs/resources/MAPS-Materials-MAPS-Banding-Codes-Summary-2026.pdf#page=1) for `X`.
+- **Entity Field** — [`banding-record.*.fields.disposition`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — MAPS disposition categories include deformity (`M`), death from a cause other than predation (`D`) and predator-caused death (`P`). Blank means no disposition was recorded. See [`codes-disposition`](src/bandingCodes.ts) (`DISPOSITION_CODES`) for Field's choices.
+- **Decisions**
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#disposition-field-disposition) reads `M` as Malformed, consistent with MAPS and the [station paper sheet](../../docs/resources/research-maps-banding-sheet-fields.md#differences-from-the-2025-manual-form).
+  - `master-import` — Accept `F` (fouled feathers) and `R` (band removed, bird released bandless) as defined in the manual. The station paper sheet and 2026 summary omit both.
+  - `master-import` — Accept `X` (Ectoparasite) without a code-specific warning. The 2026 summary and Field include it. The 2025 manual and station paper sheet omit it.
+- **Open Issues**
+  - Field labels `M` as Mortality. Two [validation examples](../../apps/field/src/utils/validation.test.ts) pair it with notes describing a death. See [bug #47](https://github.com/kenshih/birdnerd/issues/47).
+  - The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) preserves `F` and `R`, but Field's Disposition selector omits both. See [bug #48](https://github.com/kenshih/birdnerd/issues/48).
+  - `master-import` — The legacy importer trims whitespace but retains lowercase and unsupported values. [Import v1](../../docs/apps/field/master-sheet-import.md#disposition-field-disposition) normalizes [the station's `w`](../../docs/resources/master-banding-data-workbook.md#disposition) to `W` and blocks unsupported codes.
 
 ### field-fat
 
