@@ -201,6 +201,19 @@ question is still open, say so.
   - `master-import` — The legacy importer warns and retains unsupported codes. [Import v1](../../docs/apps/field/master-sheet-import.md#supported-status-codes) blocks the row for incomplete codes such as `00` and for valid agency codes outside the supported set.
   - `master-import` — The legacy importer silently leaves a blank Status unset for all captures. [Import v1](../../docs/apps/field/master-sheet-import.md#blank-status-on-captures) also warns for banded birds.
 
+### field-blood-sample
+
+**Blood Sample** records whether a blood sample was taken from the bird at this capture.
+
+- **Citation Source** — [BBL additional information codes](../../docs/resources/bbl-bird-status-codes.md#raw-cnp-page-dump-of-source) `18` (blood sample) and `19` (blood sample with auxiliary markers).
+- **Entity Field** — [`banding-record.*.fields.blood_sample`](../../schemas/workspace/banding-record-created.v2.yaml) (nullable boolean)
+- **Value Domain** — Sample taken or no sample taken. An unrecorded result is distinct from a recorded negative.
+- **Decisions**
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#blood-sample-field-blood-sample) derives sampling from [Bird Status](#field-bird-status). Ignore the [calculated BBL flag](../../docs/resources/master-banding-data-workbook.md#feather-pull-and-blood-sample), which misses `319` and cannot establish a negative for rehabilitated birds (`700`).
+- **Open Issues**
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) reads only `Blood Sample BBL` for this observation.
+  - [Bug #51](https://github.com/kenshih/birdnerd/issues/51) — [Field validation](../../apps/field/src/utils/validation.ts) suggests `334` alongside `318` and `319` for blood sampling. A [validation test](../../apps/field/src/utils/validation.test.ts) expects no warning for `334`. BBL code `34` describes a bird taken from an artificial nest structure with auxiliary markers.
+
 ### field-body-mass
 
 **Body Mass** records the bird's mass at capture.
@@ -312,6 +325,19 @@ question is still open, say so.
   - `master-import` — MAPS recommends numeric scores and gives letter equivalents. [Import v1](../../docs/apps/field/master-sheet-import.md#fat-field-fat) accepts only numeric scores, consistent with both [station CSVs](../../docs/resources/master-banding-data-workbook.md#fat).
 - **Open Issues**
   - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) copies any nonblank Fat value without validating the score.
+
+### field-feather-pull
+
+**Feather Pull** records which feathers were collected from the bird at this capture. A previous collection does not count on recapture.
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 65–66](../../docs/resources/MAPSManual25.pdf#page=71), FTHR. PULL.
+- **Entity Field** — [`banding-record.*.fields.feather_pull`](../../schemas/workspace/banding-record-created.v2.yaml) (nullable boolean)
+- **Value Domain** — Both outer rectrices (left and right R6, `O`), both R3s (`X`), an inner and an outer rectrix (R1 and R6 on opposite sides, `I`), or contour feathers only (`C`). When both rectrices and contour feathers were collected, record the rectrix code. MAPS leaves the field blank when no feathers were pulled.
+- **Decisions**
+  - [Import v1](../../docs/apps/field/master-sheet-import.md#feather-pull-field-feather-pull) must preserve the MAPS collection type. A historical `true` means feathers were collected but the type is unspecified. Never infer a type from a boolean.
+  - `master-import` — Use only `Feather Pull`. Require correction of `N` or `n` to blank if no feathers were pulled. Ignore `Feather Pull BBL` values because the [workbook formula](../../docs/resources/master-banding-data-workbook.md#feather-pull-and-blood-sample) recognizes only `I` as a collection.
+- **Open Issues**
+  - [Issue #50](https://github.com/kenshih/birdnerd/issues/50) tracks the representation change. [Field](../../apps/field/src/pages/OperationalWorkspacePage.tsx) records only whether feathers were pulled. The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) prioritizes the BBL flag and accepts `N` or `n` as false. It loses the type on [all 27 June captures with `I`](../../docs/resources/master-banding-data-workbook.md#feather-pull-and-blood-sample).
 
 ### field-flight-feather-molt
 

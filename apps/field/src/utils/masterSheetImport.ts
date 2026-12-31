@@ -332,7 +332,9 @@ export function buildImportPlan(parsed: ParsedSheet): ImportPlan {
       // @see packages/shared/fields.md#field-net
       net: blankIfEmpty(get('Net')),
       bander: blankIfEmpty(bander),
+      // @see packages/shared/fields.md#field-feather-pull
       featherPull: yn(get('Feather Pull BBL')) ?? yn(get('Feather Pull')),
+      // @see packages/shared/fields.md#field-blood-sample
       bloodSample: yn(get('Blood Sample BBL')),
       // @see packages/shared/fields.md#field-notes
       notes: blankIfEmpty(get('Note')),

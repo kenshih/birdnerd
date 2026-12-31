@@ -490,6 +490,36 @@ a single digit as the entire note. Neither snapshot contains `ADD NOTE`
 as the entire note, an embedded line break in a note, or the standalone
 markers `NM` or `QS` in note text.
 
+### Feather Pull and Blood Sample
+
+The workbook derives two BBL flags on `MASTER`. Neither formula covers
+every positive case in the corresponding protocol.
+
+| Column | Shared formula at row 2 | Cases that also produce `N` |
+| --- | --- | --- |
+| `Feather Pull BBL` (`AV2:AV316`) | `IF(AU2="I","Y","N")` | `Feather Pull` (`AU`) codes `O`, `X` and `C` all indicate [feathers collected](MAPSManual25.pdf#page=71). |
+| `Blood Sample BBL` (`AW2:AW316`) | `IF(AL2 = "318", "Y","N")` | `Status` (`AL`) code `319` also indicates [blood sampling](bbl-bird-status-codes.md#raw-cnp-page-dump-of-source). |
+
+The CSV snapshots overlap. Counts below cover captures only. Every
+`I` pairs with Feather Pull BBL `Y`, and every other observed Feather Pull
+value pairs with `N`. Blood Sample BBL is `Y` exactly when Status is `318`.
+
+| CSV snapshot | Captures | Feather Pull blank | `I` | `N` | `n` | Blood Sample BBL `Y` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `MASTER-BANDING-DATA.csv` | 330 | 310 | 20 | 0 | 0 | 4 |
+| June 11, 2026 | 465 | 435 | 27 | 1 | 2 | 5 |
+
+One June capture has both flags set to `Y`. Both June captures with
+`Status` = `700` have `Blood Sample BBL` = `N`. All lost or destroyed band
+rows in both snapshots have blank Feather Pull and Feather Pull BBL `N`.
+Blood Sample BBL is `N` on those rows except for two blanks in June.
+
+### BBL submission state
+
+`BBL submit?` (`MASTER!AX`) contains `Yes` on all 342 rows of
+`MASTER-BANDING-DATA.csv` and all 480 rows of the June 11, 2026 snapshot,
+including lost and destroyed bands.
+
 ### Recaptures and unbanded birds
 
 The 2025 entry checklist on `MASTER LIST README` lists two `R` pages and

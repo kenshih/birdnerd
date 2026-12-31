@@ -97,6 +97,11 @@ field_id,target,target_version,target_field,constraint_kind,constraint,nullable,
   one row with `N/A` for the column, constraints, blank rule and implementation.
   Keep the target version and evidence for the omission. A missing row
   carries no such claim.
+- When a required external column has no BirdNerd field, use `N/A` for
+  `field_id` and keep the exact header in `target_field`. For example,
+  [`BBL submit?`](../../docs/apps/field/master-sheet-import.md#bbl-submission-state)
+  has no field ID. An ignored column that represents an existing field,
+  such as `Feather Pull BBL`, keeps that field's ID.
 
 Use one active `target_version` per target. Record the format version or
 template edition, using `TBD` until verified. A sample's date or a cited

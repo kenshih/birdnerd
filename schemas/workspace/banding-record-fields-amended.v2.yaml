@@ -52,8 +52,8 @@ properties:
       present_condition: *nullable_string
       replaced_band_number: *nullable_string
       notes: *nullable_string # @see packages/shared/fields.md#field-notes
-      feather_pull: &nullable_boolean { oneOf: [{ type: boolean }, { const: null }] }
-      blood_sample: *nullable_boolean
+      feather_pull: &nullable_boolean { oneOf: [{ type: boolean }, { const: null }] } # @see packages/shared/fields.md#field-feather-pull
+      blood_sample: *nullable_boolean # @see packages/shared/fields.md#field-blood-sample
       band_selection: # @see packages/shared/fields.md#field-band-number
         oneOf:
           - type: object

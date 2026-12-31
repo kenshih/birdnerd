@@ -78,9 +78,12 @@ right, then continue with the next group.
 The planned Event-backed preview checks that each of the 50 names appears
 exactly once, in the relative order above.
 An unrecognized column may appear anywhere. Ignore its cells and list its
-name once in the file's import preview. Read each known column's values at
-its position in the supplied file. The requirement applies even to columns
-whose data cells are blank.
+name once in the file's import preview. Locate each known column by its
+position in the supplied file. Headers remain required even when the
+cells are blank or v1 ignores their values, as with
+[`Feather Pull BBL`](#feather-pull-field-feather-pull),
+[`Blood Sample BBL`](#blood-sample-field-blood-sample) and
+[`BBL submit?`](#bbl-submission-state).
 
 **File error** — A required header is missing, repeated or out of order.
 
@@ -201,6 +204,7 @@ columns unset without warning.
   `PP`, `SS`, `Tert`, `Rec`, `Body Plum`) and [`Non-Feath`](#non-feather-parts)
 - `Wing` and `Body Mass`
 - `Status` and `Disposition`
+- [`Feather Pull`](#feather-pull-field-feather-pull)
 
 **Review required** — Any nonblank value in these columns conflicts
 with the reported band fate. This includes a score of `0`, a `Skull`
@@ -1395,6 +1399,8 @@ Read `Status` as text. V1 accepts `000`, `300`, `301`, `318`, `319`, `500`,
 `700` and `---`. Preserve `000` and `---` as distinct codes, including all
 three zeros. Neither code means blank.
 
+On captures, also use `Status` to determine [Blood Sample](#blood-sample-field-blood-sample).
+
 **Row error** — Flag any other nonblank value. This includes codes
 recognized by MAPS or BBL but unsupported in v1, such as `325`, `333`,
 `334` and `380`. Show the original code and identify it as unsupported.
@@ -1702,6 +1708,65 @@ For example, a capture with `FF Molt IBP` = `S`, `Status` = `500`,
 `Disposition` = `L` and a blank `Note` gets one missing-note warning
 listing all three reasons.
 
+## Feather Pull ([field-feather-pull](../../../packages/shared/fields.md#field-feather-pull))
+
+Use only `Feather Pull`. On a capture, preserve the
+[MAPS collection code](../../resources/MAPSManual25.pdf#page=71)
+(`O`, `X`, `I` or `C`) on the Banding Record. Blank means no feathers
+were pulled at this capture.
+
+**Row error** — Any other nonblank `Feather Pull` value requires correction
+or exclusion. This includes `N` and `n`. If the operator confirms that
+no feathers were pulled, clear the cell and revalidate. Never convert
+these values to blank automatically.
+
+On [lost or destroyed bands](#condition-fields-on-lost-or-destroyed-bands),
+leave a blank `Feather Pull` unset without warning. Any nonblank value
+requires review. Also report a row error if the code is invalid.
+
+Require the `Feather Pull BBL` header but ignore its values on every row.
+Never validate the flag, use it to fill a blank or report a discrepancy.
+The [workbook formula](../../resources/master-banding-data-workbook.md#feather-pull-and-blood-sample)
+returns `N` even for `O`, `X` and `C`. On a capture, keep `X` paired with
+`N` without warning. A blank paired with `Y` still means no feathers
+were pulled.
+
+The [current boolean](../../../schemas/workspace/banding-record-created.v2.yaml)
+cannot preserve this detail. Importing captures with a collection code
+requires the [representation change in issue #50](https://github.com/kenshih/birdnerd/issues/50).
+
+## Blood Sample ([field-blood-sample](../../../packages/shared/fields.md#field-blood-sample))
+
+Require the `Blood Sample BBL` header but ignore its calculated values
+on every row. Never validate the flag, use it to fill a blank or report
+a discrepancy. Leave Blood Sample unset on lost or destroyed band rows.
+
+On a capture, derive Blood Sample from [`Status`](#supported-status-codes)
+without adding a warning. Apply the existing Status checks independently.
+
+| Status | `blood_sample` |
+| --- | --- |
+| `318`, `319` | `true` |
+| `300`, `301`, `500` | `false` |
+| `700`, `000`, `---`, blank | Unset |
+
+[BBL additional information codes](../../resources/bbl-bird-status-codes.md#raw-cnp-page-dump-of-source)
+`18` and `19` both indicate blood sampling. The
+[workbook formula](../../resources/master-banding-data-workbook.md#feather-pull-and-blood-sample)
+checks only for `318`, so a capture with `319` and a calculated `N` still
+records a blood sample.
+
+BBL allows for blood sampling during rehabilitation but prohibits codes
+`18` and `19` with status `7`. Leave the result unset for `700` even
+when the calculated flag is `N`. Neither `000` nor `---` establishes
+whether a sample was taken.
+
+## BBL submission state
+
+Require the `BBL submit?` header and ignore its values on every row.
+BirdNerd does not store submission state. A blank, `Yes` or any other
+value has no effect on preview, row eligibility or duplicate detection.
+
 ## Example file
 
 The [example master CSV](../../../apps/field/src/utils/fixtures/master-sheet-import-v1.csv)
@@ -1722,6 +1787,9 @@ Warn and keep the measurement.
 The capture with `Status` = `300` and `Disposition` = `L` triggers the
 [healthy Status warning](#healthy-status-with-an-injury-illness-deformity-or-stress).
 Keep both codes.
+
+The capture with [`Feather Pull`](#feather-pull-field-feather-pull) = `I`
+and `Feather Pull BBL` = `Y` retains `I` (an inner and an outer rectrix).
 
 Use these rows to check column coverage. The [field mappings](../../../packages/shared/field-mappings.csv)
 record which values the format permits and which constraints remain open.

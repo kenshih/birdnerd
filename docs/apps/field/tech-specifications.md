@@ -177,7 +177,7 @@ reconsider it before any shared contract is frozen.
 - [**capture_time**](../../../packages/shared/fields.md#field-capture-time), **release_time** (string, HH:mm)
 - [**net_id**](../../../packages/shared/fields.md#field-net) (FK to Net)
 - [**notes**](../../../packages/shared/fields.md#field-notes) (string)
-- **feather_pull, blood_sample** (boolean, defaults: false)
+- [**feather_pull**](../../../packages/shared/fields.md#field-feather-pull), [**blood_sample**](../../../packages/shared/fields.md#field-blood-sample) (nullable booleans, Field defaults both to false). Feather Pull records only whether feathers were collected. The MAPS collection type is lost.
 - **Recapture fields (Phase 13b):** present_condition (string, nullable), replaced_band_number (string, nullable) — only saved when capture_code = R; discarded otherwise. `how_obtained` deferred to backlog
 - **created, updated** (datetime)
 
