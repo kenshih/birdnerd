@@ -22,6 +22,10 @@ values and required action, if any. Report every affected cell. For
 example, “Row 12, Band Size — unrecognized code ‘0Z’. Correct the code
 or exclude the row.”
 
+Number logical CSV rows starting with the header as row 1. A
+[quoted cell](#csv-quoting) can span several lines. For example, if the
+first capture has a two-line note, the next capture is still row 3.
+
 Revalidate corrections. A warning never overrides a row error or
 pending review. Blocked or excluded rows cannot create or amend
 inventory or produce Banding Records. Other valid rows remain eligible
@@ -29,10 +33,13 @@ for import.
 
 ## CSV quoting
 
-Separate cells with commas. For single-line cells, double quotes are optional
-unless the value contains a comma or a double quote. In either case, enclose
-the entire cell in double quotes and double each literal double quote inside
-it. Apply the same rules to the header.
+Separate cells with commas. Enclose a cell in double quotes if it contains
+a comma, a double quote or a line break. Double each literal double quote
+inside the cell. Quoting is optional for other values. Apply the same
+rules to the header and to extra columns.
+
+Only line breaks outside quoted cells end a row. Preserve line breaks
+inside quoted cells when decoding the CSV, then apply each field's rules.
 
 | CSV cell | Decoded value |
 | --- | --- |
@@ -40,9 +47,9 @@ it. Apply the same rules to the header.
 | `"Example capture, weighed before release"` | `Example capture, weighed before release` |
 | `"Recorded ""I"" for feather pull"` | `Recorded "I" for feather pull` |
 
-**Open issue** — Should v1 accept line breaks inside quoted cells? The
-[legacy importer](../../../apps/field/src/utils/masterSheetImport.ts)
-splits rows at line breaks before it reads the quotes.
+**File error** — Malformed quoting makes row boundaries ambiguous.
+For example, if a quoted cell remains open at the end of the file,
+reject the file instead of guessing where the next row starts.
 
 ## Required header
 
@@ -544,6 +551,14 @@ recorded order. An [inconclusive aging attempt](../../resources/MAPSManual25.pdf
 can still have a recorded criterion. For example, keep age `U` and
 primary criterion `O` (Other) for `0` / `U` with `O` / `OT`. The
 combination alone requires no warning.
+
+### Other aging criterion without a note
+
+**Warning** — Either resolved aging criterion is `O` (Other) and
+[`Note`](#note-field-notes) is blank after trimming. Keep the criterion
+and flag the missing explanation, even when age is unknown.
+[MAPS, printed p. 50](../../resources/MAPSManual25.pdf#page=56)
+requires a note explaining how the bird was aged.
 
 ### Missing aging criteria
 
@@ -1412,8 +1427,8 @@ when either condition applies.
 - `Status` is populated and differs from `300`.
 - `Disposition` is populated.
 
-If both apply, show one warning with both reasons. Preserve the recorded
-values. As in [Field validation](../../../apps/field/src/utils/validation.ts)
+Include each applicable reason in the [row's missing-note warning](#missing-note-warning).
+Preserve the recorded values. As in [Field validation](../../../apps/field/src/utils/validation.ts)
 (`validateRecord`), check only whether the note contains text.
 
 ## Session date ([field-session-date](../../../packages/shared/fields.md#field-session-date))
@@ -1649,6 +1664,43 @@ the status or additional information code.
 includes old injuries as well as new ones. Show both codes and keep both
 values. Never substitute `500` automatically. Apply the
 [missing note warning](#bird-status-or-disposition-without-a-note) independently.
+
+## Note ([field-notes](../../../packages/shared/fields.md#field-notes))
+
+On captures and lost or destroyed band rows, read [`Note`](../../resources/master-banding-data-workbook.md#note)
+as the written note. After [CSV decoding](#csv-quoting), trim surrounding
+whitespace. Leave `notes` unset if the result is empty. Otherwise, preserve
+the remaining text exactly, including punctuation, internal spacing
+and embedded line breaks.
+
+Treat a number or `ADD NOTE` like any other nonblank note. Keep it
+without warning. Missing-note checks test only whether text is present.
+
+[MAPS, printed p. 65](../../resources/MAPSManual25.pdf#page=71) uses
+`NM` (non-MAPS record) and `QS` (uncertain species identification) in
+the paper `NOTE NUMBER` field. The master sheet has no such column.
+Keep `NM` and `QS` in `Note` as ordinary text without warning. Never
+change the Session protocol or species identification based on note text.
+
+The [MAPS electronic submission format, printed pp. 90–92](../../resources/MAPSManual25.pdf#page=96)
+uses `NOTE` for the note number and `NOTES` for the text. The 50-character
+width of `NOTES` applies at export. Never truncate a master sheet note or
+warn about its length during import.
+
+### Missing note warning
+
+When a capture has a blank `Note`, show **one nonblocking warning per row**
+if any of the following rules apply. List every applicable reason in that
+warning and keep unrelated warnings separate.
+
+- [How Aged](#other-aging-criterion-without-a-note) or [How Sexed](#other-sexing-criterion-without-a-note)
+- [Flight Feather Molt](#flight-feather-molt-without-a-note)
+- [Non-Feath](#non-feather-observation-without-a-note)
+- [Bird Status or Disposition](#bird-status-or-disposition-without-a-note)
+
+For example, a capture with `FF Molt IBP` = `S`, `Status` = `500`,
+`Disposition` = `L` and a blank `Note` gets one missing-note warning
+listing all three reasons.
 
 ## Example file
 

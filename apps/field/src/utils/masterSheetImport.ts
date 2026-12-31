@@ -334,6 +334,7 @@ export function buildImportPlan(parsed: ParsedSheet): ImportPlan {
       bander: blankIfEmpty(bander),
       featherPull: yn(get('Feather Pull BBL')) ?? yn(get('Feather Pull')),
       bloodSample: yn(get('Blood Sample BBL')),
+      // @see packages/shared/fields.md#field-notes
       notes: blankIfEmpty(get('Note')),
     }
 

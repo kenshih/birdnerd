@@ -344,13 +344,14 @@ question is still open, say so.
 
 - **Citation Source** — [MAPS Manual 2025, printed pp. 49–50](../../docs/resources/MAPSManual25.pdf#page=55), HOW AGED.
 - **Entity Field** — [`banding-record.*.fields.how_aged` and `how_aged_2`](../../schemas/workspace/banding-record-created.v2.yaml), primary and secondary criteria.
-- **Value Domain** — Up to two criteria in order of importance. MAPS requires at least one for a known age. Juvenile body plumage and other plumage are distinct criteria. See [`codes-how-aged`](src/bandingCodes.ts) (`HOW_AGED_CODES`) for the current Field choices.
+- **Value Domain** — Up to two criteria in order of importance. MAPS requires at least one for a known age and an explanatory [note](#field-notes) for Other. Juvenile body plumage and other plumage are distinct criteria. See [`codes-how-aged`](src/bandingCodes.ts) (`HOW_AGED_CODES`) for the current Field choices.
 - **Decisions**
   - [Storage strategy](../../docs/apps/field/tech-specifications.md#ibp-vs-bbl-storage-strategy) — Prefer IBP codes for both criteria where they preserve the observation. Keep existing BBL-coded records readable.
   - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#how-aged-field-how-aged) preserves the IBP distinction between juvenile and other plumage in either position.
 - **Open Issues**
   - [Issue #40](https://github.com/kenshih/birdnerd/issues/40) tracks reconciliation of [workbook codes](../../docs/resources/master-banding-data-workbook.md#age-and-how-aged) and [Field's labels](src/bandingCodes.ts) before moving to IBP storage. For example, `RC` means “Re-captured bird with USGS band” in the workbook and “Rectrix Color” in Field.
   - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) ignores the primary IBP code and copies the BBL code without validating it. The [legacy tests](../../apps/field/src/utils/masterSheetImport.test.ts) show that an unrecognized second criterion such as `Z` triggers a warning and is discarded.
+  - [Field validation](../../apps/field/src/utils/validation.ts) checks for a missing note with BBL `OT` in either position. It does not recognize IBP `O` for the [same check](../../docs/apps/field/master-sheet-import.md#other-aging-criterion-without-a-note).
   - `ibp-export` — Field currently offers only `PL` for plumage. The [legacy round trip](../../docs/resources/round-trip-findings.md#minor-differences-from-translating-between-the-ibp-and-bbl-code-systems) changed five `J` values to `P`. How should IBP export handle existing `PL` records when the original criterion is unknown?
 
 ### field-how-sexed
@@ -485,6 +486,18 @@ question is still open, say so.
   - `master-import` — Warn about a blank Net only on bird captures other than [rehabilitated birds](../../docs/resources/master-banding-data-workbook.md#net) (`Status` = `700`).
   - `master-import` — Any nonblank Net, including `?`, requires review on a lost or destroyed band row. [MAPS, printed p. 38](../../docs/resources/MAPSManual25.pdf#page=44) omits Net from the fields for these rows.
   - `master-import` — Accept `?` with a warning. Both `?` and blank leave `net_id` unset, so the saved Record loses the distinction.
+
+### field-notes
+
+**Notes** provide supplementary information about a capture or the loss or destruction of a band.
+
+- **Citation Source** — [MAPS Manual 2025, printed pp. 65–66](../../docs/resources/MAPSManual25.pdf#page=71), NOTE NUMBER and NOTE, and [p. 90](../../docs/resources/MAPSManual25.pdf#page=96), electronic NOTE and NOTES.
+- **Entity Field** — [`banding-record.*.fields.notes`](../../schemas/workspace/banding-record-created.v2.yaml)
+- **Value Domain** — Free text describing observations or circumstances. Blank means no note was recorded.
+- **Decisions**
+  - `master-import` — The [master sheet](../../docs/resources/master-banding-data-workbook.md#note) asks for the written note. [Import v1](../../docs/apps/field/master-sheet-import.md#note-field-notes) preserves the full text after trimming surrounding whitespace.
+- **Open Issues**
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) splits lines before decoding quotes, so it cannot read a [quoted multiline note](../../docs/apps/field/master-sheet-import.md#csv-quoting) as one cell.
 
 ### field-sex
 

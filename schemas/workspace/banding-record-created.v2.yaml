@@ -55,7 +55,7 @@ properties:
       bander_id: *nullable_uuid # @see packages/shared/fields.md#field-bander
       present_condition: *nullable_string
       replaced_band_number: *nullable_string
-      notes: *nullable_string
+      notes: *nullable_string # @see packages/shared/fields.md#field-notes
       feather_pull: &nullable_boolean { oneOf: [{ type: boolean }, { const: null }] }
       blood_sample: *nullable_boolean
       band_selection: # @see packages/shared/fields.md#field-band-number

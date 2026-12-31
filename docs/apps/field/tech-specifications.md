@@ -176,7 +176,7 @@ reconsider it before any shared contract is frozen.
 - [**bander_id**](../../../packages/shared/fields.md#field-bander) (FK to Bander)
 - [**capture_time**](../../../packages/shared/fields.md#field-capture-time), **release_time** (string, HH:mm)
 - [**net_id**](../../../packages/shared/fields.md#field-net) (FK to Net)
-- **notes** (string)
+- [**notes**](../../../packages/shared/fields.md#field-notes) (string)
 - **feather_pull, blood_sample** (boolean, defaults: false)
 - **Recapture fields (Phase 13b):** present_condition (string, nullable), replaced_band_number (string, nullable) — only saved when capture_code = R; discarded otherwise. `how_obtained` deferred to backlog
 - **created, updated** (datetime)

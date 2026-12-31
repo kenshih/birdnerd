@@ -474,6 +474,22 @@ The June capture at `GCFS` with a blank Net has `Status` = `300` and no
 note. Both captures at `LIWI` have a blank Net, [`Status` = `700`](bbl-bird-status-codes.md)
 and notes describing rehabilitation.
 
+### Note
+
+The comment on `MASTER!AT1` asks for the written note instead of its
+number on the paper sheet. It suggests `ADD NOTE` as a temporary
+placeholder until the back of the sheet is available.
+
+In the June 11, 2026 snapshot, 53 of 465 captures and one of 15 lost or
+destroyed bands (a lost band) have a note. Seven capture notes have
+surrounding whitespace. After trimming, 15 exceed 50 characters and the
+longest has 236. Six contain commas and two contain double quotes.
+
+Each of the two overlapping CSV snapshots contains three captures with
+a single digit as the entire note. Neither snapshot contains `ADD NOTE`
+as the entire note, an embedded line break in a note, or the standalone
+markers `NM` or `QS` in note text.
+
 ### Recaptures and unbanded birds
 
 The 2025 entry checklist on `MASTER LIST README` lists two `R` pages and
