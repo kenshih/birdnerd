@@ -14,51 +14,51 @@ properties:
   fields:
     type: object
     properties:
-      species_code: &nullable_string { oneOf: [{ type: string }, { const: null }] }
+      species_code: &nullable_string { oneOf: [{ type: string }, { const: null }] } # @see packages/shared/fields.md#field-species
       band_number: *nullable_string
-      capture_code: *nullable_string
-      wrp: *nullable_string
-      age: *nullable_string
-      how_aged: *nullable_string
-      how_aged_2: *nullable_string
-      sex: *nullable_string
-      how_sexed: *nullable_string
-      how_sexed_2: *nullable_string
-      skull: *nullable_string
-      cp: *nullable_string
-      bp: *nullable_string
-      fat: *nullable_string
-      body_molt: *nullable_string
-      ff_molt: *nullable_string
-      ff_wear: *nullable_string
-      juv_body_plumage: *nullable_string
-      molt_limits_p_covs: *nullable_string
-      molt_limits_s_covs: *nullable_string
+      capture_code: *nullable_string # @see packages/shared/fields.md#field-capture-code
+      wrp: *nullable_string # @see packages/shared/fields.md#field-wrp
+      age: *nullable_string # @see packages/shared/fields.md#field-age
+      how_aged: *nullable_string # @see packages/shared/fields.md#field-how-aged
+      how_aged_2: *nullable_string # @see packages/shared/fields.md#field-how-aged
+      sex: *nullable_string # @see packages/shared/fields.md#field-sex
+      how_sexed: *nullable_string # @see packages/shared/fields.md#field-how-sexed
+      how_sexed_2: *nullable_string # @see packages/shared/fields.md#field-how-sexed
+      skull: *nullable_string # @see packages/shared/fields.md#field-skull
+      cp: *nullable_string # @see packages/shared/fields.md#field-cloacal-protuberance
+      bp: *nullable_string # @see packages/shared/fields.md#field-brood-patch
+      fat: *nullable_string # @see packages/shared/fields.md#field-fat
+      body_molt: *nullable_string # @see packages/shared/fields.md#field-body-molt
+      ff_molt: *nullable_string # @see packages/shared/fields.md#field-flight-feather-molt
+      ff_wear: *nullable_string # @see packages/shared/fields.md#field-flight-feather-wear
+      juv_body_plumage: *nullable_string # @see packages/shared/fields.md#field-juvenile-body-plumage
+      molt_limits_p_covs: *nullable_string # @see packages/shared/fields.md#field-molt-limits-primary-coverts
+      molt_limits_s_covs: *nullable_string # @see packages/shared/fields.md#field-molt-limits-secondary-coverts
       molt_limits_alula: *nullable_string
-      molt_limits_pp: *nullable_string
-      molt_limits_ss: *nullable_string
-      molt_limits_tert: *nullable_string
-      molt_limits_rec: *nullable_string
-      molt_limits_body_plum: *nullable_string
-      molt_limits_non_feather: *nullable_string
-      wing: &nullable_number { oneOf: [{ type: number }, { const: null }] }
+      molt_limits_pp: *nullable_string # @see packages/shared/fields.md#field-molt-limits-primaries
+      molt_limits_ss: *nullable_string # @see packages/shared/fields.md#field-molt-limits-secondaries
+      molt_limits_tert: *nullable_string # @see packages/shared/fields.md#field-molt-limits-tertials
+      molt_limits_rec: *nullable_string # @see packages/shared/fields.md#field-molt-limits-rectrices
+      molt_limits_body_plum: *nullable_string # @see packages/shared/fields.md#field-molt-limits-body-plumage
+      molt_limits_non_feather: *nullable_string # @see packages/shared/fields.md#field-molt-limits-non-feather
+      wing: &nullable_number { oneOf: [{ type: number }, { const: null }] } # @see packages/shared/fields.md#field-wing-chord
       tail: *nullable_number
       tarsus: *nullable_number
       exposed_culmen: *nullable_number
       other_measurement: *nullable_number
-      body_mass: *nullable_number
-      status: *nullable_string
-      disposition: *nullable_string
-      capture_time: *nullable_string
+      body_mass: *nullable_number # @see packages/shared/fields.md#field-body-mass
+      status: *nullable_string # @see packages/shared/fields.md#field-bird-status
+      disposition: *nullable_string # @see packages/shared/fields.md#field-disposition
+      capture_time: *nullable_string # @see packages/shared/fields.md#field-capture-time
       release_time: *nullable_string
-      net_id: &nullable_uuid { oneOf: [{ type: string, format: uuid, pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' }, { const: null }] }
-      bander_id: *nullable_uuid
+      net_id: &nullable_uuid { oneOf: [{ type: string, format: uuid, pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' }, { const: null }] } # @see packages/shared/fields.md#field-net
+      bander_id: *nullable_uuid # @see packages/shared/fields.md#field-bander
       present_condition: *nullable_string
       replaced_band_number: *nullable_string
-      notes: *nullable_string
-      feather_pull: &nullable_boolean { oneOf: [{ type: boolean }, { const: null }] }
-      blood_sample: *nullable_boolean
-      band_selection:
+      notes: *nullable_string # @see packages/shared/fields.md#field-notes
+      feather_pull: &nullable_boolean { oneOf: [{ type: boolean }, { const: null }] } # @see packages/shared/fields.md#field-feather-pull
+      blood_sample: *nullable_boolean # @see packages/shared/fields.md#field-blood-sample
+      band_selection: # @see packages/shared/fields.md#field-band-number
         oneOf:
           - type: object
             required: [kind, band_id, band_number]

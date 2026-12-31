@@ -19,6 +19,7 @@ export interface LexiconEntry {
 
 export const LEXICON: LexiconEntry[] = [
   // ── Feather tracts ──────────────────────────────────────────────────────────
+  // term-primary-coverts
   {
     term: 'Primary Coverts',
     abbreviation: 'P Covs',
@@ -26,6 +27,8 @@ export const LEXICON: LexiconEntry[] = [
     category: 'feather_tract',
     seeAlso: ['Primaries', 'Molt limits'],
   },
+  // MAPS groups more than G Covs. @see packages/shared/fields.md#field-molt-limits-secondary-coverts
+  // term-secondary-coverts
   {
     term: 'Secondary Coverts',
     abbreviation: 'S Covs',
@@ -34,12 +37,14 @@ export const LEXICON: LexiconEntry[] = [
     category: 'feather_tract',
     seeAlso: ['Secondaries', 'Molt limits'],
   },
+  // term-alula
   {
     term: 'Alula',
     definition: 'Small group of feathers attached to the first digit (thumb) of the wing. An accessory wing tract examined for molt limits, especially in species that replace it independently.',
     category: 'feather_tract',
     seeAlso: ['Molt limits'],
   },
+  // term-primaries
   {
     term: 'Primaries',
     abbreviation: 'PP',
@@ -47,6 +52,7 @@ export const LEXICON: LexiconEntry[] = [
     category: 'feather_tract',
     seeAlso: ['Primary Coverts', 'FF Molt'],
   },
+  // term-secondaries
   {
     term: 'Secondaries',
     abbreviation: 'SS',
@@ -54,6 +60,7 @@ export const LEXICON: LexiconEntry[] = [
     category: 'feather_tract',
     seeAlso: ['Secondary Coverts', 'FF Molt'],
   },
+  // term-tertials
   {
     term: 'Tertials',
     abbreviation: 'Tert',
@@ -61,6 +68,7 @@ export const LEXICON: LexiconEntry[] = [
     category: 'feather_tract',
     seeAlso: ['Secondaries', 'Molt limits'],
   },
+  // term-rectrices
   {
     term: 'Rectrices',
     abbreviation: 'Rec',
@@ -70,24 +78,28 @@ export const LEXICON: LexiconEntry[] = [
   },
 
   // ── Molt ────────────────────────────────────────────────────────────────────
+  // term-molt-limits
   {
     term: 'Molt limits',
     definition: 'Boundaries within a feather tract where feathers of different generations (and thus different ages and wear) meet. The presence and pattern of molt limits is a primary aging criterion in the Pyle guide.',
     category: 'molt',
     seeAlso: ['WRP', 'Primary Coverts', 'Secondary Coverts'],
   },
+  // term-wrp
   {
     term: 'WRP',
     definition: 'Wolfe-Ryder-Pyle system. A standardized coding system for describing a bird\'s molt cycle and resultant plumage using short codes (e.g., FCF = First Cycle Formative, DPB = Definitive Prebasic). Replaces the older HY/AHY cycle-based terminology for detailed molt assessment.',
     category: 'molt',
     seeAlso: ['Molt limits'],
   },
+  // term-body-molt
   {
     term: 'Body Molt',
     definition: 'Active replacement of body (contour) feathers, scored 0–4 (0 = none, 4 = very heavy). Distinct from flight-feather molt.',
     category: 'molt',
     seeAlso: ['FF Molt'],
   },
+  // term-flight-feather-molt
   {
     term: 'FF Molt',
     definition: 'Flight Feather Molt. Active replacement of primaries or secondaries; coded N (none), S (symmetrical), A (asymmetrical), J (juvenile growth).',
@@ -100,12 +112,14 @@ export const LEXICON: LexiconEntry[] = [
     category: 'molt',
     seeAlso: ['Rectrices', 'FF Molt'],
   },
+  // term-flight-feather-wear
   {
     term: 'FF Wear',
     definition: 'Flight Feather Wear. Degree of abrasion on flight feathers; scored 0 (none) through 5 (excessive). Heavily worn feathers appear frayed and faded.',
     category: 'molt',
     seeAlso: ['Primaries', 'Secondaries'],
   },
+  // term-juvenile-body-plumage
   {
     term: 'Juvenile Body Plumage',
     abbreviation: 'Juv Body Plum',
@@ -114,6 +128,7 @@ export const LEXICON: LexiconEntry[] = [
   },
 
   // ── Age / Sex ────────────────────────────────────────────────────────────────
+  // term-hatch-year
   {
     term: 'Hatch Year',
     abbreviation: 'HY',
@@ -121,6 +136,7 @@ export const LEXICON: LexiconEntry[] = [
     category: 'age_sex',
     seeAlso: ['After Hatch Year', 'Skull ossification'],
   },
+  // term-after-hatch-year
   {
     term: 'After Hatch Year',
     abbreviation: 'AHY',
@@ -128,6 +144,7 @@ export const LEXICON: LexiconEntry[] = [
     category: 'age_sex',
     seeAlso: ['Hatch Year', 'Second Year'],
   },
+  // term-second-year
   {
     term: 'Second Year',
     abbreviation: 'SY',
@@ -135,24 +152,28 @@ export const LEXICON: LexiconEntry[] = [
     category: 'age_sex',
     seeAlso: ['After Second Year', 'After Hatch Year'],
   },
+  // term-after-second-year
   {
     term: 'After Second Year',
     abbreviation: 'ASY',
     definition: 'Bird beyond its second calendar year; hatched 2+ years ago. In BBL numeric coding, age code 6.',
     category: 'age_sex',
   },
+  // term-third-year
   {
     term: 'Third Year',
     abbreviation: 'TY',
     definition: 'Bird in its third calendar year — hatched 2 years ago. In BBL numeric coding, age code 7.',
     category: 'age_sex',
   },
+  // term-after-third-year
   {
     term: 'After Third Year',
     abbreviation: 'ATY',
     definition: 'Bird beyond its third calendar year; hatched 3+ years ago. In BBL numeric coding, age code 8.',
     category: 'age_sex',
   },
+  // term-local
   {
     term: 'Local',
     abbreviation: 'L',
@@ -161,6 +182,7 @@ export const LEXICON: LexiconEntry[] = [
   },
 
   // ── Condition ────────────────────────────────────────────────────────────────
+  // term-skull-ossification
   {
     term: 'Skull ossification',
     abbreviation: 'Skull',
@@ -168,6 +190,7 @@ export const LEXICON: LexiconEntry[] = [
     category: 'condition',
     seeAlso: ['Hatch Year'],
   },
+  // term-brood-patch
   {
     term: 'Brood Patch',
     abbreviation: 'BP',
@@ -175,6 +198,7 @@ export const LEXICON: LexiconEntry[] = [
     category: 'condition',
     seeAlso: ['Cloacal Protuberance'],
   },
+  // term-cloacal-protuberance
   {
     term: 'Cloacal Protuberance',
     abbreviation: 'CP',
@@ -182,6 +206,7 @@ export const LEXICON: LexiconEntry[] = [
     category: 'condition',
     seeAlso: ['Brood Patch'],
   },
+  // term-fat
   {
     term: 'Fat',
     definition: 'Subcutaneous fat deposits visible at the furculum (wishbone notch) and abdomen. Scored 0 (none) through 7 (very excessive). An important indicator of migration readiness.',
@@ -243,6 +268,8 @@ export const LEXICON: LexiconEntry[] = [
   },
 
   // ── Morphometrics ────────────────────────────────────────────────────────────
+  // term-wing-chord
+  // @see packages/shared/fields.md#field-wing-chord
   {
     term: 'Wing chord',
     aliases: ['Wing'],
@@ -265,6 +292,8 @@ export const LEXICON: LexiconEntry[] = [
     category: 'morphometric',
     seeAlso: ['Rectrices'],
   },
+  // term-body-mass
+  // @see packages/shared/fields.md#field-body-mass
   {
     term: 'Body mass',
     aliases: ['Weight'],
@@ -274,6 +303,7 @@ export const LEXICON: LexiconEntry[] = [
   },
 
   // ── Band ─────────────────────────────────────────────────────────────────────
+  // term-band-size
   {
     term: 'Band size',
     definition: 'BBL standardized size code (e.g., 0, 0A, 1, 1B, 3, 7A) indicating band diameter. Must match the leg circumference of the species being banded. Sizes are assigned species-by-species in BBL publications.',

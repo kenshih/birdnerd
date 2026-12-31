@@ -7,23 +7,35 @@ export interface CodeOption {
   label: string
 }
 
+/**
+ * codes-age — Field choices for the age class at capture.
+ * @see packages/shared/fields.md#field-age
+ */
 export const AGE_CODES: CodeOption[] = [
-  { code: '1', label: 'After Hatch Year (AHY)' },
-  { code: '2', label: 'Hatch Year (HY)' },
-  { code: '4', label: 'Local (L)' },
-  { code: '5', label: 'Second Year (SY)' },
-  { code: '6', label: 'After Second Year (ASY)' },
-  { code: '7', label: 'Third Year (TY)' },
-  { code: '8', label: 'After Third Year (ATY)' },
+  { code: '1', label: 'After Hatch Year (AHY)' }, // term-after-hatch-year
+  { code: '2', label: 'Hatch Year (HY)' }, // term-hatch-year
+  { code: '4', label: 'Local (L)' }, // term-local
+  { code: '5', label: 'Second Year (SY)' }, // term-second-year
+  { code: '6', label: 'After Second Year (ASY)' }, // term-after-second-year
+  { code: '7', label: 'Third Year (TY)' }, // term-third-year
+  { code: '8', label: 'After Third Year (ATY)' }, // term-after-third-year
   { code: 'U', label: 'Unknown' },
 ]
 
+/**
+ * codes-sex — Current Field choices for sex determination.
+ * @see packages/shared/fields.md#field-sex
+ */
 export const SEX_CODES: CodeOption[] = [
   { code: 'M', label: 'Male' },
   { code: 'F', label: 'Female' },
   { code: 'U', label: 'Unknown' },
 ]
 
+/**
+ * codes-how-aged — Current Field choices for both aging criteria.
+ * @see packages/shared/fields.md#field-how-aged
+ */
 export const HOW_AGED_CODES: CodeOption[] = [
   { code: 'BP', label: 'Brood Patch' },
   { code: 'CC', label: 'Cloacal Characters' },
@@ -46,6 +58,10 @@ export const HOW_AGED_CODES: CodeOption[] = [
   { code: 'OT', label: 'Other' },
 ]
 
+/**
+ * codes-how-sexed — Current Field choices for both sexing criteria.
+ * @see packages/shared/fields.md#field-how-sexed
+ */
 export const HOW_SEXED_CODES: CodeOption[] = [
   { code: 'BP', label: 'Brood Patch' },
   { code: 'CC', label: 'Cloacal Characters' },
@@ -60,6 +76,10 @@ export const HOW_SEXED_CODES: CodeOption[] = [
   { code: 'OT', label: 'Other' },
 ]
 
+/**
+ * codes-wrp — Field choices for molt cycle, molt status and plumage.
+ * @see packages/shared/fields.md#field-wrp
+ */
 export const WRP_CODES: CodeOption[] = [
   { code: 'FPJ', label: 'First Prejuvenile' },
   { code: 'FCJ', label: 'First Cycle Juvenal' },
@@ -119,6 +139,10 @@ export const WRP_CODES: CodeOption[] = [
   { code: 'OT', label: 'Other (add note)' },
 ]
 
+/**
+ * codes-capture-status — Field choices for encounters and band fates.
+ * @see packages/shared/fields.md#field-capture-code
+ */
 export const CAPTURE_STATUS_CODES: CodeOption[] = [
   { code: '1', label: 'New band' },
   { code: 'U', label: 'Unbanded' },
@@ -138,6 +162,10 @@ export const CAPTURE_STATUS_CODES: CodeOption[] = [
   { code: 'X', label: 'Other' },
 ]
 
+/**
+ * codes-skull — Skull pneumatization scores.
+ * @see packages/shared/fields.md#field-skull
+ */
 export const SKULL_CODES: CodeOption[] = [
   { code: '0', label: 'No skull visible' },
   { code: '1', label: 'Partial pneumatization' },
@@ -149,6 +177,10 @@ export const SKULL_CODES: CodeOption[] = [
   { code: '8', label: 'Invisible' },
 ]
 
+/**
+ * codes-fat — Subcutaneous fat scores.
+ * @see packages/shared/fields.md#field-fat
+ */
 export const FAT_CODES: CodeOption[] = [
   { code: '0', label: 'None' },
   { code: '1', label: 'Trace' },
@@ -160,6 +192,10 @@ export const FAT_CODES: CodeOption[] = [
   { code: '7', label: 'Very Excessive' },
 ]
 
+/**
+ * codes-cloacal-protuberance — Degree of cloacal enlargement.
+ * @see packages/shared/fields.md#field-cloacal-protuberance
+ */
 export const CP_CODES: CodeOption[] = [
   { code: '0', label: 'None' },
   { code: '1', label: 'Small' },
@@ -167,6 +203,10 @@ export const CP_CODES: CodeOption[] = [
   { code: '3', label: 'Large' },
 ]
 
+/**
+ * codes-brood-patch — Stages of brood patch development and regression.
+ * @see packages/shared/fields.md#field-brood-patch
+ */
 export const BP_CODES: CodeOption[] = [
   { code: '0', label: 'None' },
   { code: '1', label: 'Smooth' },
@@ -176,6 +216,11 @@ export const BP_CODES: CodeOption[] = [
   { code: '5', label: 'Feathered' },
 ]
 
+/**
+ * codes-body-molt — Body molt scores. See the field entry for the
+ * discrepancy between the labels for 1–4 and the MAPS scale.
+ * @see packages/shared/fields.md#field-body-molt
+ */
 export const MOLT_CODES: CodeOption[] = [
   { code: '0', label: 'No molt' },
   { code: '1', label: 'Light molt' },
@@ -184,6 +229,10 @@ export const MOLT_CODES: CodeOption[] = [
   { code: '4', label: 'Very heavy molt' },
 ]
 
+/**
+ * codes-flight-feather-molt — Flight feather molt and juvenile growth.
+ * @see packages/shared/fields.md#field-flight-feather-molt
+ */
 export const FF_MOLT_CODES: CodeOption[] = [
   { code: 'N', label: 'None' },
   { code: 'S', label: 'Symmetrical' },
@@ -191,6 +240,10 @@ export const FF_MOLT_CODES: CodeOption[] = [
   { code: 'J', label: 'Juv growth' },
 ]
 
+/**
+ * codes-flight-feather-wear — Wear on the outer four or five primaries.
+ * @see packages/shared/fields.md#field-flight-feather-wear
+ */
 export const FF_WEAR_CODES: CodeOption[] = [
   { code: '0', label: 'None' },
   { code: '1', label: 'Slight' },
@@ -200,6 +253,10 @@ export const FF_WEAR_CODES: CodeOption[] = [
   { code: '5', label: 'Excessive' },
 ]
 
+/**
+ * codes-juvenile-body-plumage — Extent of juvenile body plumage remaining.
+ * @see packages/shared/fields.md#field-juvenile-body-plumage
+ */
 export const JUV_BODY_PLUMAGE_CODES: CodeOption[] = [
   { code: '0', label: 'None' },
   { code: '1', label: '< 1/2' },
@@ -207,11 +264,12 @@ export const JUV_BODY_PLUMAGE_CODES: CodeOption[] = [
   { code: '3', label: 'Heavy' },
 ]
 
-// Status codes for the "Banding Status" field on the Banding Sheet, which records the outcome of a banding attempt. These are a mix of MAPS IBP capture-code letters and USGS BBL status codes, as documented in the MAPS Manual and USGS BBL website. See docs/apps/field/research-destroyed-bands.md for details.
-// - USGS BBL Status and Information Codes ([website](https://www.pwrc.usgs.gov/BBL/Bander_Portal/login/birdstatus.php))
-// - [MAPS Banding Codes Summary 2026](https://github.com/kenshih/birdnerd/blob/a48305487337241bffb3585393e20cd866d3ed0b/docs/resources/MAPS-Materials-MAPS-Banding-Codes-Summary-2026.pdf)
-// - [gh issue #1](https://github.com/kenshih/birdnerd/issues/1)
-// Labels carry only the description; the code prefix (e.g. "300 — ") is added by the view.
+/**
+ * codes-bird-status — Field choices for Bird Status, including the station's
+ * mortality code (---). The view adds the code prefix to each label.
+ * @see packages/shared/fields.md#field-bird-status
+ * @see https://github.com/kenshih/birdnerd/issues/1
+ */
 export const BIRD_STATUS_CODES: CodeOption[] = [
   { code: '300', label: 'healthy, released w/metal band' },
   { code: '301', label: 'healthy, released w/metal band and color band' },
@@ -225,7 +283,10 @@ export const BIRD_STATUS_CODES: CodeOption[] = [
 /** Set of the predefined status codes — used to detect a write-in (custom) value. */
 export const BIRD_STATUS_CODE_VALUES = new Set(BIRD_STATUS_CODES.map(c => c.code))
 
-// Disposition codes (from Hallie's doc)
+/**
+ * codes-disposition — Field choices for Disposition. MAPS defines M as Malformed.
+ * @see packages/shared/fields.md#field-disposition
+ */
 export const DISPOSITION_CODES: CodeOption[] = [
   { code: 'M', label: 'Mortality' },
   { code: 'O', label: 'Old/heal?TBA injury' },
@@ -241,7 +302,18 @@ export const DISPOSITION_CODES: CodeOption[] = [
   { code: 'X', label: 'Ectoparasite' },
 ]
 
-// Molt Limits & Plumage codes
+/**
+ * codes-molt-limits — Molt Limits & Plumage choices shared across tracts.
+ * See the secondaries example for the known M and X label discrepancies.
+ * @see packages/shared/fields.md#field-molt-limits-primary-coverts
+ * @see packages/shared/fields.md#field-molt-limits-secondary-coverts
+ * @see packages/shared/fields.md#field-molt-limits-primaries
+ * @see packages/shared/fields.md#field-molt-limits-secondaries
+ * @see packages/shared/fields.md#field-molt-limits-tertials
+ * @see packages/shared/fields.md#field-molt-limits-rectrices
+ * @see packages/shared/fields.md#field-molt-limits-body-plumage
+ * @see packages/shared/fields.md#field-molt-limits-non-feather for the J, N, U subset.
+ */
 export const MOLT_LIMITS_CODES: CodeOption[] = [
   { code: 'J', label: 'Juvenal' },
   { code: 'L', label: 'Limit' },

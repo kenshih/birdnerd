@@ -221,9 +221,11 @@ export function validateRecord(
   if (values.speciesCode) {
     const speciesRanges = measurementRanges[values.speciesCode]
     if (speciesRanges) {
+      // @see packages/shared/fields.md#field-wing-chord
       const wingWarn = measurementWarning(values.wing, speciesRanges.wing, values.sex, 'Wing')
       if (wingWarn) warnings.wing = wingWarn
 
+      // @see packages/shared/fields.md#field-body-mass
       const massWarn = measurementWarning(values.bodyMass, speciesRanges.weight, values.sex, 'Body mass')
       if (massWarn) warnings.bodyMass = massWarn
 

@@ -4,5 +4,5 @@ type: object
 required: [person_id, fields]
 properties:
   person_id: { type: string, format: uuid, pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' }
-  fields: { type: object, properties: { name: { oneOf: [{ type: string }, { const: null }] }, initials: { oneOf: [{ type: string }, { const: null }] } }, additionalProperties: false }
+  fields: { type: object, properties: { name: { oneOf: [{ type: string }, { const: null }] }, initials: { oneOf: [{ type: string }, { const: null }] } }, additionalProperties: false } # @see packages/shared/fields.md#field-bander
 additionalProperties: false

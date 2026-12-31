@@ -8,7 +8,8 @@ import { SPECIES_LIST } from '../data/species'
 // Resolve a record's ALPHA species code → common name for the master export.
 const COMMON_NAME_BY_CODE = new Map(SPECIES_LIST.map(s => [s.code, s.commonName]))
 
-// How Aged: app stores BBL 2-letter → IBP single-letter for MASTER export
+// IBP export writes PL as P. PL alone cannot recover an original J.
+// @see packages/shared/fields.md#field-how-aged
 const HOW_AGED_BBL_TO_IBP: Record<string, string> = {
   'CL': 'C', 'SK': 'S', 'PL': 'P', 'FF': 'F', 'LP': 'L',
   'MB': 'I', 'MR': 'M', 'OT': 'O', 'BP': 'BP', 'CC': 'CC',
@@ -16,7 +17,8 @@ const HOW_AGED_BBL_TO_IBP: Record<string, string> = {
   'NF': 'NF', 'NL': 'NL', 'NN': 'NN', 'RC': 'RC',
 }
 
-// How Sexed: app stores BBL 2-letter → IBP single-letter for MASTER export
+// IBP export passes through several two-letter BBL codes unchanged.
+// @see packages/shared/fields.md#field-how-sexed
 const HOW_SEXED_BBL_TO_IBP: Record<string, string> = {
   'BP': 'B', 'CL': 'C', 'PL': 'P', 'EY': 'E', 'CC': 'CC',
   'EG': 'EG', 'MB': 'MB', 'NA': 'NA', 'TL': 'TL', 'WL': 'WL', 'OT': 'OT',
@@ -41,7 +43,10 @@ const BAND_FATE_SPECIES_NAME: Record<string, string> = {
   L: 'BAND LOST',
 }
 
-// Age: our app stores numeric BBL codes → alpha for display
+/**
+ * BirdNerd uses this map to write alphabetic age codes in the IBP Master List's Age column.
+ * @see packages/shared/fields.md#field-age
+ */
 const AGE_NUM_TO_ALPHA: Record<string, string> = {
   '1': 'AHY', '2': 'HY', '4': 'L', '5': 'SY',
   '6': 'ASY', '7': 'TY', '8': 'ATY', 'U': 'U',
@@ -54,12 +59,14 @@ const DEFAULT_CAPTURE_METHOD = 'Mist net'
 const DEFAULT_BANDED_LEG = 'R'
 
 // Body Molt: IBP numeric 0-4 → BBL Y/N
+// @see packages/shared/fields.md#field-body-molt
 function bodyMoltToBBL(ibp: string | undefined): string {
   if (!ibp) return ''
   return ibp === '0' ? 'N' : 'Y'
 }
 
 // FF Molt: IBP letter → BBL Y/N
+// @see packages/shared/fields.md#field-flight-feather-molt
 function ffMoltToBBL(ibp: string | undefined): string {
   if (!ibp) return ''
   return ibp === 'N' || ibp === '0' ? 'N' : 'Y'
@@ -208,13 +215,21 @@ function recordToIBPRow(rec: AgencyRecord, idx: IndexedContext): string[] {
     ffMoltToBBL(rec.ffMolt),                                         // FF Molt BBL
     rec.ffWear ?? '',                                                // Flight Feather Wear
     rec.juvBodyPlumage ?? '',                                        // Juv. Body Plumage
+    // @see packages/shared/fields.md#field-molt-limits-primary-coverts
     rec.moltLimitsPCovs ?? '',                                       // P covs
+    // @see packages/shared/fields.md#field-molt-limits-secondary-coverts
     rec.moltLimitsSCovs ?? '',                                       // S covs
+    // @see packages/shared/fields.md#field-molt-limits-primaries
     rec.moltLimitsPP ?? '',                                          // PP
+    // @see packages/shared/fields.md#field-molt-limits-secondaries
     rec.moltLimitsSS ?? '',                                          // SS
+    // @see packages/shared/fields.md#field-molt-limits-tertials
     rec.moltLimitsTert ?? '',                                        // Tert
+    // @see packages/shared/fields.md#field-molt-limits-rectrices
     rec.moltLimitsRec ?? '',                                         // Rec
+    // @see packages/shared/fields.md#field-molt-limits-body-plumage
     rec.moltLimitsBodyPlum ?? '',                                    // Body Plum
+    // @see packages/shared/fields.md#field-molt-limits-non-feather
     rec.moltLimitsNonFeather ?? '',                                  // Non-Feath
     num(rec.wing),                                                   // Wing
     num(rec.bodyMass),                                               // Body Mass

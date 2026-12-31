@@ -7,7 +7,7 @@ properties:
   fields:
     type: object
     properties:
-      label: { oneOf: [{ type: string }, { const: null }] }
+      label: { oneOf: [{ type: string }, { const: null }] } # @see packages/shared/fields.md#field-net
       station_id: { oneOf: [{ type: string, format: uuid, pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' }, { const: null }] }
     additionalProperties: false
 additionalProperties: false

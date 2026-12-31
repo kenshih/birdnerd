@@ -76,7 +76,7 @@ export function bandFateLabel(code: string | undefined): string | undefined {
   return code ? BAND_FATE_LABELS[code] : undefined
 }
 
-// BBL Band Size codes
+/** Field's band size choices. @see packages/shared/fields.md#field-band-size */
 export const BAND_SIZE_CODES = [
   { code: '0', label: '0' },
   { code: '0A', label: '0A' },
