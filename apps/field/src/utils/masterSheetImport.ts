@@ -195,6 +195,7 @@ export function buildImportPlan(parsed: ParsedSheet): ImportPlan {
     const row = i + 1 // 1-based data row
     const get = (k: string) => r[k] ?? ''
 
+    // @see packages/shared/fields.md#field-station
     const stationCode = get('Station')
     const date = toISODate(get('Month'), get('Day'), get('Year'))
 
@@ -213,6 +214,7 @@ export function buildImportPlan(parsed: ParsedSheet): ImportPlan {
       session = { key: sessionKey, stationCode, date, banders: [] }
       sessionMap.set(sessionKey, session)
     }
+    // @see packages/shared/fields.md#field-bander
     const bander = get('Bander')
     if (bander && !session.banders.includes(bander)) session.banders.push(bander)
 
@@ -327,6 +329,7 @@ export function buildImportPlan(parsed: ParsedSheet): ImportPlan {
       captureTime: parseCaptureTime(get('Capture Time')),
       date,
       station: stationCode,
+      // @see packages/shared/fields.md#field-net
       net: blankIfEmpty(get('Net')),
       bander: blankIfEmpty(bander),
       featherPull: yn(get('Feather Pull BBL')) ?? yn(get('Feather Pull')),

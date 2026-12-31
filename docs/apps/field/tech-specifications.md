@@ -97,7 +97,7 @@ This means components rendering or validating a BandingRecord can load session-l
 
 #### Session
 - **id** (string, PK)
-- **location_id** (FK to Location)
+- [**location_id**](../../../packages/shared/fields.md#field-station) (FK to Location)
 - [**session_date**](../../../packages/shared/fields.md#field-session-date) (date, `YYYY-MM-DD`)
 - **protocol** (enum: MAPS, Non-MAPS, Burrowing Owl, Rehabbed-Bird, Saw-whet Owl, etc.)
 - **maps_period** (number, 1-10, nullable)
@@ -173,9 +173,9 @@ reconsider it before any shared contract is frozen.
 - **Morphometrics** — [wing](../../../packages/shared/fields.md#field-wing-chord), tail (mm, whole), tarsus (mm, ##.##), exposed_culmen (mm, ##.##), other_measurement (mm, ##.##), [body_mass](../../../packages/shared/fields.md#field-body-mass) (g, tenths)
 - [**status**](../../../packages/shared/fields.md#field-bird-status) (optional string, preserves leading zeros)
 - [**disposition**](../../../packages/shared/fields.md#field-disposition) (optional string, MAPS disposition code)
-- **bander_id** (FK to Bander)
+- [**bander_id**](../../../packages/shared/fields.md#field-bander) (FK to Bander)
 - [**capture_time**](../../../packages/shared/fields.md#field-capture-time), **release_time** (string, HH:mm)
-- **net_id** (FK to Net)
+- [**net_id**](../../../packages/shared/fields.md#field-net) (FK to Net)
 - **notes** (string)
 - **feather_pull, blood_sample** (boolean, defaults: false)
 - **Recapture fields (Phase 13b):** present_condition (string, nullable), replaced_band_number (string, nullable) — only saved when capture_code = R; discarded otherwise. `how_obtained` deferred to backlog

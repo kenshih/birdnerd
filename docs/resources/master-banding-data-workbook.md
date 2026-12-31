@@ -53,6 +53,31 @@ The workbook gives no format version for this sheet.
   preprints. [MAPS instructions for lost and destroyed bands](MAPSManual25.pdf#page=44)
   omit capture time. Each snapshot includes one lost band with a time.
 
+### Bander
+
+Every populated `Bander` cell (`MASTER!A`) in both snapshots contains two
+uppercase letters. The earlier snapshot has initials on all 342 rows.
+In the June snapshot, 438 of 465 captures and all 15 lost or destroyed
+bands have initials. The sheet has no separate Master Bander column.
+
+The 27 blank cells in the June snapshot occur at `GCFS` on three dates.
+One date has 1 blank in 4 rows, another has 14 in 32, and the third has
+blanks on all 12 rows.
+
+Of the 15 lost or destroyed bands in the June snapshot, 13 have a
+[Station](#station). In all 13 cases the same initials appear on a
+capture at that Station on the same date.
+
+The June snapshot records `JV` on 55 captures and two destroyed bands.
+Neither snapshot contains `JVD`. That spelling comes from the
+[legacy crew lookup](../../apps/field/src/utils/applyMasterImport.ts).
+
+The June snapshot contains 129 distinct combinations of recorded Station,
+date and nonblank initials. Of the 45 Station and date pairs,
+39 include `HD` and 34 of those also include other initials. The
+[legacy importer](../../apps/field/src/utils/applyMasterImport.ts)
+assigns `HD` as Master Bander when creating a Session for any such pair.
+
 ### Age and How Aged
 
 `LOOKUPS!B34:B59` lists 26 distinct BBL How Aged codes. Columns C–E
@@ -421,6 +446,33 @@ three record `L`, lowercase `w` and `O`, each with a note.
 | --- | --- | --- |
 | `MASTER-BANDING-DATA.csv` | 0 of 330 | 11 of 12 |
 | June 11, 2026 | 1 of 465 | 14 of 15 |
+
+### Station
+
+All 342 rows in `MASTER-BANDING-DATA.csv` record `GCFS` in `Station`
+(`MASTER!AQ`). In the June 11, 2026 snapshot, 463 captures record `GCFS`
+and two record `LIWI`. Of the 15 lost or destroyed bands, 13 record `GCFS`.
+One lost band and one destroyed band have a blank Station. On each of
+those dates, every other row records `GCFS`.
+
+### Net
+
+`Net` (`MASTER!AR`) contains both numeric and alphanumeric labels.
+The snapshots overlap. Read each row of the table independently.
+
+| CSV snapshot | Single digit | Two digits | Alphanumeric | Blank on captures | Blank on lost or destroyed bands |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `MASTER-BANDING-DATA.csv` | 66 | 27 | 236 | 1 of 330 | 12 of 12 |
+| June 11, 2026 | 199 | 27 | 236 | 3 of 465 | 15 of 15 |
+
+All populated labels are at `GCFS`. The June snapshot includes `1`–`9`,
+`12`, `13` and `T1`–`T7`. In each snapshot, 63 captures use `T4` and one
+uses `t4`. No other labels differ only in case. Neither snapshot uses
+leading zeros or the MAPS unknown marker `?`.
+
+The June capture at `GCFS` with a blank Net has `Status` = `300` and no
+note. Both captures at `LIWI` have a blank Net, [`Status` = `700`](bbl-bird-status-codes.md)
+and notes describing rehabilitation.
 
 ### Recaptures and unbanded birds
 

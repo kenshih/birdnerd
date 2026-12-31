@@ -4,9 +4,9 @@ import { getDB } from '../db'
 import type { ImportPlan, ImportWarning } from './masterSheetImport'
 
 /**
- * Bander-initials reconciliation: the master sheet abbreviates some banders
- * differently than our People records. Map sheet initials → canonical People
- * initials so they link to the existing person instead of creating a duplicate.
+ * Legacy crew lookup applies this alias before matching People.
+ * Master import v1 requires matching initials and does not apply aliases.
+ * @see packages/shared/fields.md#field-bander
  */
 const BANDER_INITIALS_ALIASES: Record<string, string> = {
   JV: 'JVD', // Joanna van Dyk — sheet uses "JV", People record is "JVD"
@@ -119,6 +119,7 @@ export async function applyImportPlan(
   }
 
   // ── Locations (resolve / stub-create for each station code in the plan) ──
+  // @see packages/shared/fields.md#field-station
   const stationCodes = new Set(plan.sessions.map(s => s.stationCode))
   for (const code of stationCodes) {
     if (locationIdByCode.has(code)) continue
@@ -147,6 +148,7 @@ export async function applyImportPlan(
     sessionIdByKey.set(draft.key, id)
     summary.sessionsCreated++
 
+    // @see packages/shared/fields.md#field-bander
     const masterBanderId = draft.banders.includes('HD') ? resolveBanderId('HD') : undefined
     newSessions.push({
       id, locationId: locationIdByCode.get(draft.stationCode) ?? '',

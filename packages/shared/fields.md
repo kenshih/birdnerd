@@ -29,6 +29,14 @@ in [ADR 0018](../../docs/adr/0018-operational-event-catalog.md).
 - [Banding Record amendment](../../schemas/workspace/banding-record-fields-amended.v2.yaml)
 - [Session creation](../../schemas/workspace/session-created.v2.yaml)
 - [Session amendment](../../schemas/workspace/session-fields-amended.v1.yaml)
+- [Station creation](../../schemas/workspace/station-created.v1.yaml)
+- [Station amendment](../../schemas/workspace/station-fields-amended.v1.yaml)
+- [Net creation](../../schemas/workspace/net-created.v1.yaml)
+- [Net amendment](../../schemas/workspace/net-fields-amended.v1.yaml)
+- [Person creation](../../schemas/workspace/person-created.v1.yaml)
+- [Person amendment](../../schemas/workspace/person-fields-amended.v1.yaml)
+- [Bander creation](../../schemas/workspace/bander-created.v1.yaml)
+- [Bander amendment](../../schemas/workspace/bander-fields-amended.v1.yaml)
 - [Band receipt](../../schemas/workspace/band-received.v1.yaml)
 - [Band amendment](../../schemas/workspace/band-fields-amended.v1.yaml)
 
@@ -155,6 +163,29 @@ question is still open, say so.
   - `master-import` — MAPS distinguishes an inconclusive attempt (`0`) from no attempt (`9`). The workbook age key and BirdNerd's age choices omit `9`, and [neither CSV snapshot](../../docs/resources/master-banding-data-workbook.md#age-and-how-aged) contains it. Confirm whether the sheet permits `9` and how to preserve that distinction.
   - `ibp-export` — Confirm the required age columns and whether [unknown age](../../docs/resources/round-trip-findings.md#by-design-app-stores-a-normalized-subset) should be blank, `0`, or `U` in `Age NUMBER`.
   - `bbl-new-export` and `bbl-recapture-export` — Both [upload templates](../../docs/resources/master-banding-data-workbook.md#bbl-upload-templates) request an alphabetic age code. [BirdNerd](../../apps/field/src/utils/agencyExport.ts) writes the stored code directly, so `6` stays `6` instead of `ASY`. Confirm the recapture code list and whether either upload permits blank age.
+
+### field-bander
+
+**Bander** identifies the bander or person taking the data for an individual record.
+
+- **Citation Source** — [MAPS Manual 2025, printed p. 40](../../docs/resources/MAPSManual25.pdf#page=46), BANDER’S INITIALS.
+- **Entity Field** — [`banding-record.*.fields.bander_id`](../../schemas/workspace/banding-record-created.v2.yaml) references a [Bander](../../schemas/workspace/bander-created.v1.yaml) linked by `person_id` to a Person. The roster stores initials in [`person.*.fields.initials`](../../schemas/workspace/person-created.v1.yaml).
+- **Value Domain** — The individual credited on the record. Blank means no individual was recorded.
+- **Decisions**
+  - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#bander-field-bander) keeps record attribution separate from Session leadership and Event authorship.
+  - `master-import` — [MAPS electronic submission, printed p. 89](../../docs/resources/MAPSManual25.pdf#page=95) specifies two characters for `BI`. The [master import](../../docs/apps/field/master-sheet-import.md#bander-initials-format) accepts two or three letters to accommodate [BirdNerd roster initials](../../docs/apps/field/tech-specifications.md#person).
+  - `master-import` — [Blank initials](../../docs/apps/field/master-sheet-import.md#blank-bander-initials) leave the Bander unset. Warn only on captures. [MAPS, printed p. 38](../../docs/resources/MAPSManual25.pdf#page=44) omits initials from the fields for lost and destroyed bands.
+  - `master-import` — [Roster lookup](../../docs/apps/field/master-sheet-import.md#bander-roster-lookup) requires matching initials. Unrecognized Banders are row errors. Import does not apply aliases or create roster entries.
+  - `master-import` — Initials can identify multiple Banders. Require the operator to choose among the matches or exclude the row.
+  - `master-import` — Accept a unique match with a warning if the Bander or linked Person is inactive. Historical participation does not reactivate either roster entry.
+  - `master-import` — Accept [initials on lost or destroyed band rows](../../docs/apps/field/master-sheet-import.md#bander-on-lost-or-destroyed-bands) as record attribution. Both [station CSVs](../../docs/resources/master-banding-data-workbook.md#bander) supply them on every such row.
+  - `master-import` — Each resolved Bander on an approved record joins the [Session crew](../../docs/apps/field/master-sheet-import.md#session-crew-and-leadership) once, including for existing Sessions.
+- **Open Issues**
+  - `master-import` — The [legacy parser](../../apps/field/src/utils/masterSheetImport.ts) trims initials but preserves case and accepts any nonblank text.
+  - `master-import` — The [legacy lookup](../../apps/field/src/utils/applyMasterImport.ts) maps `JV` to `JVD` for crew participation while the record retains `JV`. It also [creates missing roster entries](../../apps/field/src/utils/applyMasterImport.test.ts) for new Sessions.
+  - `master-import` — The legacy crew lookup keeps only the last Person for each set of initials and the last Bander for each Person. It hides ambiguous matches.
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/applyMasterImport.ts) assigns a Master Bander to new Sessions based solely on the [presence of `HD`](../../docs/resources/master-banding-data-workbook.md#bander).
+  - `master-import` — The legacy importer creates crew entries only for new Sessions. It skips crew additions for existing Sessions.
 
 ### field-bird-status
 
@@ -439,6 +470,22 @@ question is still open, say so.
 - **Decisions**
   - `master-import` — [Import v1](../../docs/apps/field/master-sheet-import.md#feather-tract-codes) accepts `A` (alternate) in `Tert` without warning. When assessing molt, banders often treat tertials more like body feathers than other flight feathers. The [June snapshot](../../docs/resources/master-banding-data-workbook.md#molt-limits-and-plumage) includes six examples.
 
+### field-net
+
+**Net** identifies the net site at the [Station](#field-station) where the bird was captured.
+
+- **Citation Source** — [MAPS Manual 2025, printed p. 65](../../docs/resources/MAPSManual25.pdf#page=71), NET, and [p. 90](../../docs/resources/MAPSManual25.pdf#page=96), electronic submission.
+- **Entity Field** — [`banding-record.*.fields.net_id`](../../schemas/workspace/banding-record-created.v2.yaml) references a [Net](../../schemas/workspace/net-created.v1.yaml) by its UUID. The Station's designation is `net.*.fields.label`.
+- **Value Domain** — A net site designated by the Station. Blank means no Net was recorded. MAPS uses `?` when the net number is unknown.
+- **Decisions**
+  - `master-import` — MAPS calls for two numeric digits on paper and the original designation, preferably two digits, in electronic submissions. [Import v1](../../docs/apps/field/master-sheet-import.md#net-field-net) accepts [local labels](../../docs/resources/master-banding-data-workbook.md#net) as text and preserves leading zeros.
+  - `master-import` — Match labels within the Station without regard to case. Keep the configured spelling and require review if more than one Net matches.
+  - `master-import` — A historical capture may reference a Net that is no longer in use. Accept a unique match to an inactive Net with a warning and leave it inactive.
+  - `master-import` — An unmatched Net label is a row error even if a Net at another Station has the same label. Only an [Admin](../../docs/adr/0018-operational-event-catalog.md) can configure Nets.
+  - `master-import` — Warn about a blank Net only on bird captures other than [rehabilitated birds](../../docs/resources/master-banding-data-workbook.md#net) (`Status` = `700`).
+  - `master-import` — Any nonblank Net, including `?`, requires review on a lost or destroyed band row. [MAPS, printed p. 38](../../docs/resources/MAPSManual25.pdf#page=44) omits Net from the fields for these rows.
+  - `master-import` — Accept `?` with a warning. Both `?` and blank leave `net_id` unset, so the saved Record loses the distinction.
+
 ### field-sex
 
 **Sex** records the result of sex determination at capture.
@@ -521,3 +568,19 @@ question is still open, say so.
   - `master-import` — The [v1 date rule](../../docs/apps/field/master-sheet-import.md#session-date-field-session-date) requires a valid date to assign a row to a Session. The operator must correct an incomplete or invalid date or exclude the row.
 - **Open Issues**
   - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) (`toISODate`) checks month and day separately. It accepts impossible dates such as February 31 and numeric prefixes such as `6x`. It [rejects missing dates](../../apps/field/src/utils/masterSheetImport.test.ts) without offering correction in preview.
+
+### field-station
+
+**Station** identifies the banding operation where the Session took place.
+
+- **Citation Source** — [MAPS Manual 2025, printed p. 64](../../docs/resources/MAPSManual25.pdf#page=70), STATION, and [p. 38](../../docs/resources/MAPSManual25.pdf#page=44), Lost and destroyed bands.
+- **Entity Field** — [`session.*.fields.station_id`](../../schemas/workspace/session-created.v2.yaml) references the Station identified on the sheet by [`station.*.fields.agency_code`](../../schemas/workspace/station-created.v1.yaml).
+- **Value Domain** — A banding station. MAPS identifies it by the four-character code assigned at registration. Blank means no Station was recorded.
+- **Decisions**
+  - `master-import` — The [v1 Station rule](../../docs/apps/field/master-sheet-import.md#station-field-station) requires a Station on every row, including lost and destroyed bands.
+  - `master-import` — BirdNerd restricts the four characters to letters to match the Station's agency code. Both [observed codes](../../docs/resources/master-banding-data-workbook.md#station) meet that requirement.
+  - `master-import` — An unrecognized Station code is a row error. Only an [Admin](../../docs/adr/0018-operational-event-catalog.md) can configure Stations in the target Workspace.
+  - `master-import` — Historical records can refer to a Station that no longer operates. Accept a unique match to an inactive Station with a warning and leave it inactive.
+- **Open Issues**
+  - [Station agency codes #49](https://github.com/kenshih/birdnerd/issues/49) — Should a nonblank agency code be unique within a Workspace, or is explicit reconciliation during import sufficient? If two Stations share `GCFS`, the code alone cannot identify the Station UUID for the Session.
+  - `master-import` — The [legacy importer](../../apps/field/src/utils/masterSheetImport.ts) trims the code but accepts any nonblank text and preserves its case. The [legacy lookup](../../apps/field/src/utils/applyMasterImport.ts) creates a placeholder Location for an unmatched code, so `gcfs` and `GCFS` can produce separate Locations.

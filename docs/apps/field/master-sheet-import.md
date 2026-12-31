@@ -85,6 +85,74 @@ whose data cells are blank.
 | Swap `Age NUMBER` and `Age` | **File error** — `Age NUMBER` must precede `Age`. |
 | Supply the 49-column BirdNerd IBP export | **File error** — Required header `BBL submit?` is missing. |
 
+## Bander ([field-bander](../../../packages/shared/fields.md#field-bander))
+
+Use `Bander` to identify the bander or person taking the data for that
+row. Store the resolved Bander's `bander_id` on the Banding Record.
+The User Account performing the import remains the author of the Events.
+
+### Bander initials format
+
+Trim surrounding whitespace and convert lowercase letters to uppercase
+without warning. Accept two or three letters (`A`–`Z`). For example,
+read ` jv ` as `JV` and keep all three letters in `JVD`.
+
+**Row error** — A nonblank value fails this format after normalization.
+Do not remove internal spaces or punctuation, or truncate longer values.
+
+### Blank Bander initials
+
+If `Bander` is blank, leave `bander_id` unset. Never infer the Bander
+from neighboring rows, the Session crew, the Master Bander or the
+User Account performing the import.
+
+**Warning** — A bird capture has blank initials. Lost and destroyed
+bands need no missing-initials warning.
+
+### Bander roster lookup
+
+Match the complete normalized initials against the initials of People
+linked to Banders in the target Workspace. Use the same resolved Bander
+for the record and the Session crew. Do not apply aliases or offer an
+import-specific mapping to different initials.
+
+**Row error** — No Bander matches the supplied initials. This includes
+a matching Person with no Bander role when no other match exists. Never
+create a Person or Bander automatically. Correct the initials or have an
+[Admin](../../adr/0018-operational-event-catalog.md) configure the roster,
+then revalidate the row. Otherwise, exclude it.
+
+For example, if the roster includes `JVD` but no `JV`, reject every
+[`JV` row](../../resources/master-banding-data-workbook.md#bander).
+
+**Warning** — Exactly one Bander matches, but the Bander, the linked
+Person or both are inactive. Identify each inactive entry in preview.
+On approval, use the Bander for the record and Session crew without
+reactivating either entry.
+
+**Review required** — More than one Bander matches the initials. Show
+all matches, including inactive ones. The operator must select a matching
+Bander for the affected row or exclude it. Never choose automatically
+based on role, active status or Session crew membership.
+
+### Bander on lost or destroyed bands
+
+Accept [supplied initials](../../resources/master-banding-data-workbook.md#bander)
+without a warning for the band fate. Apply the same roster lookup and
+Session crew rules as for bird captures.
+
+### Session crew and leadership
+
+For both new and existing Sessions, add each resolved Bander from
+approved records to the Session crew. Preserve existing crew members.
+Emit at most one [crew addition](../../../schemas/workspace/session-crew-member-added.v1.yaml)
+per `(session_id, bander_id)` pair, and none if the Bander is already on
+the crew. Blocked or excluded rows cannot add crew members.
+
+The initials do not establish who led the Session. Leave `master_bander_id`
+unset on new Sessions and preserve it on existing Sessions. This applies
+even when [`HD` appears on a row](../../resources/master-banding-data-workbook.md#bander).
+
 ## Capture code and band fate ([field-capture-code](../../../packages/shared/fields.md#field-capture-code))
 
 Read `Code IBP`, `Code BBL`, `Species Name` and `ALPHA Code` together.
@@ -1394,6 +1462,92 @@ correct the time, explicitly clear it or exclude the row.
 Check a correction against the same time and interval rules. Clearing
 the value leaves the time unset and triggers the missing-time warning
 only for a bird capture.
+
+## Station ([field-station](../../../packages/shared/fields.md#field-station))
+
+Use `Station` together with the [Session date](#session-date-field-session-date)
+to assign each row to a Session.
+
+Trim surrounding whitespace and convert lowercase letters to uppercase
+without warning. For example, read ` gcfs ` as `GCFS`.
+
+**Row error** — `Station` is blank, including on a lost or destroyed band
+row. Never infer the Station from neighboring rows or from other activity
+on the same date. This applies even when [all other rows for that date](../../resources/master-banding-data-workbook.md#station)
+name the same Station.
+
+**Row error** — A nonblank code fails BirdNerd's
+[`agency_code` format](../../../schemas/workspace/station-created.v1.yaml)
+after normalization. Require exactly four letters (`A`–`Z`).
+For example, reject `GCF`, `GC1S` and `GC FS`.
+
+Match the normalized code against `agency_code` on both active and
+inactive Stations in the target Workspace. If exactly one Station
+matches, use its `station_id` for the Session.
+
+**Warning** — The only matching Station is inactive. Allow the operator
+to approve the row without reactivating the Station.
+
+**Review required** — Multiple Stations match the same code. Show the
+matches in [preview](https://github.com/kenshih/birdnerd/issues/18) for
+explicit resolution. Never select a Station solely because it is active.
+Whether Station configuration should enforce unique codes remains
+[open](https://github.com/kenshih/birdnerd/issues/49).
+
+**Row error** — No Station matches. Report the unrecognized code on each
+affected row. Never match by name or create a placeholder Station. If the code
+is correct, an [Admin](../../adr/0018-operational-event-catalog.md) must
+configure the Station before the row can pass revalidation.
+
+For example, if the Workspace recognizes only `GCFS`, reject both
+[`LIWI` captures in the June snapshot](../../resources/master-banding-data-workbook.md#station).
+Continue validating the `GCFS` rows.
+
+## Net ([field-net](../../../packages/shared/fields.md#field-net))
+
+Trim surrounding whitespace. If `Net` is blank, leave `net_id` unset.
+
+**Warning** — A bird capture has a blank `Net`, unless `Status` is
+[`700` (rehabilitated)](../../resources/bbl-bird-status-codes.md).
+Lost and destroyed bands need no Net or missing-Net warning.
+
+**Review required** — A lost or destroyed band row has a nonblank `Net`,
+including `?`. Show the value alongside the band fate. Never clear the
+value or change the fate automatically. Apply the Net checks below as
+well. An unmatched label also produces a **Row error**.
+
+**Warning** — A trimmed `?` means [the Net is unknown](../../resources/MAPSManual25.pdf#page=71).
+Skip Net lookup and creation. Leave `net_id` unset
+and explain in preview that the saved Record cannot distinguish an
+explicitly unknown Net from a blank. Do not also warn about a blank Net.
+
+Read Net labels as text within the [Station](#station-field-station)
+identified for the row. Accept numeric and alphanumeric labels such as
+[`1`, `13` and `T4`](../../resources/master-banding-data-workbook.md#net)
+without a format warning.
+
+Preserve leading zeros. Treat `1` and `01` as distinct labels even when
+only one of them is configured at the Station. Never pad a label or
+convert it to a number.
+
+Compare labels case-insensitively across all active and inactive Nets
+at the resolved Station. For a unique match, use the Net's `net_id`
+and keep its configured spelling.
+For example, [`t4`](../../resources/master-banding-data-workbook.md#net)
+matches `T4` at the same Station without a warning for capitalization.
+
+**Warning** — The only matching Net is inactive. Allow the operator to
+approve the row without reactivating the Net.
+
+**Review required** — Multiple Nets at that Station match when case is
+ignored. Show all matches, even if only one is active or one matches
+the CSV spelling exactly.
+
+**Row error** — No configured Net at the resolved Station matches the
+supplied label. Show both `Station` and `Net` in preview. Never use a Net
+from another Station or create one automatically. Correct the label or
+have an [Admin](../../adr/0018-operational-event-catalog.md) configure the
+Net at that Station, then revalidate the row. Otherwise, exclude it.
 
 ## Disposition ([field-disposition](../../../packages/shared/fields.md#field-disposition))
 

@@ -8,6 +8,6 @@ properties:
     type: object
     properties:
       name: { oneOf: [{ type: string }, { const: null }] }
-      agency_code: { oneOf: [{ type: string, pattern: '^[A-Z]{4}$' }, { const: null }] }
+      agency_code: { oneOf: [{ type: string, pattern: '^[A-Z]{4}$' }, { const: null }] } # @see packages/shared/fields.md#field-station
     additionalProperties: false
 additionalProperties: false
